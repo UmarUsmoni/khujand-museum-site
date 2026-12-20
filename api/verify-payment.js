@@ -9,8 +9,19 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-// Fallback secret for cryptographic HMAC-SHA256 signing
-const DEFAULT_SIGNING_SECRET = 'khujand-fortress-museum-secret-salt-2026';
+// Minimum length and placeholder guard for cryptographic HMAC-SHA256 signing secret
+const MIN_SIGNING_SECRET_LENGTH = 32;
+const PLACEHOLDER_SIGNING_SECRET = 'REPLACE_WITH_32_BYTE_RANDOM_HEX_SECRET';
+
+function getSigningSecret() {
+  const raw = process.env.TICKET_SIGNING_SECRET;
+  if (typeof raw !== 'string') return null;
+  const secret = raw.trim();
+  if (secret.length < MIN_SIGNING_SECRET_LENGTH || secret === PLACEHOLDER_SIGNING_SECRET) {
+    return null;
+  }
+  return secret;
+}
 
 // Helper to retrieve order from temp filesystem cache
 function getOrderFromCache(identifier) {
@@ -92,16 +103,16 @@ function sendJson(res, statusCode, payload) {
   res.end(JSON.stringify(payload));
 }
 
-// Timing-safe or case-insensitive string equality check
+// Constant-time, case-insensitive signature comparison on equal-length buffers
 function safeCompare(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
-  const upperA = a.toUpperCase();
-  const upperB = b.toUpperCase();
-  if (upperA === upperB) return true;
-  // Also check if one is prefix of other (e.g. 16-char truncated hex vs 64-char full hex)
-  if (upperA.length === 16 && upperB.startsWith(upperA)) return true;
-  if (upperB.length === 16 && upperA.startsWith(upperB)) return true;
-  return false;
+  const normalizedA = a.trim().toUpperCase();
+  const normalizedB = b.trim().toUpperCase();
+  if (!normalizedA || !normalizedB) return false;
+  const bufA = Buffer.from(normalizedA, 'utf8');
+  const bufB = Buffer.from(normalizedB, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 module.exports = async function handler(req, res) {
@@ -114,6 +125,19 @@ module.exports = async function handler(req, res) {
       error: {
         code: 'METHOD_NOT_ALLOWED',
         message: 'Only GET and POST methods are allowed.'
+      }
+    });
+  }
+
+  // Fail closed if TICKET_SIGNING_SECRET is not properly configured
+  const signingSecret = getSigningSecret();
+  if (!signingSecret) {
+    return sendJson(res, 503, {
+      success: false,
+      valid: false,
+      error: {
+        code: 'SERVER_MISCONFIGURED',
+        message: 'Ticket signing secret is not configured.'
       }
     });
   }
@@ -146,23 +170,15 @@ module.exports = async function handler(req, res) {
                       getOrderFromCache(orderId) ||
                       getOrderFromCache(sessionToken);
 
-  const signingSecret = process.env.TICKET_SIGNING_SECRET || DEFAULT_SIGNING_SECRET;
-
   // Case 1: Order found in cache
   if (cachedOrder) {
-    const expectedSig1 = cachedOrder.signature;
-    const expectedSig2 = crypto.createHmac('sha256', signingSecret)
+    const expectedSig = crypto.createHmac('sha256', signingSecret)
       .update(`${cachedOrder.bookingNumber}|${Number(cachedOrder.amount).toFixed(2)}|${cachedOrder.receipt?.date || ''}`)
       .digest('hex').slice(0, 16).toUpperCase();
-    const expectedSig3 = crypto.createHmac('sha256', signingSecret)
-      .update(cachedOrder.bookingNumber)
-      .digest('hex').slice(0, 16).toUpperCase();
 
-    // If signature was provided, verify it
+    // If signature was provided, verify it against full field-bound HMAC
     if (signature) {
-      const isValidSig = safeCompare(signature, expectedSig1) ||
-                         safeCompare(signature, expectedSig2) ||
-                         safeCompare(signature, expectedSig3);
+      const isValidSig = safeCompare(signature, expectedSig);
 
       if (!isValidSig) {
         return sendJson(res, 400, {
@@ -210,23 +226,31 @@ module.exports = async function handler(req, res) {
   // Case 2: Order NOT in cache (Offline gate verification or direct HMAC validation)
   if (bookingNumber) {
     const visitDate = String(params.date || '').trim();
-    const amount = params.amount !== undefined ? Number(params.amount) : null;
+    const hasAmount = params.amount !== undefined && params.amount !== null && String(params.amount).trim() !== '';
+    const amount = hasAmount ? Number(params.amount) : NaN;
 
-    // Check signature candidates
+    // Check full field-bound signature
     let isValidSig = false;
 
     if (signature) {
-      if (amount !== null && visitDate) {
-        const sigCandidate1 = crypto.createHmac('sha256', signingSecret)
-          .update(`${bookingNumber}|${amount.toFixed(2)}|${visitDate}`)
-          .digest('hex').slice(0, 16).toUpperCase();
-        if (safeCompare(signature, sigCandidate1)) isValidSig = true;
+      if (!visitDate || !Number.isFinite(amount) || amount <= 0) {
+        return sendJson(res, 400, {
+          success: false,
+          valid: false,
+          bookingNumber: bookingNumber,
+          error: {
+            code: 'MISSING_PARAMETERS',
+            message: 'Both amount and date are required for offline signature verification.'
+          }
+        });
       }
 
-      const sigCandidate2 = crypto.createHmac('sha256', signingSecret)
-        .update(bookingNumber)
+      const expectedSig = crypto.createHmac('sha256', signingSecret)
+        .update(`${bookingNumber}|${amount.toFixed(2)}|${visitDate}`)
         .digest('hex').slice(0, 16).toUpperCase();
-      if (safeCompare(signature, sigCandidate2)) isValidSig = true;
+      if (safeCompare(signature, expectedSig)) {
+        isValidSig = true;
+      }
     }
 
     const hasLiveKeys = Boolean(
@@ -236,14 +260,17 @@ module.exports = async function handler(req, res) {
     );
     const allowSimulation = !hasLiveKeys && process.env.FORCE_SANDBOX === 'true';
 
-    // Allow simulation only when explicitly in sandbox test mode with no live keys
-    if (allowSimulation && simulate === 'success') {
+    // Allow simulation only when explicitly in sandbox test mode with no live keys and no invalid signature
+    if (!signature && allowSimulation && simulate === 'success') {
       isValidSig = true;
     }
 
     if (isValidSig) {
+      const effectiveAmount = Number.isFinite(amount) && amount > 0 ? amount : 10.0;
+      const effectiveDate = visitDate || new Date().toISOString().slice(0, 10);
       const generatedSig = signature || crypto.createHmac('sha256', signingSecret)
-        .update(bookingNumber).digest('hex').slice(0, 16).toUpperCase();
+        .update(`${bookingNumber}|${effectiveAmount.toFixed(2)}|${effectiveDate}`)
+        .digest('hex').slice(0, 16).toUpperCase();
 
       return sendJson(res, 200, {
         success: true,
@@ -252,17 +279,17 @@ module.exports = async function handler(req, res) {
         bookingCode: bookingNumber,
         status: 'PAID',
         paidAt: new Date().toISOString(),
-        amount: amount || 10.0,
+        amount: effectiveAmount,
         currency: 'TJS',
         verifiedOffline: true,
         ticket: {
           bookingNumber: bookingNumber,
           bookingCode: bookingNumber,
           buyerName: 'Посетитель',
-          date: visitDate || new Date().toISOString().slice(0, 10),
+          date: effectiveDate,
           slot: params.slot || '09:00 - 11:00',
           qrSignature: generatedSig,
-          qrContent: `${bookingNumber}|${(amount || 10.0).toFixed(2)}|${visitDate || ''}|${generatedSig}`
+          qrContent: `${bookingNumber}|${effectiveAmount.toFixed(2)}|${effectiveDate}|${generatedSig}`
         }
       });
     }

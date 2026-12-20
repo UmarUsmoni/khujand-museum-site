@@ -18,8 +18,18 @@ import hashlib
 import unittest
 import subprocess
 from pathlib import Path
+from datetime import datetime, timedelta
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+TEST_SIGNING_SECRET = "test_ticket_signing_secret_32_bytes_min_0123456789abcdef"
+
+
+def get_valid_future_date() -> str:
+    """Return a valid future non-Monday date (YYYY-MM-DD) within the 90-day booking horizon."""
+    target = datetime.now() + timedelta(days=2)
+    while target.weekday() == 0:  # Skip Mondays (avoid last Monday sanitation day)
+        target += timedelta(days=1)
+    return target.strftime("%Y-%m-%d")
 
 # Shared JavaScript runner to invoke Vercel serverless functions in Node.js
 NODE_RUNNER_SCRIPT = r"""
@@ -115,8 +125,13 @@ def invoke_api(endpoint_filename: str, method: str = "POST", body=None, query=No
     }
 
     env = os.environ.copy()
+    env.setdefault("TICKET_SIGNING_SECRET", TEST_SIGNING_SECRET)
     if env_vars:
-        env.update(env_vars)
+        for k, v in env_vars.items():
+            if v is None:
+                env.pop(k, None)
+            else:
+                env[k] = v
 
     proc = subprocess.run(
         ["node", "-e", NODE_RUNNER_SCRIPT, endpoint_path, json.dumps(payload, ensure_ascii=False)],
@@ -140,8 +155,9 @@ class TestCheckoutPricingAndCalculation(unittest.TestCase):
     """Test authoritative server-side pricing in /api/checkout.js."""
 
     def setUp(self):
+        self.valid_date = get_valid_future_date()
         self.default_order = {
-            "date": "2026-10-25",
+            "date": self.valid_date,
             "slot": "11:00 - 13:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "addons": {"audio": False, "photo": False},
@@ -219,8 +235,9 @@ class TestCheckoutValidationAndNegativeCases(unittest.TestCase):
     """Test boundary validation, negative values, and security defense in /api/checkout.js."""
 
     def setUp(self):
+        self.valid_date = get_valid_future_date()
         self.base_order = {
-            "date": "2026-10-25",
+            "date": self.valid_date,
             "slot": "11:00 - 13:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Фарогат Исмоилова", "email": "farogat@example.tj", "phone": "+992925556677"},
@@ -307,13 +324,27 @@ class TestCheckoutValidationAndNegativeCases(unittest.TestCase):
         self.assertEqual(body.get("error", {}).get("code"), "METHOD_NOT_ALLOWED")
         self.assertIn("post", headers.get("allow", "").lower())
 
+    def test_checkout_fails_closed_without_signing_secret(self):
+        """POST /api/checkout.js must fail closed (HTTP 500/503) when TICKET_SIGNING_SECRET is unset or too short."""
+        for env_override in [
+            {"TICKET_SIGNING_SECRET": None, "NODE_ENV": "production"},
+            {"TICKET_SIGNING_SECRET": ""},
+            {"TICKET_SIGNING_SECRET": "too_short_secret_12345"},
+            {"TICKET_SIGNING_SECRET": "REPLACE_WITH_32_BYTE_RANDOM_HEX_SECRET"},
+        ]:
+            status, _, body = invoke_api("checkout.js", method="POST", body=self.base_order, env_vars=env_override)
+            self.assertIn(status, (500, 503))
+            self.assertFalse(body.get("success"))
+            self.assertEqual(body.get("error", {}).get("code"), "SERVER_MISCONFIGURED")
+
 
 class TestSandboxCardProcessingAndGatewayEmulation(unittest.TestCase):
     """Test sandbox card emulation, decline triggers, and zero-key fallback."""
 
     def setUp(self):
+        self.valid_date = get_valid_future_date()
         self.base_order = {
-            "date": "2026-10-25",
+            "date": self.valid_date,
             "slot": "11:00 - 13:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Комрон Солиев", "email": "komron@example.tj", "phone": "+992927778899"},
@@ -411,9 +442,10 @@ class TestVerifyPaymentAPI(unittest.TestCase):
 
     def test_verify_payment_for_cached_order(self):
         """Order created via checkout can be verified with its bookingNumber and signature."""
+        valid_date = get_valid_future_date()
         # 1. Create order
         checkout_order = {
-            "date": "2026-10-25",
+            "date": valid_date,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 2, "student": 0, "child": 0},
             "buyer": {"name": "Ситора Рахимова", "email": "sitora@example.tj", "phone": "+992923334455"},
@@ -438,14 +470,16 @@ class TestVerifyPaymentAPI(unittest.TestCase):
 
     def test_verify_payment_tampered_signature_rejected(self):
         """Valid bookingNumber with tampered signature must return HTTP 400 INVALID_SIGNATURE."""
+        valid_date = get_valid_future_date()
         # 1. Create order
         checkout_order = {
-            "date": "2026-10-25",
+            "date": valid_date,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Хуршед", "email": "kh@example.tj", "phone": "+992921112233"}
         }
         status, _, checkout_body = invoke_api("checkout.js", method="POST", body=checkout_order)
+        self.assertEqual(status, 200)
         booking_number = checkout_body.get("bookingNumber")
 
         # 2. Verify with forged signature
@@ -457,6 +491,142 @@ class TestVerifyPaymentAPI(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertFalse(verify_body.get("valid"))
         self.assertEqual(verify_body.get("error", {}).get("code"), "INVALID_SIGNATURE")
+
+    def test_verify_payment_fails_closed_without_signing_secret(self):
+        """GET /api/verify-payment.js must fail closed (HTTP 500/503) when TICKET_SIGNING_SECRET is unset."""
+        forged_sig = hmac.new(
+            b"khujand-fortress-museum-secret-salt-2026",
+            b"KS-2026-AUDIT1",
+            hashlib.sha256
+        ).hexdigest()[:16].upper()
+        for env_override in [
+            {"TICKET_SIGNING_SECRET": None, "NODE_ENV": "production"},
+            {"TICKET_SIGNING_SECRET": ""},
+            {"TICKET_SIGNING_SECRET": "short_secret"},
+        ]:
+            status, _, body = invoke_api(
+                "verify-payment.js",
+                method="GET",
+                query={
+                    "bookingNumber": "KS-2026-AUDIT1",
+                    "amount": "500",
+                    "date": get_valid_future_date(),
+                    "signature": forged_sig
+                },
+                env_vars=env_override
+            )
+            self.assertIn(status, (500, 503))
+            self.assertFalse(body.get("valid"))
+            self.assertEqual(body.get("error", {}).get("code"), "SERVER_MISCONFIGURED")
+
+    def test_verify_payment_rejects_booking_only_signature_offline_and_cached(self):
+        """Booking-number-only HMAC signature must be rejected with HTTP 400 INVALID_SIGNATURE."""
+        valid_date = get_valid_future_date()
+        # Offline booking-only signature
+        booking_only_sig = hmac.new(
+            TEST_SIGNING_SECRET.encode("utf-8"),
+            b"KS-2026-OFFLINE1",
+            hashlib.sha256
+        ).hexdigest()[:16].upper()
+        status, _, body = invoke_api(
+            "verify-payment.js",
+            method="GET",
+            query={
+                "bookingNumber": "KS-2026-OFFLINE1",
+                "amount": "15.00",
+                "date": valid_date,
+                "signature": booking_only_sig
+            }
+        )
+        self.assertEqual(status, 400)
+        self.assertFalse(body.get("valid"))
+        self.assertEqual(body.get("error", {}).get("code"), "INVALID_SIGNATURE")
+
+        # Cached order with booking-only signature
+        checkout_order = {
+            "date": valid_date,
+            "slot": "09:00 - 11:00",
+            "tickets": {"adult": 1, "student": 0, "child": 0},
+            "buyer": {"name": "Хуршед", "email": "kh@example.tj", "phone": "+992921112233"}
+        }
+        c_status, _, c_body = invoke_api("checkout.js", method="POST", body=checkout_order)
+        self.assertEqual(c_status, 200)
+        booking_number = c_body.get("bookingNumber")
+        cached_booking_only_sig = hmac.new(
+            TEST_SIGNING_SECRET.encode("utf-8"),
+            booking_number.encode("utf-8"),
+            hashlib.sha256
+        ).hexdigest()[:16].upper()
+        v_status, _, v_body = invoke_api(
+            "verify-payment.js",
+            method="GET",
+            query={"bookingNumber": booking_number, "signature": cached_booking_only_sig}
+        )
+        self.assertEqual(v_status, 400)
+        self.assertFalse(v_body.get("valid"))
+        self.assertEqual(v_body.get("error", {}).get("code"), "INVALID_SIGNATURE")
+
+    def test_verify_payment_offline_requires_amount_and_date(self):
+        """Offline verification with signature must reject missing amount or date with HTTP 400."""
+        valid_date = get_valid_future_date()
+        sig = hmac.new(
+            TEST_SIGNING_SECRET.encode("utf-8"),
+            f"KS-2026-OFFLINE2|10.00|{valid_date}".encode("utf-8"),
+            hashlib.sha256
+        ).hexdigest()[:16].upper()
+
+        # Missing amount
+        status1, _, body1 = invoke_api(
+            "verify-payment.js",
+            method="GET",
+            query={"bookingNumber": "KS-2026-OFFLINE2", "date": valid_date, "signature": sig}
+        )
+        self.assertEqual(status1, 400)
+        self.assertFalse(body1.get("valid"))
+
+        # Missing date
+        status2, _, body2 = invoke_api(
+            "verify-payment.js",
+            method="GET",
+            query={"bookingNumber": "KS-2026-OFFLINE2", "amount": "10.00", "signature": sig}
+        )
+        self.assertEqual(status2, 400)
+        self.assertFalse(body2.get("valid"))
+
+        # Valid full-field offline verification succeeds
+        status3, _, body3 = invoke_api(
+            "verify-payment.js",
+            method="GET",
+            query={"bookingNumber": "KS-2026-OFFLINE2", "amount": "10.00", "date": valid_date, "signature": sig}
+        )
+        self.assertEqual(status3, 200)
+        self.assertTrue(body3.get("valid"))
+        self.assertTrue(body3.get("verifiedOffline"))
+
+        # Tampered amount fails
+        status4, _, body4 = invoke_api(
+            "verify-payment.js",
+            method="GET",
+            query={"bookingNumber": "KS-2026-OFFLINE2", "amount": "50.00", "date": valid_date, "signature": sig}
+        )
+        self.assertEqual(status4, 400)
+        self.assertFalse(body4.get("valid"))
+        self.assertEqual(body4.get("error", {}).get("code"), "INVALID_SIGNATURE")
+
+        # Full 64-char hex digest (prefix match attempt) must be rejected
+        full_hex = hmac.new(
+            TEST_SIGNING_SECRET.encode("utf-8"),
+            f"KS-2026-OFFLINE2|10.00|{valid_date}".encode("utf-8"),
+            hashlib.sha256
+        ).hexdigest().upper()
+        status5, _, body5 = invoke_api(
+            "verify-payment.js",
+            method="GET",
+            query={"bookingNumber": "KS-2026-OFFLINE2", "amount": "10.00", "date": valid_date, "signature": full_hex}
+        )
+        self.assertEqual(status5, 400)
+        self.assertFalse(body5.get("valid"))
+        self.assertEqual(body5.get("error", {}).get("code"), "INVALID_SIGNATURE")
 
     def test_verify_payment_missing_params(self):
         """Verification request missing bookingNumber/orderId returns HTTP 400."""

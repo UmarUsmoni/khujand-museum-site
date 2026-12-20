@@ -22,6 +22,15 @@ from datetime import datetime, timedelta
 import calendar
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+TEST_SIGNING_SECRET = "test_ticket_signing_secret_32_bytes_min_0123456789abcdef"
+
+
+def get_valid_future_date() -> str:
+    """Return a valid future non-Monday date (YYYY-MM-DD) within the 90-day booking horizon."""
+    target = datetime.now() + timedelta(days=2)
+    while target.weekday() == 0:
+        target += timedelta(days=1)
+    return target.strftime("%Y-%m-%d")
 
 NODE_RUNNER_SCRIPT = r"""
 const path = require('node:path');
@@ -138,8 +147,13 @@ def invoke_api(endpoint_filename: str, method: str = "POST", body=None, raw_body
     }
 
     env = os.environ.copy()
+    env.setdefault("TICKET_SIGNING_SECRET", TEST_SIGNING_SECRET)
     if env_vars:
-        env.update(env_vars)
+        for k, v in env_vars.items():
+            if v is None:
+                env.pop(k, None)
+            else:
+                env[k] = v
 
     proc = subprocess.run(
         ["node", "-e", NODE_RUNNER_SCRIPT, endpoint_path, json.dumps(payload, ensure_ascii=False)],
@@ -516,16 +530,16 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
         status, _, body, code, _ = invoke_api(
             "verify-payment.js",
             method="GET",
-            query={"bookingNumber": "KS-2026-8888", "amount": "15.00", "date": "2026-10-25", "signature": "FORGED_SIGNATURE"}
+            query={"bookingNumber": "KS-2026-8888", "amount": "15.00", "date": get_valid_future_date(), "signature": "FORGED_SIGNATURE"}
         )
         self.assertEqual(code, 0)
         self.assertEqual(status, 400)
         self.assertEqual(body.get("error", {}).get("code"), "INVALID_SIGNATURE")
 
-    def test_absent_env_vars_fallback(self):
-        """Endpoints operate cleanly without crashing when process.env has no custom keys."""
+    def test_absent_gateway_env_vars_with_signing_secret(self):
+        """Checkout operates in sandbox mode when gateway keys are absent and TICKET_SIGNING_SECRET is configured."""
         payload = {
-            "date": "2026-10-25",
+            "date": get_valid_future_date(),
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Бахтиёр", "email": "test@example.tj", "phone": "+992921234567"}
@@ -534,17 +548,80 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
             "checkout.js",
             method="POST",
             body=payload,
-            env_vars={"ALIF_API_KEY": "", "STRIPE_SECRET_KEY": "", "WEBHOOK_SECRET": "", "TICKET_SIGNING_SECRET": ""}
+            env_vars={
+                "ALIF_API_KEY": "",
+                "STRIPE_SECRET_KEY": "",
+                "WEBHOOK_SECRET": "",
+                "TICKET_SIGNING_SECRET": TEST_SIGNING_SECRET
+            }
         )
         self.assertEqual(code, 0)
         self.assertEqual(status, 200)
         self.assertTrue(body.get("isSandbox"))
         self.assertEqual(body.get("status"), "PAID")
 
-    def test_custom_ticket_signing_secret_isolation(self):
-        """A custom TICKET_SIGNING_SECRET generates signatures that cannot be verified under default secret."""
+    def test_unset_signing_secret_fails_closed(self):
+        """Both checkout.js and verify-payment.js must fail closed with HTTP 500/503 when TICKET_SIGNING_SECRET is unset."""
+        valid_date = get_valid_future_date()
         payload = {
-            "date": "2026-10-25",
+            "date": valid_date,
+            "slot": "09:00 - 11:00",
+            "tickets": {"adult": 1, "student": 0, "child": 0},
+            "buyer": {"name": "Бахтиёр", "email": "test@example.tj", "phone": "+992921234567"}
+        }
+        for env_override in [
+            {"TICKET_SIGNING_SECRET": None, "NODE_ENV": "production"},
+            {"TICKET_SIGNING_SECRET": ""},
+            {"TICKET_SIGNING_SECRET": "too_short_secret"},
+        ]:
+            c_status, _, c_body, c_code, _ = invoke_api(
+                "checkout.js",
+                method="POST",
+                body=payload,
+                env_vars=env_override
+            )
+            self.assertEqual(c_code, 0)
+            self.assertIn(c_status, (500, 503))
+            self.assertFalse(c_body.get("success"))
+
+            v_status, _, v_body, v_code, _ = invoke_api(
+                "verify-payment.js",
+                method="GET",
+                query={"bookingNumber": "KS-2026-AUDIT1", "amount": "500", "date": valid_date, "signature": "ABCDEF0123456789"},
+                env_vars=env_override
+            )
+            self.assertEqual(v_code, 0)
+            self.assertIn(v_status, (500, 503))
+            self.assertFalse(v_body.get("valid"))
+
+    def test_booking_only_signature_rejected_offline(self):
+        """Booking-number-only HMAC signature must be rejected with HTTP 400 INVALID_SIGNATURE."""
+        valid_date = get_valid_future_date()
+        booking_only_sig = hmac.new(
+            TEST_SIGNING_SECRET.encode("utf-8"),
+            b"KS-2026-BOOKING-ONLY",
+            hashlib.sha256
+        ).hexdigest()[:16].upper()
+        status, _, body, code, _ = invoke_api(
+            "verify-payment.js",
+            method="GET",
+            query={
+                "bookingNumber": "KS-2026-BOOKING-ONLY",
+                "amount": "500.00",
+                "date": valid_date,
+                "signature": booking_only_sig
+            }
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(status, 400)
+        self.assertFalse(body.get("valid"))
+        self.assertEqual(body.get("error", {}).get("code"), "INVALID_SIGNATURE")
+
+    def test_custom_ticket_signing_secret_isolation(self):
+        """A custom TICKET_SIGNING_SECRET generates signatures that cannot be verified under a different secret."""
+        valid_date = get_valid_future_date()
+        payload = {
+            "date": valid_date,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Бахтиёр", "email": "test@example.tj", "phone": "+992921234567"}
@@ -553,16 +630,17 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
             "checkout.js",
             method="POST",
             body=payload,
-            env_vars={"TICKET_SIGNING_SECRET": "custom_secret_key_xyz_777"}
+            env_vars={"TICKET_SIGNING_SECRET": "custom_secret_key_xyz_777_0123456789abcdef"}
         )
         self.assertEqual(code, 0)
+        self.assertEqual(status, 200)
         sig = body.get("signature")
 
         v_status, _, v_body, _, _ = invoke_api(
             "verify-payment.js",
             method="GET",
-            query={"bookingNumber": "KS-2026-99999_uncached", "amount": "5.00", "date": "2026-10-25", "signature": sig},
-            env_vars={"TICKET_SIGNING_SECRET": "different_secret_key"}
+            query={"bookingNumber": "KS-2026-99999_uncached", "amount": "5.00", "date": valid_date, "signature": sig},
+            env_vars={"TICKET_SIGNING_SECRET": "different_secret_key_0123456789abcdef0123"}
         )
         self.assertEqual(v_status, 400)
         self.assertEqual(v_body.get("error", {}).get("code"), "INVALID_SIGNATURE")
