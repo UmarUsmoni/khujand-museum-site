@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { readRawBody, isPayloadTooLargeError } = require('./_lib/read-body');
 
 // Default fallback secret for webhook signature verification
 const DEFAULT_WEBHOOK_SECRET = 'whsec_khujand_museum_mock_webhook_key_9981';
@@ -66,23 +67,22 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  // 2. Read raw request body
+  // 2. Read raw request body with strict size limit before signature or header checks
   let rawBody = '';
-  if (typeof req.body === 'string') {
-    rawBody = req.body;
-  } else if (Buffer.isBuffer(req.body)) {
-    rawBody = req.body.toString('utf8');
-  } else if (req.body && typeof req.body === 'object') {
-    rawBody = JSON.stringify(req.body);
-  } else {
-    rawBody = await new Promise((resolve) => {
-      let data = '';
-      req.on('data', (chunk) => {
-        data += chunk;
+  try {
+    rawBody = await readRawBody(req);
+  } catch (err) {
+    if (isPayloadTooLargeError(err)) {
+      if (typeof res.setHeader === 'function' && !res.headersSent) {
+        res.setHeader('Connection', 'close');
+      }
+      return sendJson(res, 413, {
+        received: false,
+        code: 'PAYLOAD_TOO_LARGE',
+        error: 'Request body exceeds the 64 KiB size limit.'
       });
-      req.on('end', () => resolve(data));
-      req.on('error', () => resolve(''));
-    });
+    }
+    throw err;
   }
 
   // 3. Extract signature & timestamp from headers
