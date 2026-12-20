@@ -1627,24 +1627,71 @@ function initHamburger() {
   const hamburger = document.getElementById('hamburger');
   const navLinks = document.getElementById('navLinks');
   if (hamburger && navLinks) {
-    const closeMenu = () => {
+    const mobileMedia = window.matchMedia('(max-width: 991px)');
+    const getDrawerAriaLabel = () => {
+      const lang = (safeStorage.getItem('museumLang') || document.documentElement.lang || 'ru').toLowerCase();
+      if (lang === 'tj' || lang === 'tg') return 'Менюи навигатсия';
+      if (lang === 'en') return 'Navigation menu';
+      return 'Навигационное меню';
+    };
+
+    const resetMenuState = () => {
       hamburger.classList.remove('active');
       navLinks.classList.remove('open');
       hamburger.setAttribute('aria-expanded', 'false');
       document.body.style.overflow = '';
     };
 
+    const closeMenu = (options = {}) => {
+      const modalApi = window.MuseumApp && window.MuseumApp.modal;
+      if (modalApi && modalApi.isOpen(navLinks)) {
+        modalApi.close(navLinks, { activeClass: 'open', restoreFocus: options.restoreFocus !== false });
+      } else {
+        resetMenuState();
+        navLinks.removeAttribute('role');
+        navLinks.removeAttribute('aria-modal');
+        navLinks.removeAttribute('aria-label');
+      }
+    };
+
+    const openMenu = () => {
+      const modalApi = window.MuseumApp && window.MuseumApp.modal;
+      const isMobile = mobileMedia.matches;
+      hamburger.classList.add('active');
+      hamburger.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+
+      if (modalApi) {
+        modalApi.open(navLinks, {
+          activeClass: 'open',
+          trigger: hamburger,
+          closeOnBackdrop: false,
+          applyDialogSemantics: isMobile,
+          ariaLabel: isMobile ? getDrawerAriaLabel() : undefined,
+          onClose: resetMenuState
+        });
+      } else {
+        navLinks.classList.add('open');
+        if (isMobile) {
+          navLinks.setAttribute('role', 'dialog');
+          navLinks.setAttribute('aria-modal', 'true');
+          navLinks.setAttribute('aria-label', getDrawerAriaLabel());
+        }
+      }
+    };
+
     hamburger.addEventListener('click', (e) => {
       e.stopPropagation();
-      const isOpen = navLinks.classList.toggle('open');
-      hamburger.classList.toggle('active', isOpen);
-      hamburger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      document.body.style.overflow = isOpen ? 'hidden' : '';
+      if (navLinks.classList.contains('open')) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
     });
 
     navLinks.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
-        closeMenu();
+        closeMenu({ restoreFocus: false });
       });
     });
 
@@ -1655,12 +1702,17 @@ function initHamburger() {
       }
     });
 
-    // Close on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && navLinks.classList.contains('open')) {
-        closeMenu();
+    // Close drawer cleanly when resizing to desktop so <nav> landmark semantics remain intact
+    const handleViewportChange = (e) => {
+      if (!e.matches && navLinks.classList.contains('open')) {
+        closeMenu({ restoreFocus: false });
       }
-    });
+    };
+    if (typeof mobileMedia.addEventListener === 'function') {
+      mobileMedia.addEventListener('change', handleViewportChange);
+    } else if (typeof mobileMedia.addListener === 'function') {
+      mobileMedia.addListener(handleViewportChange);
+    }
   }
 }
 
@@ -2294,6 +2346,10 @@ function initTicketBooking() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitTrigger = e.submitter
+      || (document.activeElement instanceof HTMLElement ? document.activeElement : null)
+      || document.querySelector('button[type="submit"][form="ticketBookingForm"]')
+      || form.querySelector('button[type="submit"]');
     if (checkoutAlert) checkoutAlert.style.display = 'none';
 
     const { totalTickets, grandTotal } = updateBookingCalculation();
@@ -2440,7 +2496,17 @@ function initTicketBooking() {
       }
 
       // Show Modal
-      if (modal) modal.classList.add('active');
+      if (modal) {
+        if (window.MuseumApp && window.MuseumApp.modal) {
+          window.MuseumApp.modal.open(modal, {
+            trigger: submitTrigger,
+            activeClass: 'active',
+            closeOnBackdrop: true
+          });
+        } else {
+          modal.classList.add('active');
+        }
+      }
 
       // Dispatch receipt email asynchronously
       try {
@@ -2481,8 +2547,16 @@ function initTicketBooking() {
   }
 
   // Modal Buttons
-  if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.remove('active'));
-  if (saveBtn) saveBtn.addEventListener('click', () => modal.classList.remove('active'));
+  const closeTicketModal = () => {
+    if (!modal) return;
+    if (window.MuseumApp && window.MuseumApp.modal) {
+      window.MuseumApp.modal.close(modal, { activeClass: 'active' });
+    } else {
+      modal.classList.remove('active');
+    }
+  };
+  if (closeBtn) closeBtn.addEventListener('click', closeTicketModal);
+  if (saveBtn) saveBtn.addEventListener('click', closeTicketModal);
 
   if (printBtn) {
     printBtn.addEventListener('click', () => {
@@ -2591,6 +2665,26 @@ function initDeepZoom() {
     applyTransform();
   }
 
+  function openDeepZoom(trigger) {
+    if (window.MuseumApp && window.MuseumApp.modal) {
+      window.MuseumApp.modal.open(modal, {
+        trigger,
+        activeClass: 'active',
+        closeOnBackdrop: true
+      });
+    } else {
+      modal.classList.add('active');
+    }
+  }
+
+  function closeDeepZoom() {
+    if (window.MuseumApp && window.MuseumApp.modal) {
+      window.MuseumApp.modal.close(modal, { activeClass: 'active' });
+    } else {
+      modal.classList.remove('active');
+    }
+  }
+
   // Open Deep Zoom from trigger buttons
   document.querySelectorAll('.deepzoom-trigger-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -2619,7 +2713,7 @@ function initDeepZoom() {
       if (dzDesc) dzDesc.textContent = desc;
 
       resetZoom();
-      modal.classList.add('active');
+      openDeepZoom(btn);
     });
   });
 
@@ -2636,7 +2730,7 @@ function initDeepZoom() {
         if (dzTitle && gTitle) dzTitle.textContent = gTitle.textContent;
         if (dzDesc && gDesc) dzDesc.textContent = gDesc.textContent;
         resetZoom();
-        modal.classList.add('active');
+        openDeepZoom(item);
       }
     });
   });
@@ -2656,7 +2750,7 @@ function initDeepZoom() {
     });
   }
   if (resetBtn) resetBtn.addEventListener('click', resetZoom);
-  if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+  if (closeBtn) closeBtn.addEventListener('click', closeDeepZoom);
 
   if (fsBtn) {
     fsBtn.addEventListener('click', () => {
@@ -2695,13 +2789,6 @@ function initDeepZoom() {
     });
     window.addEventListener('mouseup', () => { isPanning = false; });
   }
-
-  // Escape key closes modal
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('active')) {
-      modal.classList.remove('active');
-    }
-  });
 }
 
 // ===== INTERACTIVE TIMELINE FILTERS & DETAILS (HISTORY) =====
@@ -2840,16 +2927,19 @@ function initAudioGuideDock() {
     ru: {
       dockTitle: 'АУДИОГИД ПО МУЗЕЮ',
       modalTitle: 'Аудиогид «Эхо Худжанда»',
+      closeLabel: 'Закрыть',
       attrText: 'Озвучка сгенерирована с использованием технологий студии ElevenLabs Studio в просветительских целях для Исторического музея Согдийской области.'
     },
     tj: {
       dockTitle: 'РОҲНАМОИ АУДИОӢ',
       modalTitle: 'Роҳнамои савтии «Садои Хуҷанд»',
+      closeLabel: 'Пӯшидан',
       attrText: 'Садо бо истифода аз технологияҳои студияи ElevenLabs Studio барои ҳадафҳои маърифатии Осорхонаи таърихии вилояти Суғд сабт шудааст.'
     },
     en: {
       dockTitle: 'MUSEUM AUDIO GUIDE',
       modalTitle: 'Audio Guide «Echo of Khujand»',
+      closeLabel: 'Close',
       attrText: 'Voiceover generated with ElevenLabs Studio AI voice technology for the Historical Museum of Sughd Region.'
     }
   };
@@ -2964,6 +3054,8 @@ function initAudioGuideDock() {
     if (dockTitle) dockTitle.textContent = labels.dockTitle;
     const headerTitle = document.getElementById('agModalHeaderTitle');
     if (headerTitle) headerTitle.textContent = labels.modalTitle;
+    const closeBtnEl = document.getElementById('closeAgModal');
+    if (closeBtnEl && labels.closeLabel) closeBtnEl.setAttribute('aria-label', labels.closeLabel);
     const attrText = document.getElementById('agAttrText');
     if (attrText) attrText.innerHTML = `<span class="ag-attr-strong">ElevenLabs Studio AI</span> • ${labels.attrText}`;
 
@@ -3063,7 +3155,7 @@ function initAudioGuideDock() {
         <span class="audioguide-title">${initLabels.dockTitle}</span>
         <span class="audioguide-track" id="agTrackName">${chapters[0].title[currentLang]}</span>
       </div>
-      <button class="audioguide-play-btn" id="agPlayBtn" title="${initLabels.btnListen}">▶</button>
+      <button class="audioguide-play-btn" id="agPlayBtn" title="${initLabels.btnListen || initLabels.dockTitle}" aria-label="${initLabels.btnListen || initLabels.dockTitle}">▶</button>
     `;
     document.body.appendChild(dock);
 
@@ -3071,11 +3163,14 @@ function initAudioGuideDock() {
     const modal = document.createElement('div');
     modal.id = 'audioguideModal';
     modal.className = 'audioguide-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'agModalHeaderTitle');
     modal.innerHTML = `
       <div class="audioguide-box">
         <div class="audioguide-box-header">
           <h3><img src="${base}images/icons/icon-audioguide-3d.webp" class="clay-icon-3d" alt="Аудиогид" width="22" height="22"> <span id="agModalHeaderTitle">${initLabels.modalTitle}</span></h3>
-          <button style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;" id="closeAgModal">✕</button>
+          <button style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;" id="closeAgModal" aria-label="${initLabels.closeLabel || 'Закрыть'}">✕</button>
         </div>
 
         <div class="audioguide-player-container">
@@ -3093,7 +3188,7 @@ function initAudioGuideDock() {
 
           <div class="ag-controls-row">
             <button class="ag-skip-btn" id="agSkipBack" title="Назад на 10 секунд">-10с</button>
-            <button class="ag-modal-play-btn" id="agModalPlayBtn" title="Воспроизвести / Пауза">▶</button>
+            <button class="ag-modal-play-btn" id="agModalPlayBtn" title="Воспроизвести / Пауза" aria-label="Воспроизвести / Пауза">▶</button>
             <button class="ag-skip-btn" id="agSkipForward" title="Вперёд на 10 секунд">+10с</button>
           </div>
         </div>
@@ -3232,6 +3327,26 @@ function initAudioGuideDock() {
       });
     }
 
+    const openAudioModal = () => {
+      if (window.MuseumApp && window.MuseumApp.modal) {
+        window.MuseumApp.modal.open(modal, {
+          trigger: dock,
+          activeClass: 'active',
+          closeOnBackdrop: true
+        });
+      } else {
+        modal.classList.add('active');
+      }
+    };
+
+    const closeAudioModal = () => {
+      if (window.MuseumApp && window.MuseumApp.modal) {
+        window.MuseumApp.modal.close(modal, { activeClass: 'active' });
+      } else {
+        modal.classList.remove('active');
+      }
+    };
+
     // Dock click
     dock.addEventListener('click', (e) => {
       if (e.target.id === 'agPlayBtn') {
@@ -3242,17 +3357,19 @@ function initAudioGuideDock() {
         }
       } else {
         ensureAudioSrc();
-        modal.classList.add('active');
+        openAudioModal();
       }
     });
 
     // Close modal
     const closeAgModal = document.getElementById('closeAgModal');
-    if (closeAgModal) closeAgModal.addEventListener('click', () => modal.classList.remove('active'));
+    if (closeAgModal) closeAgModal.addEventListener('click', closeAudioModal);
 
-    // Modal backdrop click
+    // Fallback backdrop click if modal controller is unavailable
     modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.remove('active');
+      if (e.target === modal && !(window.MuseumApp && window.MuseumApp.modal)) {
+        modal.classList.remove('active');
+      }
     });
 
     // Chapter cards click

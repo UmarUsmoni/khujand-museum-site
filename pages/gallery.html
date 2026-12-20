@@ -151,7 +151,7 @@
 <a data-i18n="nav.contacts" href="contacts.html">Контакты</a>
 <a class="btn btn-primary nav-ticket" href="contacts.html#ticket-booking"><img alt="Билеты" class="clay-icon-3d" height="18" src="../images/icons/icon-ticket-3d.webp" width="18"/> <span data-i18n="nav.tickets">Билеты</span></a>
 </nav>
-<button aria-label="Меню" class="hamburger" id="hamburger">
+<button aria-controls="navLinks" aria-expanded="false" aria-label="Меню" class="hamburger" id="hamburger">
 <span></span>
 <span></span>
 <span></span>
@@ -826,16 +826,16 @@
 <source src="https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3?filename=ambient-piano-amp-strings-10711.mp3" type="audio/mpeg"/>
 </audio>
 <!-- ===== IIIF-STYLE ARTIFACT DEEP ZOOM MODAL ===== -->
-<div class="deepzoom-modal" id="deepzoomModal">
+<div aria-labelledby="dzTitle" aria-modal="true" class="deepzoom-modal" id="deepzoomModal" role="dialog">
 <div class="deepzoom-container">
 <div class="deepzoom-viewport" id="deepzoomViewport">
 <img alt="Экспонат в высоком разрешении" id="deepzoomImage" src=""/>
 <div class="deepzoom-tools">
-<button class="deepzoom-btn" id="dzZoomOut" title="Отдалить">−</button>
+<button aria-label="Отдалить" class="deepzoom-btn" id="dzZoomOut" title="Отдалить">−</button>
 <span class="deepzoom-level" id="dzZoomLevel">100%</span>
-<button class="deepzoom-btn" id="dzZoomIn" title="Приблизить">+</button>
-<button class="deepzoom-btn" id="dzReset" title="Сбросить масштаб">↺</button>
-<button class="deepzoom-btn" id="dzFullscreen" title="На весь экран">⛶</button>
+<button aria-label="Приблизить" class="deepzoom-btn" id="dzZoomIn" title="Приблизить">+</button>
+<button aria-label="Сбросить масштаб" class="deepzoom-btn" id="dzReset" title="Сбросить масштаб">↺</button>
+<button aria-label="На весь экран" class="deepzoom-btn" id="dzFullscreen" title="На весь экран">⛶</button>
 </div>
 </div>
 <div class="deepzoom-sidebar">

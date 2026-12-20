@@ -431,6 +431,7 @@
 .ticket-modal-backdrop.active {
   opacity: 1;
   visibility: visible;
+  transition: opacity 0.3s ease, visibility 0s;
 }
 .ticket-pass {
   background: #FFFFFF;
@@ -653,6 +654,7 @@
 .deepzoom-modal.active {
   opacity: 1;
   visibility: visible;
+  transition: opacity 0.3s ease, visibility 0s;
 }
 .deepzoom-container {
   display: flex;
@@ -937,6 +939,7 @@
 .audioguide-modal.active {
   opacity: 1;
   visibility: visible;
+  transition: opacity 0.3s ease, visibility 0s;
 }
 .audioguide-box {
   background: #FFFFFF;
@@ -2140,6 +2143,7 @@ body[data-page="events"] .page-hero::before {
     transform: translateX(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, visibility 0s !important;
   }
 
   .nav-links a {

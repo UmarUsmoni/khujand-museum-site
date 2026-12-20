@@ -157,7 +157,7 @@
 <a class="active" data-i18n="nav.contacts" href="contacts.html">Контакты</a>
 <a class="btn btn-primary nav-ticket" href="#ticket-booking"><img src="../images/icons/icon-ticket-3d.webp" class="clay-icon-3d" alt="Билеты" width="18" height="18"> <span data-i18n="nav.tickets">Билеты</span></a>
 </nav>
-<button aria-label="Меню" class="hamburger" id="hamburger">
+<button aria-controls="navLinks" aria-expanded="false" aria-label="Меню" class="hamburger" id="hamburger">
 <span></span>
 <span></span>
 <span></span>
@@ -677,12 +677,12 @@
 </audio>
 
 <!-- ===== TICKET PASS MODAL (VINTAGE DIGITAL PASS) ===== -->
-<div class="ticket-modal-backdrop" id="ticketModal">
+<div class="ticket-modal-backdrop" id="ticketModal" role="dialog" aria-modal="true" aria-labelledby="ticketPassTitle">
   <div class="ticket-pass">
     <div class="ticket-pass-header">
       <button class="ticket-pass-close" id="closeTicketModal" aria-label="Закрыть">✕</button>
       <div style="font-size: 1.6rem; margin-bottom: 4px;"><img src="../images/icons/icon-museum-3d.webp" class="clay-icon-3d" alt="Музей" width="36" height="36"></div>
-      <h3 data-i18n="modal.pass_title">ЭЛЕКТРОННЫЙ ПРОПУСК В МУЗЕЙ</h3>
+      <h3 id="ticketPassTitle" data-i18n="modal.pass_title">ЭЛЕКТРОННЫЙ ПРОПУСК В МУЗЕЙ</h3>
       <p data-i18n="modal.pass_sub">Исторический музей Согдийской области • Худжанд</p>
       <div class="ticket-pass-type-badge">УЧЕБНЫЙ ДЕМО-ОБРАЗЕЦ</div>
     </div>

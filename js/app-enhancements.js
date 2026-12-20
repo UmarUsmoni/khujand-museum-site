@@ -1,12 +1,17 @@
 import { initI18n } from './modules/i18n.js';
-import { initAccessibleDialogs } from './modules/modal.js';
+import { initAccessibleDialogs, modalController, openDialog, closeDialog } from './modules/modal.js';
 import { initAudioGuide } from './modules/audio-guide.js';
 import { initTicketValidation } from './modules/tickets.js';
 import { initMuseumMap } from './modules/map.js';
 import { track } from './modules/analytics.js';
 import { initOfficialExhibits } from './modules/official-exhibits.js';
 
-window.MuseumApp = { track };
+window.MuseumApp = {
+  track,
+  modal: modalController,
+  openDialog,
+  closeDialog
+};
 document.addEventListener('DOMContentLoaded', () => {
   initI18n();
   initAccessibleDialogs();
