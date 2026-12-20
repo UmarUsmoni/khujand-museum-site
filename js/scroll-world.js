@@ -782,78 +782,15 @@
     }
   }
 
-  function setupScrollTrigger() {
-    // Wire up tab click navigation (operates across both WebGL and fallback modes)
-    const tabs = document.querySelectorAll('.scroll-world-tab');
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', (e) => {
-        const eraIdx = parseInt(tab.getAttribute('data-era') || '0', 10);
-        const isMobile = window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+  const reducedMotionQuery = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+  let prefersReducedMotion = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+  let tabsWired = false;
+  let intersectionObserverInstance = null;
 
-        activeEpochIndex = eraIdx;
-        updateUIEpoch(eraIdx);
-        const eraProgress = eraIdx / (EPOCHS.length - 1);
-        targetScrollProgress = eraProgress;
-        targetVideoProgress = eraProgress;
-
-        isTransitioningToEra = true;
-        if (eraTransitionTimer) clearTimeout(eraTransitionTimer);
-        eraTransitionTimer = setTimeout(() => {
-          isTransitioningToEra = false;
-        }, 1100);
-
-        if (isMobile) {
-          if (scrollTriggerInstance && scrollTriggerInstance.end > scrollTriggerInstance.start) {
-            const targetY = scrollTriggerInstance.start + eraProgress * (scrollTriggerInstance.end - scrollTriggerInstance.start);
-            window.scrollTo({ top: targetY, behavior: 'smooth' });
-          }
-          return;
-        }
-
-        ensureVideoLoaded();
-
-        if (EPOCHS[eraIdx] && typeof EPOCHS[eraIdx].videoTime === 'number') {
-          applyVideoTime(EPOCHS[eraIdx].videoTime);
-        }
-
-        // Smoothly scrub video across epochs on tab click
-        if (typeof gsap !== 'undefined') {
-          gsap.to({ p: currentVideoProgress }, {
-            p: eraProgress,
-            duration: 0.9,
-            ease: "power2.inOut",
-            onUpdate: function () {
-              currentVideoProgress = this.targets()[0].p;
-              if (videoEl && !isNaN(videoEl.duration) && videoEl.duration > 0) {
-                applyVideoTime(currentVideoProgress * videoEl.duration);
-              }
-            }
-          });
-        } else {
-          currentVideoProgress = eraProgress;
-          if (videoEl && !isNaN(videoEl.duration) && videoEl.duration > 0) {
-            applyVideoTime(eraProgress * videoEl.duration);
-          }
-        }
-
-        if (scrollTriggerInstance && scrollTriggerInstance.end > scrollTriggerInstance.start) {
-          const targetY = scrollTriggerInstance.start + eraProgress * (scrollTriggerInstance.end - scrollTriggerInstance.start);
-          if (typeof gsap !== 'undefined') {
-            const scrollObj = { y: window.scrollY || window.pageYOffset || document.documentElement.scrollTop };
-            gsap.to(scrollObj, {
-              y: targetY,
-              duration: 0.9,
-              ease: "power2.inOut",
-              onUpdate: () => {
-                window.scrollTo(0, scrollObj.y);
-              }
-            });
-          } else {
-            window.scrollTo({ top: targetY, behavior: 'smooth' });
-          }
-        }
-      }, { passive: true });
-    });
+  function createScrollTrigger() {
+    if (prefersReducedMotion || scrollTriggerInstance) return;
 
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
       console.warn('GSAP or ScrollTrigger not loaded; falling back to scroll listener.');
@@ -872,6 +809,7 @@
       scrub: 1.2,
       anticipatePin: 1,
       onUpdate: (self) => {
+        if (prefersReducedMotion) return;
         targetScrollProgress = self.progress;
         const isMobile = window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
         if (!isMobile) {
@@ -894,6 +832,145 @@
     });
   }
 
+  function applyReducedMotionState(reduced) {
+    prefersReducedMotion = Boolean(reduced);
+    if (container) {
+      container.classList.toggle('reduced-motion', prefersReducedMotion);
+    }
+
+    if (prefersReducedMotion) {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+      if (scrollTriggerInstance) {
+        scrollTriggerInstance.kill();
+        scrollTriggerInstance = null;
+      }
+      window.removeEventListener('scroll', onFallbackScroll);
+      if (intersectionObserverInstance) {
+        intersectionObserverInstance.disconnect();
+        intersectionObserverInstance = null;
+      }
+      if (videoEl) {
+        try { videoEl.pause(); } catch (e) {}
+        videoEl.style.display = 'none';
+      }
+      if (canvas) {
+        canvas.style.display = 'none';
+      }
+      const backdropEl = document.getElementById('scroll-world-backdrop');
+      if (backdropEl) {
+        backdropEl.style.display = 'block';
+        backdropEl.style.opacity = '1';
+      }
+      updateUIEpoch(activeEpochIndex);
+    } else {
+      const isMobile = window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+      if (videoEl && !isMobile) {
+        videoEl.style.display = '';
+        initVideoPlayer();
+      }
+      createScrollTrigger();
+      setupIntersectionObserver();
+      if (isIntersecting && !animationFrameId && clock && renderer) {
+        clock.start();
+        tick();
+      }
+    }
+  }
+
+  function onReducedMotionChange(event) {
+    applyReducedMotionState(Boolean(event && event.matches));
+  }
+
+  function setupScrollTrigger() {
+    // Wire up tab click navigation (operates across WebGL, video, and reduced-motion modes)
+    if (!tabsWired) {
+      tabsWired = true;
+      const tabs = document.querySelectorAll('.scroll-world-tab');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const eraIdx = parseInt(tab.getAttribute('data-era') || '0', 10);
+          const eraProgress = eraIdx / (EPOCHS.length - 1);
+
+          activeEpochIndex = eraIdx;
+          updateUIEpoch(eraIdx);
+          targetScrollProgress = eraProgress;
+          targetVideoProgress = eraProgress;
+
+          if (prefersReducedMotion) {
+            currentScrollProgress = eraProgress;
+            currentVideoProgress = eraProgress;
+            return;
+          }
+
+          const isMobile = window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+
+          isTransitioningToEra = true;
+          if (eraTransitionTimer) clearTimeout(eraTransitionTimer);
+          eraTransitionTimer = setTimeout(() => {
+            isTransitioningToEra = false;
+          }, 1100);
+
+          if (isMobile) {
+            if (scrollTriggerInstance && scrollTriggerInstance.end > scrollTriggerInstance.start) {
+              const targetY = scrollTriggerInstance.start + eraProgress * (scrollTriggerInstance.end - scrollTriggerInstance.start);
+              window.scrollTo({ top: targetY, behavior: 'smooth' });
+            }
+            return;
+          }
+
+          ensureVideoLoaded();
+
+          if (EPOCHS[eraIdx] && typeof EPOCHS[eraIdx].videoTime === 'number') {
+            applyVideoTime(EPOCHS[eraIdx].videoTime);
+          }
+
+          // Smoothly scrub video across epochs on tab click
+          if (typeof gsap !== 'undefined') {
+            gsap.to({ p: currentVideoProgress }, {
+              p: eraProgress,
+              duration: 0.9,
+              ease: "power2.inOut",
+              onUpdate: function () {
+                currentVideoProgress = this.targets()[0].p;
+                if (videoEl && !isNaN(videoEl.duration) && videoEl.duration > 0) {
+                  applyVideoTime(currentVideoProgress * videoEl.duration);
+                }
+              }
+            });
+          } else {
+            currentVideoProgress = eraProgress;
+            if (videoEl && !isNaN(videoEl.duration) && videoEl.duration > 0) {
+              applyVideoTime(eraProgress * videoEl.duration);
+            }
+          }
+
+          if (scrollTriggerInstance && scrollTriggerInstance.end > scrollTriggerInstance.start) {
+            const targetY = scrollTriggerInstance.start + eraProgress * (scrollTriggerInstance.end - scrollTriggerInstance.start);
+            if (typeof gsap !== 'undefined') {
+              const scrollObj = { y: window.scrollY || window.pageYOffset || document.documentElement.scrollTop };
+              gsap.to(scrollObj, {
+                y: targetY,
+                duration: 0.9,
+                ease: "power2.inOut",
+                onUpdate: () => {
+                  window.scrollTo(0, scrollObj.y);
+                }
+              });
+            } else {
+              window.scrollTo({ top: targetY, behavior: 'smooth' });
+            }
+          }
+        }, { passive: true });
+      });
+    }
+
+    if (prefersReducedMotion) return;
+    createScrollTrigger();
+  }
+
   // ---------------------------------------------------------------------------
   // 5b. Cinematic Flythrough Video Scrubbing Engine (oso95/scroll-world)
   // Scrubs videos/flythrough-epochs.mp4 smoothly across the 4 historical epochs
@@ -906,6 +983,7 @@
   let seekSafetyTimer = null;
 
   function ensureVideoLoaded() {
+    if (prefersReducedMotion) return;
     const isMobile = window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
     if (isMobile) return;
     if (!videoEl) {
@@ -925,7 +1003,7 @@
     if (!videoEl) return;
 
     const isMobile = window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-    if (isMobile) {
+    if (isMobile || prefersReducedMotion) {
       videoEl.style.display = 'none';
       videoEl.removeAttribute('src');
       try { videoEl.load(); } catch (e) {}
@@ -1029,6 +1107,7 @@
   }
 
   function setupIntersectionObserver() {
+    if (prefersReducedMotion || intersectionObserverInstance) return;
     // Halts animation loop when #scroll-world is offscreen
     const options = {
       root: null,
@@ -1038,6 +1117,7 @@
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
+        if (prefersReducedMotion) return;
         isIntersecting = entry.isIntersecting;
         if (isIntersecting) {
           if (!renderer) {
@@ -1059,6 +1139,7 @@
 
     if (container) {
       observer.observe(container);
+      intersectionObserverInstance = observer;
     }
   }
 
@@ -1083,7 +1164,7 @@
   // Delta time capping <= 0.1s; 60 FPS target
   // ---------------------------------------------------------------------------
   function tick() {
-    if (!isIntersecting || !clock || !renderer) {
+    if (prefersReducedMotion || !isIntersecting || !clock || !renderer) {
       if (animationFrameId) {
         cancelAnimationFrame(animationFrameId);
         animationFrameId = null;
@@ -1290,10 +1371,24 @@
     canvas = document.getElementById('scroll-world-canvas');
     videoEl = document.getElementById('scroll-world-video');
 
-    initVideoPlayer();
+    if (reducedMotionQuery) {
+      if (typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', onReducedMotionChange);
+      } else if (typeof reducedMotionQuery.addListener === 'function') {
+        reducedMotionQuery.addListener(onReducedMotionChange);
+      }
+    }
+
     setupScrollTrigger();
-    setupIntersectionObserver();
     setupMobileGestures();
+
+    if (prefersReducedMotion) {
+      applyReducedMotionState(true);
+      return;
+    }
+
+    initVideoPlayer();
+    setupIntersectionObserver();
 
     // Skip Three.js scene creation entirely if canvas is hidden
     if (canvas && (canvas.style.display === 'none' || (window.getComputedStyle && window.getComputedStyle(canvas).display === 'none'))) {
@@ -1304,9 +1399,9 @@
     if (window.scrollY > 300 || window.location.hash === '#scroll-world') {
       initScene();
     } else if ('requestIdleCallback' in window) {
-      requestIdleCallback(() => { initScene(); }, { timeout: 2000 });
+      requestIdleCallback(() => { if (!prefersReducedMotion) initScene(); }, { timeout: 2000 });
     } else {
-      setTimeout(initScene, 800);
+      setTimeout(() => { if (!prefersReducedMotion) initScene(); }, 800);
     }
   }
 
@@ -1318,6 +1413,18 @@
     }
     if (scrollTriggerInstance) {
       scrollTriggerInstance.kill();
+      scrollTriggerInstance = null;
+    }
+    if (intersectionObserverInstance) {
+      intersectionObserverInstance.disconnect();
+      intersectionObserverInstance = null;
+    }
+    if (reducedMotionQuery) {
+      if (typeof reducedMotionQuery.removeEventListener === 'function') {
+        reducedMotionQuery.removeEventListener('change', onReducedMotionChange);
+      } else if (typeof reducedMotionQuery.removeListener === 'function') {
+        reducedMotionQuery.removeListener(onReducedMotionChange);
+      }
     }
     window.removeEventListener('resize', onWindowResize);
     window.removeEventListener('scroll', onFallbackScroll);

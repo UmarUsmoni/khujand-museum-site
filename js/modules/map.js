@@ -105,7 +105,7 @@ export function initMuseumMap() {
             <span class="hall-num-pill">${hall.num}</span>
             <span class="hall-era-badge">${hall.era}</span>
           </div>
-          <h4 class="museum-hall-title">${hall.title}</h4>
+          <h3 class="museum-hall-title">${hall.title}</h3>
           <p class="museum-hall-desc">${hall.desc}</p>
         </button>
       `).join('')}

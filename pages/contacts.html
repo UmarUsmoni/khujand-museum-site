@@ -144,7 +144,7 @@
 <a class="logo" href="../index.html">
 <div class="logo-icon"><img src="../images/icons/icon-museum-3d.webp" class="clay-icon-3d" alt="Музей" width="36" height="36"></div>
 <div class="logo-text">
-<h2 data-i18n="logo.title">Музей Согдийской области</h2>
+<span class="logo-title" data-i18n="logo.title">Музей Согдийской области</span>
 <span data-i18n="logo.sub">Худжанд • Таджикистан</span>
 </div>
 </a>
@@ -184,7 +184,7 @@
 <div class="visit-grid" style="margin-top: 0;">
 <div class="visit-card reveal">
 <div class="visit-card-icon"><img src="../images/icons/icon-clock-3d.webp" class="clay-icon-3d" alt="Часы работы" width="40" height="40"></div>
-<h3 data-i18n="contacts.hours_title">Часы работы</h3>
+<h2 class="visit-card-title" data-i18n="contacts.hours_title">Часы работы</h2>
 <p>
 <strong data-i18n="common.days_mon_sun">Понедельник — Воскресенье</strong><br/>
           08:00 — 17:00<br/><br/>
@@ -195,7 +195,7 @@
 </div>
 <div class="visit-card reveal">
 <div class="visit-card-icon"><img src="../images/icons/icon-ticket-3d.webp" class="clay-icon-3d" alt="Билеты" width="40" height="40"></div>
-<h3 data-i18n="contacts.tickets_title">Стоимость билетов</h3>
+<h2 class="visit-card-title" data-i18n="contacts.tickets_title">Стоимость билетов</h2>
 <div class="price" data-i18n="common.price_5tjs">5 сомони</div>
 <p class="price-note" data-i18n="common.adult_ticket">Взрослый билет</p>
 <p style="margin-top: 16px; text-align: left; font-size: 0.9rem; line-height: 1.8;">
@@ -208,7 +208,7 @@
 </div>
 <div class="visit-card reveal">
 <div class="visit-card-icon"><img src="../images/icons/icon-audioguide-3d.webp" class="clay-icon-3d" alt="Экскурсии" width="40" height="40"></div>
-<h3 data-i18n="contacts.tours_title">Экскурсии</h3>
+<h2 class="visit-card-title" data-i18n="contacts.tours_title">Экскурсии</h2>
 <p style="text-align: left; font-size: 0.9rem; line-height: 1.8;">
 <strong data-i18n="contacts.label_languages">Языки:</strong> таджикский, русский, английский<br/><br/>
 <strong data-i18n="contacts.label_groupsize">Групповая экскурсия:</strong><br/>до 25 человек, ~60 мин<br/><br/>
@@ -257,8 +257,8 @@
            <label for="ticketDateInput" data-i18n="ticket.date_label">Дата посещения *</label>
           <input type="date" id="ticketDateInput" required style="font-weight: 600;">
         </div>
-        <label data-i18n="ticket.slot_label" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:8px;">Время входа (сеанс):</label>
-        <div class="slot-chips" id="timeSlotChips">
+        <span id="timeSlotLabel" data-i18n="ticket.slot_label" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:8px;">Время входа (сеанс):</span>
+        <div class="slot-chips" id="timeSlotChips" role="group" aria-labelledby="timeSlotLabel">
 <button type="button" class="slot-chip active" aria-pressed="true" data-slot="09:00 - 11:00">09:00 - 11:00</button>
 <button type="button" class="slot-chip" aria-pressed="false" data-slot="11:00 - 13:00">11:00 - 13:00</button>
 <button type="button" class="slot-chip" aria-pressed="false" data-slot="13:00 - 15:00">13:00 - 15:00</button>
@@ -272,7 +272,7 @@
         </div>
         <div class="ticket-category-item">
           <div class="ticket-cat-info">
-            <h4 data-i18n="ticket.cat_adult">Взрослый билет</h4>
+            <h3 class="ticket-cat-title" data-i18n="ticket.cat_adult">Взрослый билет</h3>
             <span data-i18n="common.price_5tjs">5 сомони</span>
           </div>
           <div class="counter-box">
@@ -284,7 +284,7 @@
 
         <div class="ticket-category-item">
           <div class="ticket-cat-info">
-            <h4 data-i18n="ticket.cat_student">Студенты и пенсионеры</h4>
+            <h3 class="ticket-cat-title" data-i18n="ticket.cat_student">Студенты и пенсионеры</h3>
             <span>3 сомони</span>
           </div>
           <div class="counter-box">
@@ -296,7 +296,7 @@
 
         <div class="ticket-category-item">
           <div class="ticket-cat-info">
-            <h4 data-i18n="ticket.cat_child">Школьники (до 16 лет)</h4>
+            <h3 class="ticket-cat-title" data-i18n="ticket.cat_child">Школьники (до 16 лет)</h3>
             <span>2 сомони</span>
           </div>
           <div class="counter-box">
@@ -429,7 +429,7 @@
               <input type="text" id="cardNumber" name="cardNumber" inputmode="numeric" maxlength="19" autocomplete="cc-number" placeholder="4242 4242 4242 4242">
               <span class="card-brand-indicator" id="cardBrandIndicator"></span>
             </div>
-            <span class="card-field-error" id="cardNumberError" style="display: none; color: #d32f2f; font-size: 0.8rem; margin-top: 4px;"></span>
+            <span class="card-field-error field-error-text" id="cardNumberError" style="display: none;"></span>
           </div>
 
           <div class="form-group" style="margin-bottom: 16px;">
@@ -441,12 +441,12 @@
             <div class="form-group" style="margin-bottom: 16px;">
               <label for="cardExpiry" data-i18n="payment.card_expiry">Срок действия (ММ/ГГ) *</label>
               <input type="text" id="cardExpiry" name="cardExpiry" inputmode="numeric" maxlength="5" autocomplete="cc-exp" placeholder="MM/YY">
-              <span class="card-field-error" id="cardExpiryError" style="display: none; color: #d32f2f; font-size: 0.8rem; margin-top: 4px;"></span>
+              <span class="card-field-error field-error-text" id="cardExpiryError" style="display: none;"></span>
             </div>
             <div class="form-group" style="margin-bottom: 16px;">
               <label for="cardCvc" data-i18n="payment.card_cvc">CVC / CVV *</label>
               <input type="password" id="cardCvc" name="cardCvc" inputmode="numeric" maxlength="4" autocomplete="cc-csc" placeholder="123">
-              <span class="card-field-error" id="cardCvcError" style="display: none; color: #d32f2f; font-size: 0.8rem; margin-top: 4px;"></span>
+              <span class="card-field-error field-error-text" id="cardCvcError" style="display: none;"></span>
             </div>
           </div>
         </div>
@@ -479,8 +479,8 @@
 
             <!-- Dynamic Currency Switcher -->
       <div class="currency-converter-box" style="margin: 18px 0 14px;">
-        <label class="currency-label" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; color: var(--deep-blue);" data-i18n="payment.currency_toggle">Валюта отображения:</label>
-        <div class="currency-toggle-group" role="radiogroup" aria-label="Валюта отображения">
+        <span id="currencyToggleLabel" class="currency-label" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; color: var(--deep-blue);" data-i18n="payment.currency_toggle">Валюта отображения:</span>
+        <div class="currency-toggle-group" role="radiogroup" aria-labelledby="currencyToggleLabel">
           <button type="button" class="currency-btn active" data-curr="TJS" data-currency="TJS" data-currency-lower="tjs" aria-checked="true" role="radio">TJS (смн)</button>
           <button type="button" class="currency-btn" data-curr="USD" data-currency="USD" data-currency-lower="usd" aria-checked="false" role="radio">USD ($)</button>
           <button type="button" class="currency-btn" data-curr="EUR" data-currency="EUR" data-currency-lower="eur" aria-checked="false" role="radio">EUR (€)</button>
@@ -526,10 +526,13 @@
 <div class="reveal-left">
 <div class="section-label" data-i18n="contacts.label">Обратная связь</div>
 <h2 class="section-title" data-i18n="contacts.write_us" style="margin-bottom: 32px;">Напишите нам</h2>
-<form>
+<form id="contactForm" novalidate>
+<div class="form-alert-banner" id="contactFormAlert" role="alert" style="display: none;"></div>
+<div class="form-status-banner" id="contactFormStatus" role="status" aria-live="polite" style="display: none;"></div>
 <div class="form-group">
 <label for="contactName" data-i18n="contacts.form_name">Имя *</label>
 <input id="contactName" placeholder="Ваше имя" required="" type="text"/>
+<span class="field-error-text" id="contactNameError" style="display: none;"></span>
 </div>
 <div class="form-group">
 <label for="contactPhone" data-i18n="contacts.form_phone">Телефон</label>
@@ -538,6 +541,7 @@
 <div class="form-group">
 <label for="contactEmail" data-i18n="contacts.form_email">Email *</label>
 <input id="contactEmail" placeholder="email@example.com" required="" type="email"/>
+<span class="field-error-text" id="contactEmailError" style="display: none;"></span>
 </div>
 <div class="form-group">
 <label for="contactSubject" data-i18n="contacts.form_subject">Тема</label>
@@ -553,6 +557,7 @@
 <div class="form-group">
 <label for="contactMessage" data-i18n="contacts.form_message">Сообщение *</label>
 <textarea id="contactMessage" placeholder="Ваше сообщение..." required=""></textarea>
+<span class="field-error-text" id="contactMessageError" style="display: none;"></span>
 </div>
 <button class="btn btn-primary" data-i18n="contacts.send_btn_arrow" style="width: 100%; justify-content: center;" type="submit">Отправить сообщение →</button>
 </form>
@@ -564,28 +569,28 @@
 <div class="map-overlay-item" style="display: flex; gap: 16px; align-items: flex-start;">
 <div class="icon" style="background: var(--cream); padding: 12px; border-radius: 12px; display: flex; align-items: center; justify-content: center;"><img src="../images/icons/icon-pin-3d.webp" class="clay-icon-3d" alt="Адрес" width="28" height="28"></div>
 <div>
-<h4 data-i18n="contacts.address_hdr" style="font-size: 0.95rem; font-weight: 600;">Адрес</h4>
+<h3 data-i18n="contacts.address_hdr" style="font-size: 0.95rem; font-weight: 600;">Адрес</h3>
 <p data-i18n="contacts.address_full" style="font-size: 0.9rem; color: var(--text-medium); line-height: 1.6;">ул. Зарифа и Солеха Раджабовых, 55-59<br/>Худжанд, Согдийская область<br/>Республика Таджикистан, 735700</p>
 </div>
 </div>
 <div class="map-overlay-item" style="display: flex; gap: 16px; align-items: flex-start; margin-top: 24px;">
 <div class="icon" style="background: var(--cream); padding: 12px; border-radius: 12px; display: flex; align-items: center; justify-content: center;"><img src="../images/icons/icon-phone-3d.webp" class="clay-icon-3d" alt="Телефон" width="28" height="28"></div>
 <div>
-<h4 data-i18n="contacts.phone_hdr" style="font-size: 0.95rem; font-weight: 600;">Телефон</h4>
+<h3 data-i18n="contacts.phone_hdr" style="font-size: 0.95rem; font-weight: 600;">Телефон</h3>
 <p data-i18n="contacts.phone_full" style="font-size: 0.9rem; color: var(--text-medium);">+992 (34) 226-42-18<br/>+992 (34) 226-58-03 (экскурсионный отдел)</p>
 </div>
 </div>
 <div class="map-overlay-item" style="display: flex; gap: 16px; align-items: flex-start; margin-top: 24px;">
 <div class="icon" style="background: var(--cream); padding: 12px; border-radius: 12px; display: flex; align-items: center; justify-content: center;"><img src="../images/icons/icon-email-3d.webp" class="clay-icon-3d" alt="Email" width="28" height="28"></div>
 <div>
-<h4 style="font-size: 0.95rem; font-weight: 600;">Email</h4>
+<h3 style="font-size: 0.95rem; font-weight: 600;">Email</h3>
 <p style="font-size: 0.9rem; color: var(--text-medium);">info@muzey-sugd.tj</p>
 </div>
 </div>
 <div class="map-overlay-item" style="display: flex; gap: 16px; align-items: flex-start; margin-top: 24px;">
 <div class="icon" style="background: var(--cream); padding: 12px; border-radius: 12px; display: flex; align-items: center; justify-content: center;"><img src="../images/icons/icon-bus-3d.webp" class="clay-icon-3d" alt="Транспорт" width="28" height="28"></div>
 <div>
-<h4 data-i18n="contacts.transport_hdr" style="font-size: 0.95rem; font-weight: 600;">Как добраться</h4>
+<h3 data-i18n="contacts.transport_hdr" style="font-size: 0.95rem; font-weight: 600;">Как добраться</h3>
 <p data-i18n="contacts.transport_full" style="font-size: 0.9rem; color: var(--text-medium);">
                 Маршрутное такси: №1, 3, 12 до остановки «Крепость» («Қалъа»)<br/>
                 Из аэропорта: ~15 мин на такси<br/>
@@ -595,7 +600,7 @@
 </div>
 </div>
 <div style="background: #fff; border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-soft);">
-<h4 data-i18n="contacts.social_hdr" style="font-size: 1rem; font-weight: 600; margin-bottom: 16px; color: var(--deep-blue);">Мы в соцсетях</h4>
+<h3 data-i18n="contacts.social_hdr" style="font-size: 1rem; font-weight: 600; margin-bottom: 16px; color: var(--deep-blue);">Мы в соцсетях</h3>
 <div style="display: flex; gap: 12px; flex-wrap: wrap;">
 <a href="#" style="display: flex; align-items: center; gap: 8px; padding: 10px 18px; background: var(--cream); border-radius: 10px; font-size: 0.88rem; font-weight: 500; color: var(--text-medium);"><img src="../images/icons/icon-book-3d.webp" class="clay-icon-3d" alt="Facebook" width="20" height="20"> <span>Facebook</span></a>
 <a href="#" style="display: flex; align-items: center; gap: 8px; padding: 10px 18px; background: var(--cream); border-radius: 10px; font-size: 0.88rem; font-weight: 500; color: var(--text-medium);"><img src="../images/icons/icon-camera-3d.webp" class="clay-icon-3d" alt="Instagram" width="20" height="20"> <span>Instagram</span></a>
@@ -603,7 +608,7 @@
 </div>
 </div>
 <div style="background: rgba(200, 169, 110, 0.08); border: 1px solid rgba(200, 169, 110, 0.28); border-radius: var(--radius-lg); padding: 24px; margin-top: 24px;">
-<h4 style="font-size: 1rem; font-weight: 700; color: var(--gold-dark); margin-bottom: 8px;">Сайт учреждения</h4>
+<h3 style="font-size: 1rem; font-weight: 700; color: var(--gold-dark); margin-bottom: 8px;">Сайт учреждения</h3>
 <p style="font-size: 0.88rem; color: var(--text-medium); line-height: 1.6; margin-bottom: 14px;">
   ГУ «Историко-культурный комплекс «Крепость Худжанда»» (МД «Маҷмааи таърихию фарҳангии «Қалъаи Хуҷанд»»)<br/>
   Телефоны: <a href="tel:+992342265573" style="color: var(--deep-blue); font-weight: 600;">+992 (3422) 6-55-73</a>, <a href="tel:+992342261096" style="color: var(--deep-blue); font-weight: 600;">+992 (3422) 6-10-96</a>
@@ -627,14 +632,14 @@
 <a class="logo" href="../index.html">
 <div class="logo-icon"><img src="../images/icons/icon-museum-3d.webp" class="clay-icon-3d" alt="Музей" width="36" height="36"></div>
 <div class="logo-text">
-<h2 data-i18n="logo.title">Музей Согдийской области</h2>
+<span class="logo-title" data-i18n="logo.title">Музей Согдийской области</span>
 <span data-i18n="logo.sub">Худжанд • Таджикистан</span>
 </div>
 </a>
 <p data-i18n="footer.desc">Старейший музей Таджикистана в стенах Худжандской крепости.</p>
 </div>
 <div>
-<h4 data-i18n="footer.museum">Музей</h4>
+<h2 class="footer-heading" data-i18n="footer.museum">Музей</h2>
 <ul class="footer-links">
 <li><a data-i18n="nav.expositions" href="expositions.html">Экспозиции</a></li>
 <li><a data-i18n="nav.history" href="history.html">История</a></li>
@@ -644,7 +649,7 @@
 </ul>
 </div>
 <div>
-<h4 data-i18n="footer.visitors">Посетителям</h4>
+<h2 class="footer-heading" data-i18n="footer.visitors">Посетителям</h2>
 <ul class="footer-links">
 <li><a data-i18n="nav.tickets" href="#ticket-booking">Билеты онлайн</a></li>
 <li><a data-i18n="common.tours_heading" href="contacts.html">Экскурсии</a></li>
@@ -652,7 +657,7 @@
 </ul>
 </div>
 <div>
-<h4 data-i18n="footer.contacts">Контакты</h4>
+<h2 class="footer-heading" data-i18n="footer.contacts">Контакты</h2>
 <div class="footer-contact-item"><div class="icon"><img src="../images/icons/icon-pin-3d.webp" class="clay-icon-3d" alt="Адрес" width="18" height="18"></div><p data-i18n="top.address">ул. Раджабовых, 55-59, Худжанд</p></div>
 <div class="footer-contact-item"><div class="icon"><img src="../images/icons/icon-phone-3d.webp" class="clay-icon-3d" alt="Телефон" width="18" height="18"></div><p>+992 (34) 226-42-18</p></div>
 </div>
@@ -682,32 +687,34 @@
     <div class="ticket-pass-header">
       <button class="ticket-pass-close" id="closeTicketModal" aria-label="Закрыть">✕</button>
       <div style="font-size: 1.6rem; margin-bottom: 4px;"><img src="../images/icons/icon-museum-3d.webp" class="clay-icon-3d" alt="Музей" width="36" height="36"></div>
-      <h3 data-i18n="modal.pass_title">ЭЛЕКТРОННЫЙ ПРОПУСК В МУЗЕЙ</h3>
+      <h2 class="ticket-pass-title" data-i18n="modal.pass_title">ЭЛЕКТРОННЫЙ ПРОПУСК В МУЗЕЙ</h2>
       <p data-i18n="modal.pass_sub">Исторический музей Согдийской области • Худжанд</p>
       <div class="ticket-pass-type-badge">УЧЕБНЫЙ ДЕМО-ОБРАЗЕЦ</div>
     </div>
     <div class="ticket-pass-body">
-      <div class="ticket-meta-grid">
+      <dl class="ticket-meta-grid">
         <div class="ticket-meta-item">
-          <label data-i18n="modal.holder">Посетитель</label>
-          <span id="passBuyer">Усмони Умар</span>
+          <dt data-i18n="modal.holder">Посетитель</dt>
+          <dd id="passBuyer">Усмони Умар</dd>
         </div>
         <div class="ticket-meta-item">
-          <label data-i18n="modal.date_slot">Дата и сеанс</label>
-          <span id="passDateSlot">12.10.2026 • 09:00</span>
+          <dt data-i18n="modal.date_slot">Дата и сеанс</dt>
+          <dd id="passDateSlot">12.10.2026 • 09:00</dd>
         </div>
         <div class="ticket-meta-item">
-          <label data-i18n="modal.visitors">Категория</label>
-          <span id="passCategories">Взрослый (1 шт.)</span>
+          <dt data-i18n="modal.visitors">Категория</dt>
+          <dd id="passCategories">Взрослый (1 шт.)</dd>
         </div>
         <div class="ticket-meta-item">
-          <label data-i18n="modal.total_paid">Статус / Оплата</label>
-          <div class="ticket-status-pill status-paid" id="ticketStatusPill">
-            <span class="status-pulse-dot"></span>
-            <span style="color: #2e7d32; font-weight: 700;" id="passStatus">ОПЛАЧЕНО (ДЕМО) • 5 TJS</span>
-          </div>
+          <dt data-i18n="modal.total_paid">Статус / Оплата</dt>
+          <dd>
+            <div class="ticket-status-pill status-paid" id="ticketStatusPill">
+              <span class="status-pulse-dot"></span>
+              <span style="color: #2e7d32; font-weight: 700;" id="passStatus">ОПЛАЧЕНО (ДЕМО) • 5 TJS</span>
+            </div>
+          </dd>
         </div>
-      </div>
+      </dl>
 
       <div class="ticket-qr-center">
         <canvas id="ticketQrCanvas" width="135" height="135"></canvas>

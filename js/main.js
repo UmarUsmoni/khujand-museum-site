@@ -276,7 +276,18 @@ const translations = {
     "footer.disclaimer": "Неофициальный культурно-образовательный портал. Исторические материалы и экспонаты представлены в некоммерческих просветительских целях.",
   "footer.official_entity": "Сайт учреждения ГУ «Историко-культурный комплекс «Крепость Худжанда»»:",
     "alert.form_sent": "Спасибо! Ваше сообщение успешно отправлено.",
-    "alert.form_error": "Пожалуйста, заполните все обязательные поля.",
+    "alert.form_error": "Пожалуйста, исправьте ошибки в форме ниже.",
+    "form.err_required": "Поле обязательно для заполнения.",
+    "form.err_name_required": "Введите ваше имя.",
+    "form.err_email_required": "Введите адрес электронной почты.",
+    "form.err_email_invalid": "Введите корректный адрес электронной почты (например, name@example.com).",
+    "form.err_message_required": "Введите текст сообщения.",
+    "form.err_card_required": "Введите номер карты.",
+    "form.err_card_luhn": "Неверный номер карты (ошибка алгоритма Луна).",
+    "form.err_expiry_format": "Введите срок действия в формате ММ/ГГ.",
+    "form.err_expiry_month": "Неверный месяц срока действия карты (01–12).",
+    "form.err_cvc": "CVC должен содержать 3–4 цифры.",
+    "form.err_checkout_summary": "Проверьте данные банковской карты и исправьте отмеченные поля.",
     "index.about_p1": "Исторический музей Согдийской области — старейшее и крупнейшее музейное учреждение на территории Таджикистана. Основанный в 1931 году как краеведческий музей, он прошёл путь от небольшой коллекции до масштабного музейного комплекса в стенах восстановленной Худжандской крепости.",
     "index.about_p2": "Современное здание с семью куполами было построено в 2003–2006 годах на месте древней цитадели, что символически связывает прошлое и настоящее. Коллекция охватывает хронологический период от каменного века до новейшей истории Таджикистана.",
     "index.about_feat3_title": "В стенах крепости",
@@ -734,7 +745,18 @@ const translations = {
     "footer.disclaimer": "Сомонаи ғайрирасмии фарҳангию омӯзишӣ ва сайёҳӣ. Маводҳои таърихӣ бо ҳадафҳои маърифатӣ пешниҳод шудаанд.",
   "footer.official_entity": "Сомонаи муассисаи давлатии «Маҷмааи таърихию фарҳангии «Қалъаи Хуҷанд»»:",
     "alert.form_sent": "Ташаккур! Паёми шумо бо муваффақият фиристода шуд.",
-    "alert.form_error": "Лутфан, ҳамаи майдонҳои ҳатмиро пур кунед.",
+    "alert.form_error": "Лутфан, хатогиҳои зеринро дар шакл ислоҳ кунед.",
+    "form.err_required": "Пур кардани ин майдон ҳатмист.",
+    "form.err_name_required": "Номи худро ворид кунед.",
+    "form.err_email_required": "Суроғаи почтаи электрониро ворид кунед.",
+    "form.err_email_invalid": "Суроғаи дурусти почтаи электрониро ворид кунед (масалан, name@example.com).",
+    "form.err_message_required": "Матни паёмро ворид кунед.",
+    "form.err_card_required": "Рақами кортро ворид кунед.",
+    "form.err_card_luhn": "Рақами корт нодуруст аст (хатои алгоритми Лун).",
+    "form.err_expiry_format": "Муҳлати амалро дар шакли ММ/СС ворид кунед.",
+    "form.err_expiry_month": "Моҳи муҳлати амали корт нодуруст аст (01–12).",
+    "form.err_cvc": "Рамзи CVC бояд аз 3–4 рақам иборат бошад.",
+    "form.err_checkout_summary": "Маълумоти корти бонкиро санҷида, майдонҳои ишорашударо ислоҳ кунед.",
     "index.about_p1": "Осорхонаи таърихии вилояти Суғд — қадимтарин ва бузургтарин муассисаи осорхонавӣ дар қаламрави Тоҷикистон мебошад. Соли 1931 ҳамчун осорхонаи кишваршиносӣ таъсис ёфта, аз як маҷмӯаи хурд то маҷмааи бузурги осорхонавӣ дар дохили Қалъаи барқароршудаи Хуҷанд рушд ёфтааст.",
     "index.about_p2": "Бинои муосир бо ҳафт гунбаз солҳои 2003–2006 дар ҷои куҳандижи қадимӣ бунёд шудааст, ки гузашта ва имрӯзро пайванди рамзӣ мебахшад. Маҷмӯа давраҳои таърихиро аз асри санг то таърихи нави Тоҷикистон дар бар мегирад.",
     "index.about_feat3_title": "Дар деворҳои қалъа",
@@ -1192,7 +1214,18 @@ const translations = {
     "footer.disclaimer": "Unofficial cultural, educational and heritage portal. All historical materials and exhibits are presented for non-commercial educational purposes.",
   "footer.official_entity": "Institution website: State Institution 'Historical and Cultural Complex Khujand Fortress':",
     "alert.form_sent": "Thank you! Your message has been sent successfully.",
-    "alert.form_error": "Please fill in all required fields.",
+    "alert.form_error": "Please fix the highlighted errors in the form below.",
+    "form.err_required": "This field is required.",
+    "form.err_name_required": "Please enter your name.",
+    "form.err_email_required": "Please enter your email address.",
+    "form.err_email_invalid": "Please enter a valid email address (for example, name@example.com).",
+    "form.err_message_required": "Please enter your message.",
+    "form.err_card_required": "Please enter your card number.",
+    "form.err_card_luhn": "Invalid card number (failed Luhn check).",
+    "form.err_expiry_format": "Please enter expiry date as MM/YY.",
+    "form.err_expiry_month": "Invalid card expiry month (01–12).",
+    "form.err_cvc": "CVC must contain 3–4 digits.",
+    "form.err_checkout_summary": "Please check your card details and correct the marked fields.",
     "index.about_p1": "The Historical Museum of Sughd Region is the oldest and largest museum institution in Tajikistan. Founded in 1931 as a local lore museum, it has grown from a modest collection into an extensive museum complex set within the restored Khujand Fortress.",
     "index.about_p2": "The modern complex with seven domes was constructed in 2003–2006 on the ancient citadel grounds, bridging past and present. The collection spans from the Stone Age to contemporary Tajik history.",
     "index.about_feat3_title": "Within Citadel Ramparts",
@@ -1697,7 +1730,7 @@ function initBackToTop() {
 
 // ===== COUNTER ANIMATION =====
 function initCounters() {
-  const counters = document.querySelectorAll('.hero-stat h3');
+  const counters = document.querySelectorAll('.hero-stat .hero-stat-num, .hero-stat h3');
   if (!counters.length) return;
 
   function animateCounters() {
@@ -1786,34 +1819,185 @@ function initGalleryFilter() {
   });
 }
 
+// ===== SHARED FORM ACCESSIBILITY HELPER (WCAG 2.2 SC 1.3.1, 1.4.1, 3.3.1, 4.1.3) =====
+const FormA11y = {
+  getDict() {
+    let lang = safeStorage.getItem('museumLang') || 'ru';
+    if (lang === 'tg') lang = 'tj';
+    return translations[lang] || translations.ru;
+  },
+
+  resolveErrorEl(input, errorElOrId) {
+    if (errorElOrId instanceof HTMLElement) return errorElOrId;
+    if (typeof errorElOrId === 'string') {
+      const existing = document.getElementById(errorElOrId);
+      if (existing) return existing;
+    }
+    if (!input) return null;
+    const defaultId = typeof errorElOrId === 'string' && errorElOrId
+      ? errorElOrId
+      : (input.id ? `${input.id}Error` : '');
+    if (defaultId) {
+      const byId = document.getElementById(defaultId);
+      if (byId) return byId;
+    }
+    const created = document.createElement('span');
+    created.className = 'field-error-text';
+    if (defaultId) created.id = defaultId;
+    const group = input.closest('.form-group');
+    if (group) {
+      group.appendChild(created);
+    } else if (input.parentNode) {
+      input.parentNode.insertBefore(created, input.nextSibling);
+    }
+    return created;
+  },
+
+  setFieldError(input, message, errorElOrId) {
+    if (!input) return null;
+    const errorEl = this.resolveErrorEl(input, errorElOrId);
+    input.setAttribute('aria-invalid', 'true');
+    input.classList.add('field-invalid');
+
+    if (errorEl) {
+      if (!errorEl.id && input.id) {
+        errorEl.id = `${input.id}Error`;
+      }
+      errorEl.classList.add('field-error-text');
+      errorEl.innerHTML = `<span class="field-error-icon" aria-hidden="true">⚠</span><span></span>`;
+      const textSpan = errorEl.querySelector('span:last-child');
+      if (textSpan) textSpan.textContent = message;
+      errorEl.style.display = 'flex';
+
+      if (errorEl.id) {
+        const currentIds = (input.getAttribute('aria-describedby') || '')
+          .split(/\s+/)
+          .filter(Boolean);
+        if (!currentIds.includes(errorEl.id)) {
+          currentIds.push(errorEl.id);
+        }
+        input.setAttribute('aria-describedby', currentIds.join(' '));
+      }
+    }
+    return errorEl;
+  },
+
+  clearFieldError(input, errorElOrId) {
+    if (!input) return;
+    const errorEl = this.resolveErrorEl(input, errorElOrId);
+    input.removeAttribute('aria-invalid');
+    input.classList.remove('field-invalid');
+    input.style.borderColor = '';
+
+    if (errorEl) {
+      errorEl.textContent = '';
+      errorEl.style.display = 'none';
+      if (errorEl.id) {
+        const currentIds = (input.getAttribute('aria-describedby') || '')
+          .split(/\s+/)
+          .filter(id => id && id !== errorEl.id);
+        if (currentIds.length) {
+          input.setAttribute('aria-describedby', currentIds.join(' '));
+        } else {
+          input.removeAttribute('aria-describedby');
+        }
+      }
+    }
+  },
+
+  setSummary(regionEl, message) {
+    if (!regionEl) return;
+    regionEl.textContent = '';
+    regionEl.style.display = 'flex';
+    const icon = regionEl.getAttribute('role') === 'status' ? '✓' : '⚠';
+    regionEl.innerHTML = `<span class="form-region-icon" aria-hidden="true">${icon}</span><span></span>`;
+    const textNode = regionEl.querySelector('span:last-child');
+    if (textNode) textNode.textContent = message;
+  },
+
+  clearSummary(regionEl) {
+    if (!regionEl) return;
+    regionEl.textContent = '';
+    regionEl.style.display = 'none';
+  },
+
+  focusFirstInvalid(fields) {
+    if (!Array.isArray(fields) || !fields.length) return;
+    const first = fields.find(el => el && typeof el.focus === 'function');
+    if (first) first.focus();
+  }
+};
+window.FormA11y = FormA11y;
+
 // ===== CONTACT FORM VALIDATION =====
 function initContactForm() {
-  const contactForm = document.querySelector('.contact-section form') || document.querySelector('form');
-  if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const inputs = contactForm.querySelectorAll('input[required], textarea[required]');
-      let valid = true;
-      inputs.forEach(input => {
-        if (!input.value.trim()) {
-          valid = false;
-          input.style.borderColor = '#e53e3e';
-        } else {
-          input.style.borderColor = '';
+  const contactForm = document.querySelector('.contact-section form');
+  if (!contactForm) return;
+
+  contactForm.setAttribute('novalidate', '');
+  const alertRegion = document.getElementById('contactFormAlert');
+  const statusRegion = document.getElementById('contactFormStatus');
+  const requiredFields = Array.from(contactForm.querySelectorAll('input[required], textarea[required]'));
+
+  function getFieldMessage(input, dict) {
+    const val = (input.value || '').trim();
+    if (!val) {
+      if (input.id === 'contactName') return dict['form.err_name_required'] || 'Введите ваше имя.';
+      if (input.id === 'contactEmail') return dict['form.err_email_required'] || 'Введите адрес электронной почты.';
+      if (input.id === 'contactMessage') return dict['form.err_message_required'] || 'Введите текст сообщения.';
+      return dict['form.err_required'] || 'Поле обязательно для заполнения.';
+    }
+    if (input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+      return dict['form.err_email_invalid'] || 'Введите корректный адрес электронной почты.';
+    }
+    return '';
+  }
+
+  requiredFields.forEach(input => {
+    input.addEventListener('input', () => {
+      if (input.getAttribute('aria-invalid') === 'true') {
+        const dict = FormA11y.getDict();
+        if (!getFieldMessage(input, dict)) {
+          FormA11y.clearFieldError(input);
         }
-      });
-      if (valid) {
-        const currentLang = safeStorage.getItem('museumLang') || 'ru';
-        const t = translations[currentLang] || translations.ru;
-        alert(t['alert.form_sent'] || 'Спасибо! Ваше сообщение успешно отправлено.');
-        contactForm.reset();
-      } else {
-        const currentLang = safeStorage.getItem('museumLang') || 'ru';
-        const t = translations[currentLang] || translations.ru;
-        alert(t['alert.form_error'] || 'Пожалуйста, заполните все обязательные поля.');
+      }
+      if (requiredFields.every(f => f.getAttribute('aria-invalid') !== 'true')) {
+        FormA11y.clearSummary(alertRegion);
       }
     });
-  }
+  });
+
+  contactForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const dict = FormA11y.getDict();
+    const invalidFields = [];
+
+    requiredFields.forEach(input => {
+      const errorMsg = getFieldMessage(input, dict);
+      if (errorMsg) {
+        FormA11y.setFieldError(input, errorMsg);
+        invalidFields.push(input);
+      } else {
+        FormA11y.clearFieldError(input);
+      }
+    });
+
+    if (invalidFields.length === 0) {
+      FormA11y.clearSummary(alertRegion);
+      FormA11y.setSummary(
+        statusRegion,
+        dict['alert.form_sent'] || 'Спасибо! Ваше сообщение успешно отправлено.'
+      );
+      contactForm.reset();
+    } else {
+      FormA11y.clearSummary(statusRegion);
+      FormA11y.setSummary(
+        alertRegion,
+        dict['alert.form_error'] || 'Пожалуйста, исправьте ошибки в форме ниже.'
+      );
+      FormA11y.focusFirstInvalid(invalidFields);
+    }
+  });
 }
 
 // ===== PURE JS QR CODE GENERATOR (HTML5 CANVAS) =====
@@ -2204,8 +2388,7 @@ function initTicketBooking() {
       const clean = cardNumInput.value.replace(/\D/g, '').slice(0, 19);
       cardNumInput.value = clean.replace(/(\d{4})(?=\d)/g, '$1 ');
       if (cardBrandInd) cardBrandInd.textContent = detectCardBrand(clean);
-      const numError = document.getElementById('cardNumberError');
-      if (numError) numError.style.display = 'none';
+      FormA11y.clearFieldError(cardNumInput, 'cardNumberError');
     });
   }
 
@@ -2217,16 +2400,14 @@ function initTicketBooking() {
       } else {
         cardExpInput.value = clean;
       }
-      const expError = document.getElementById('cardExpiryError');
-      if (expError) expError.style.display = 'none';
+      FormA11y.clearFieldError(cardExpInput, 'cardExpiryError');
     });
   }
 
   if (cardCvcInput) {
     cardCvcInput.addEventListener('input', () => {
       cardCvcInput.value = cardCvcInput.value.replace(/\D/g, '').slice(0, 4);
-      const cvcError = document.getElementById('cardCvcError');
-      if (cvcError) cvcError.style.display = 'none';
+      FormA11y.clearFieldError(cardCvcInput, 'cardCvcError');
     });
   }
 
@@ -2239,11 +2420,18 @@ function initTicketBooking() {
       if (cardNumInput) {
         cardNumInput.value = cardVal.replace(/(\d{4})(?=\d)/g, '$1 ');
         if (cardBrandInd) cardBrandInd.textContent = detectCardBrand(cardVal);
+        FormA11y.clearFieldError(cardNumInput, 'cardNumberError');
       }
-      if (cardExpInput) cardExpInput.value = expVal;
-      if (cardCvcInput) cardCvcInput.value = cvcVal;
+      if (cardExpInput) {
+        cardExpInput.value = expVal;
+        FormA11y.clearFieldError(cardExpInput, 'cardExpiryError');
+      }
+      if (cardCvcInput) {
+        cardCvcInput.value = cvcVal;
+        FormA11y.clearFieldError(cardCvcInput, 'cardCvcError');
+      }
       if (cardHolderInput) cardHolderInput.value = 'IVAN IVANOV';
-      document.querySelectorAll('.card-field-error').forEach(el => el.style.display = 'none');
+      FormA11y.clearSummary(document.getElementById('checkoutFormError'));
     });
   });
 
@@ -2284,17 +2472,14 @@ function initTicketBooking() {
 
   function showFormAlert(msg) {
     if (checkoutAlert) {
-      checkoutAlert.textContent = msg;
-      checkoutAlert.style.display = 'block';
+      FormA11y.setSummary(checkoutAlert, msg);
       checkoutAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } else {
-      alert(msg);
     }
   }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (checkoutAlert) checkoutAlert.style.display = 'none';
+    FormA11y.clearSummary(checkoutAlert);
 
     const { totalTickets, grandTotal } = updateBookingCalculation();
     if (totalTickets <= 0) {
@@ -2312,35 +2497,46 @@ function initTicketBooking() {
 
     // Card validation if card method is chosen
     if (activePaymentMethod === 'card') {
+      const dict = FormA11y.getDict();
+      const invalidCardFields = [];
       const cleanCard = (cardNumInput?.value || '').replace(/\D/g, '');
-      const numError = document.getElementById('cardNumberError');
       const isKnownSandbox = cleanCard.startsWith('4242') || cleanCard.startsWith('5555') || cleanCard.startsWith('9771') || cleanCard === '4000000000000002' || cleanCard === '4000000000000005';
 
       if (!cleanCard) {
-        if (numError) { numError.textContent = "Введите номер карты."; numError.style.display = 'block'; }
-        return;
-      }
-      if (!isKnownSandbox && !passesLuhn(cleanCard)) {
-        if (numError) { numError.textContent = "Неверный номер карты (ошибка алгоритма Луна)."; numError.style.display = 'block'; }
-        return;
+        FormA11y.setFieldError(cardNumInput, dict['form.err_card_required'] || 'Введите номер карты.', 'cardNumberError');
+        invalidCardFields.push(cardNumInput);
+      } else if (!isKnownSandbox && !passesLuhn(cleanCard)) {
+        FormA11y.setFieldError(cardNumInput, dict['form.err_card_luhn'] || 'Неверный номер карты (ошибка алгоритма Луна).', 'cardNumberError');
+        invalidCardFields.push(cardNumInput);
+      } else {
+        FormA11y.clearFieldError(cardNumInput, 'cardNumberError');
       }
 
       const expVal = (cardExpInput?.value || '').trim();
-      const expError = document.getElementById('cardExpiryError');
       if (!/^\d{2}\/\d{2}$/.test(expVal)) {
-        if (expError) { expError.textContent = "Введите срок (ММ/ГГ)."; expError.style.display = 'block'; }
-        return;
-      }
-      const expMonth = parseInt(expVal.slice(0, 2), 10);
-      if (expMonth < 1 || expMonth > 12) {
-        if (expError) { expError.textContent = "Неверный месяц карты."; expError.style.display = 'block'; }
-        return;
+        FormA11y.setFieldError(cardExpInput, dict['form.err_expiry_format'] || 'Введите срок (ММ/ГГ).', 'cardExpiryError');
+        invalidCardFields.push(cardExpInput);
+      } else {
+        const expMonth = parseInt(expVal.slice(0, 2), 10);
+        if (expMonth < 1 || expMonth > 12) {
+          FormA11y.setFieldError(cardExpInput, dict['form.err_expiry_month'] || 'Неверный месяц карты.', 'cardExpiryError');
+          invalidCardFields.push(cardExpInput);
+        } else {
+          FormA11y.clearFieldError(cardExpInput, 'cardExpiryError');
+        }
       }
 
       const cvcVal = (cardCvcInput?.value || '').trim();
-      const cvcError = document.getElementById('cardCvcError');
       if (cvcVal.length < 3) {
-        if (cvcError) { cvcError.textContent = "CVC должен содержать 3-4 цифры."; cvcError.style.display = 'block'; }
+        FormA11y.setFieldError(cardCvcInput, dict['form.err_cvc'] || 'CVC должен содержать 3-4 цифры.', 'cardCvcError');
+        invalidCardFields.push(cardCvcInput);
+      } else {
+        FormA11y.clearFieldError(cardCvcInput, 'cardCvcError');
+      }
+
+      if (invalidCardFields.length > 0) {
+        showFormAlert(dict['form.err_checkout_summary'] || 'Проверьте данные банковской карты и исправьте отмеченные поля.');
+        FormA11y.focusFirstInvalid(invalidCardFields);
         return;
       }
     }
@@ -2627,7 +2823,7 @@ function initDeepZoom() {
   document.querySelectorAll('.full-gallery-item').forEach(item => {
     item.addEventListener('click', () => {
       const gImg = item.querySelector('img');
-      const gTitle = item.querySelector('h4');
+      const gTitle = item.querySelector('h2, h3, h4');
       const gDesc = item.querySelector('p');
       if (gImg && img) {
         img.src = gImg.src;
@@ -2840,19 +3036,88 @@ function initAudioGuideDock() {
     ru: {
       dockTitle: 'АУДИОГИД ПО МУЗЕЮ',
       modalTitle: 'Аудиогид «Эхо Худжанда»',
-      attrText: 'Озвучка сгенерирована с использованием технологий студии ElevenLabs Studio в просветительских целях для Исторического музея Согдийской области.'
+      attrText: 'Озвучка сгенерирована с использованием технологий студии ElevenLabs Studio в просветительских целях для Исторического музея Согдийской области.',
+      transcriptToggle: 'Текстовая расшифровка аудиогида (все 5 залов)',
+      transcriptLoading: 'Загрузка текстовой расшифровки…',
+      transcriptError: 'Не удалось загрузить текстовую расшифровку.'
     },
     tj: {
       dockTitle: 'РОҲНАМОИ АУДИОӢ',
       modalTitle: 'Роҳнамои савтии «Садои Хуҷанд»',
-      attrText: 'Садо бо истифода аз технологияҳои студияи ElevenLabs Studio барои ҳадафҳои маърифатии Осорхонаи таърихии вилояти Суғд сабт шудааст.'
+      attrText: 'Садо бо истифода аз технологияҳои студияи ElevenLabs Studio барои ҳадафҳои маърифатии Осорхонаи таърихии вилояти Суғд сабт шудааст.',
+      transcriptToggle: 'Матни пурраи роҳнамои савтӣ (ҳамаи 5 толор)',
+      transcriptLoading: 'Боркунии матни роҳнамо…',
+      transcriptError: 'Боркунии матни роҳнамо муяссар нашуд.'
     },
     en: {
       dockTitle: 'MUSEUM AUDIO GUIDE',
       modalTitle: 'Audio Guide «Echo of Khujand»',
-      attrText: 'Voiceover generated with ElevenLabs Studio AI voice technology for the Historical Museum of Sughd Region.'
+      attrText: 'Voiceover generated with ElevenLabs Studio AI voice technology for the Historical Museum of Sughd Region.',
+      transcriptToggle: 'Full audio guide transcript (all 5 halls)',
+      transcriptLoading: 'Loading transcript…',
+      transcriptError: 'Unable to load transcript.'
     }
   };
+
+  const transcriptSources = {
+    ru: `${base}data/transcripts/ru.json`,
+    tj: `${base}data/transcripts/tj.json`,
+    en: `${base}data/transcripts/en.json`
+  };
+  const transcriptCache = {};
+  let renderedTranscriptLang = null;
+
+  function renderTranscriptData(data) {
+    const bodyEl = document.getElementById('agTranscriptBody');
+    if (!bodyEl || !data || !Array.isArray(data.chapters)) return;
+    bodyEl.innerHTML = '';
+    data.chapters.forEach(ch => {
+      const section = document.createElement('section');
+      section.className = 'ag-transcript-chapter';
+      section.dataset.chapterId = ch.id || '';
+      const heading = document.createElement('h4');
+      heading.className = 'ag-transcript-chapter-title';
+      heading.textContent = ch.title || '';
+      section.appendChild(heading);
+      (ch.paragraphs || []).forEach(para => {
+        const p = document.createElement('p');
+        p.textContent = para;
+        section.appendChild(p);
+      });
+      bodyEl.appendChild(section);
+    });
+    renderedTranscriptLang = data.lang || currentLang;
+  }
+
+  async function loadTranscript(lang) {
+    const targetLang = (lang === 'tg' || lang === 'tj') ? 'tj' : (lang === 'en' ? 'en' : 'ru');
+    const bodyEl = document.getElementById('agTranscriptBody');
+    if (!bodyEl) return;
+
+    if (transcriptCache[targetLang]) {
+      renderTranscriptData(transcriptCache[targetLang]);
+      return;
+    }
+
+    const labels = agLabels[targetLang] || agLabels.ru;
+    bodyEl.innerHTML = `<p class="ag-transcript-status">${labels.transcriptLoading}</p>`;
+
+    try {
+      const url = transcriptSources[targetLang] || transcriptSources.ru;
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      transcriptCache[targetLang] = data;
+      if (targetLang === currentLang) {
+        renderTranscriptData(data);
+      }
+    } catch (err) {
+      console.warn('Transcript fetch failed:', err);
+      if (targetLang === currentLang) {
+        bodyEl.innerHTML = `<p class="ag-transcript-status ag-transcript-error" role="alert">${labels.transcriptError}</p>`;
+      }
+    }
+  }
 
   let currentLang = safeStorage.getItem('museumAgLang') || safeStorage.getItem('museumLang') || 'ru';
   if (currentLang === 'tg') currentLang = 'tj';
@@ -2966,6 +3231,8 @@ function initAudioGuideDock() {
     if (headerTitle) headerTitle.textContent = labels.modalTitle;
     const attrText = document.getElementById('agAttrText');
     if (attrText) attrText.innerHTML = `<span class="ag-attr-strong">ElevenLabs Studio AI</span> • ${labels.attrText}`;
+    const transcriptSummary = document.getElementById('agTranscriptSummary');
+    if (transcriptSummary) transcriptSummary.textContent = labels.transcriptToggle;
 
     document.querySelectorAll('.ag-lang-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.lang === currentLang);
@@ -2974,12 +3241,17 @@ function initAudioGuideDock() {
     chapters.forEach(chap => {
       const card = document.querySelector(`.audioguide-track-card[data-track="${chap.id}"]`);
       if (card) {
-        const h4 = card.querySelector('h4');
+        const heading = card.querySelector('h3, h4');
         const p = card.querySelector('p');
-        if (h4) h4.textContent = chap.title[currentLang] || chap.title.ru;
+        if (heading) heading.textContent = chap.title[currentLang] || chap.title.ru;
         if (p) p.textContent = chap.desc[currentLang] || chap.desc.ru;
       }
     });
+
+    const transcriptPanel = document.getElementById('agTranscriptPanel');
+    if (transcriptPanel && transcriptPanel.open && renderedTranscriptLang !== currentLang) {
+      loadTranscript(currentLang);
+    }
 
     updateTimelineUI();
   }
@@ -3071,18 +3343,21 @@ function initAudioGuideDock() {
     const modal = document.createElement('div');
     modal.id = 'audioguideModal';
     modal.className = 'audioguide-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'agModalHeaderTitle');
     modal.innerHTML = `
       <div class="audioguide-box">
         <div class="audioguide-box-header">
-          <h3><img src="${base}images/icons/icon-audioguide-3d.webp" class="clay-icon-3d" alt="Аудиогид" width="22" height="22"> <span id="agModalHeaderTitle">${initLabels.modalTitle}</span></h3>
-          <button style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;" id="closeAgModal">✕</button>
+          <h2 class="audioguide-modal-title"><img src="${base}images/icons/icon-audioguide-3d.webp" class="clay-icon-3d" alt="Аудиогид" width="22" height="22"> <span id="agModalHeaderTitle">${initLabels.modalTitle}</span></h2>
+          <button type="button" style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;" id="closeAgModal" aria-label="Закрыть">✕</button>
         </div>
 
         <div class="audioguide-player-container">
           <div class="ag-lang-switch">
-            <button class="ag-lang-btn ${currentLang === 'ru' ? 'active' : ''}" data-lang="ru">🇷🇺 Русский</button>
-            <button class="ag-lang-btn ${currentLang === 'tj' ? 'active' : ''}" data-lang="tj">🇹🇯 Тоҷикӣ</button>
-            <button class="ag-lang-btn ${currentLang === 'en' ? 'active' : ''}" data-lang="en">🇬🇧 English</button>
+            <button type="button" class="ag-lang-btn ${currentLang === 'ru' ? 'active' : ''}" data-lang="ru">🇷🇺 Русский</button>
+            <button type="button" class="ag-lang-btn ${currentLang === 'tj' ? 'active' : ''}" data-lang="tj">🇹🇯 Тоҷикӣ</button>
+            <button type="button" class="ag-lang-btn ${currentLang === 'en' ? 'active' : ''}" data-lang="en">🇬🇧 English</button>
           </div>
 
           <div class="ag-seek-row">
@@ -3092,9 +3367,9 @@ function initAudioGuideDock() {
           </div>
 
           <div class="ag-controls-row">
-            <button class="ag-skip-btn" id="agSkipBack" title="Назад на 10 секунд">-10с</button>
-            <button class="ag-modal-play-btn" id="agModalPlayBtn" title="Воспроизвести / Пауза">▶</button>
-            <button class="ag-skip-btn" id="agSkipForward" title="Вперёд на 10 секунд">+10с</button>
+            <button type="button" class="ag-skip-btn" id="agSkipBack" title="Назад на 10 секунд">-10с</button>
+            <button type="button" class="ag-modal-play-btn" id="agModalPlayBtn" title="Воспроизвести / Пауза">▶</button>
+            <button type="button" class="ag-skip-btn" id="agSkipForward" title="Вперёд на 10 секунд">+10с</button>
           </div>
         </div>
 
@@ -3103,12 +3378,17 @@ function initAudioGuideDock() {
             <div class="audioguide-track-card ${idx === 0 ? 'active' : ''}" data-track="${chap.id}">
               <div class="audioguide-track-num">${chap.id}</div>
               <div class="audioguide-track-text">
-                <h4>${chap.title[currentLang]}</h4>
+                <h3 class="audioguide-track-title">${chap.title[currentLang]}</h3>
                 <p>${chap.desc[currentLang]}</p>
               </div>
             </div>
           `).join('')}
         </div>
+
+        <details class="ag-transcript-panel" id="agTranscriptPanel">
+          <summary class="ag-transcript-summary" id="agTranscriptSummary">${initLabels.transcriptToggle}</summary>
+          <div class="ag-transcript-body" id="agTranscriptBody" aria-live="polite"></div>
+        </details>
 
         <div class="ag-attribution-box">
           <span class="ag-attr-icon">🎙️</span>
@@ -3119,6 +3399,15 @@ function initAudioGuideDock() {
       </div>
     `;
     document.body.appendChild(modal);
+
+    const transcriptPanel = document.getElementById('agTranscriptPanel');
+    if (transcriptPanel) {
+      transcriptPanel.addEventListener('toggle', () => {
+        if (transcriptPanel.open && renderedTranscriptLang !== currentLang) {
+          loadTranscript(currentLang);
+        }
+      });
+    }
 
     // Audio element event listeners
     guideAudio.addEventListener('timeupdate', () => {
