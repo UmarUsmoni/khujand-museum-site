@@ -43,6 +43,7 @@
 <link href="../css/style.css?v=3.5" rel="stylesheet"/>
 </head>
 <body data-page="history">
+<a class="skip-link" href="#main-content">Перейти к содержимому</a>
 <div id="preloader" style="display: none; opacity: 0; pointer-events: none; visibility: hidden;">
 <div class="preloader-spinner"><img src="../images/icons/icon-museum-3d.webp" class="clay-icon-3d" alt="Музей" width="48" height="48"></div>
 </div>
@@ -90,8 +91,7 @@
 </button>
 </div>
 </header>
-<a class="skip-link" href="#main-content">Перейти к содержимому</a>
-<main id="main-content">
+<main id="main-content" tabindex="-1">
 <!-- PAGE HERO -->
 <section class="page-hero">
 <div class="container">
@@ -145,12 +145,12 @@
 
 <!-- Epoch Filter Bar -->
 <div class="timeline-filter-nav reveal">
-  <button class="timeline-era-btn active" data-epoch="all" data-i18n="hist.filter_all">Все эпохи</button>
-  <button class="timeline-era-btn" data-epoch="ancient" data-i18n="hist.filter_ancient">Античность (VI–V вв. до н.э.)</button>
-  <button class="timeline-era-btn" data-epoch="alexander" data-i18n="hist.filter_alexander">Александр Македонский (329 г. до н.э.)</button>
-  <button class="timeline-era-btn" data-epoch="silkroad" data-i18n="hist.filter_silkroad">Шёлковый путь (VIII–XII вв.)</button>
-  <button class="timeline-era-btn" data-epoch="temurmalik" data-i18n="hist.filter_temurmalik">Оборона Тимурмалика (1220 г.)</button>
-  <button class="timeline-era-btn" data-epoch="modern" data-i18n="hist.filter_modern">Музейный комплекс (1931–2006 гг.)</button>
+  <button type="button" class="timeline-era-btn active" data-epoch="all" data-i18n="hist.filter_all" aria-pressed="true">Все эпохи</button>
+  <button type="button" class="timeline-era-btn" data-epoch="ancient" data-i18n="hist.filter_ancient" aria-pressed="false">Античность (VI–V вв. до н.э.)</button>
+  <button type="button" class="timeline-era-btn" data-epoch="alexander" data-i18n="hist.filter_alexander" aria-pressed="false">Александр Македонский (329 г. до н.э.)</button>
+  <button type="button" class="timeline-era-btn" data-epoch="silkroad" data-i18n="hist.filter_silkroad" aria-pressed="false">Шёлковый путь (VIII–XII вв.)</button>
+  <button type="button" class="timeline-era-btn" data-epoch="temurmalik" data-i18n="hist.filter_temurmalik" aria-pressed="false">Оборона Тимурмалика (1220 г.)</button>
+  <button type="button" class="timeline-era-btn" data-epoch="modern" data-i18n="hist.filter_modern" aria-pressed="false">Музейный комплекс (1931–2006 гг.)</button>
 </div>
 
 <div class="timeline">

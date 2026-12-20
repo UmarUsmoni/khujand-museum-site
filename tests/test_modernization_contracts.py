@@ -20,7 +20,7 @@ def test_modular_entrypoint_and_locales_are_present():
 
 def test_home_has_semantic_main_map_and_audio_schema():
     html = (ROOT / 'index.html').read_text(encoding='utf-8')
-    assert '<main id="main-content">' in html
+    assert '<main id="main-content" tabindex="-1">' in html
     assert 'data-museum-map' in html
     assert '"@type": "AudioObject"' in html
 

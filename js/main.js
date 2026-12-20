@@ -1757,16 +1757,32 @@ function initGalleryFilter() {
   const galleryItems = document.querySelectorAll('.full-gallery-item');
   if (!galleryTabs.length || !galleryItems.length) return;
 
+  const initialTab = document.querySelector('.gallery-tab.active') || galleryTabs[0];
+  if (window.MuseumA11y) {
+    window.MuseumA11y.syncPressedGroup(galleryTabs, initialTab);
+  } else {
+    galleryTabs.forEach(t => t.setAttribute('aria-pressed', t === initialTab ? 'true' : 'false'));
+  }
+
   galleryTabs.forEach(tab => {
     tab.addEventListener('click', () => {
-      galleryTabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
+      if (window.MuseumA11y) {
+        window.MuseumA11y.syncPressedGroup(galleryTabs, tab);
+      } else {
+        galleryTabs.forEach(t => {
+          const isActive = t === tab;
+          t.classList.toggle('active', isActive);
+          t.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+      }
 
       const targetCategory = tab.dataset.filter || tab.dataset.category || 'all';
+      let visibleCount = 0;
 
       galleryItems.forEach(item => {
         const itemCat = item.dataset.category || 'all';
         if (targetCategory === 'all' || itemCat === targetCategory) {
+          visibleCount += 1;
           item.style.display = 'block';
           requestAnimationFrame(() => {
             item.style.opacity = '1';
@@ -1782,6 +1798,10 @@ function initGalleryFilter() {
           }, 300);
         }
       });
+
+      if (window.MuseumA11y) {
+        window.MuseumA11y.announceStatus(`Показано фотографий: ${visibleCount}`);
+      }
     });
   });
 }
@@ -2142,7 +2162,16 @@ function initTicketBooking() {
   }
 
   // Currency Switcher Buttons
+  const currencyGroup = document.querySelector('.currency-toggle-group');
   const currencyBtns = document.querySelectorAll('.currency-btn');
+  const currencyRoving =
+    currencyGroup && window.MuseumA11y
+      ? window.MuseumA11y.bindRovingGroup(currencyGroup, {
+          itemSelector: '.currency-btn',
+          stateAttr: 'aria-checked'
+        })
+      : null;
+
   currencyBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       currencyBtns.forEach(b => {
@@ -2151,16 +2180,25 @@ function initTicketBooking() {
       });
       btn.classList.add('active');
       btn.setAttribute('aria-checked', 'true');
+      if (currencyRoving) currencyRoving.sync(btn);
       activeCurrency = (btn.dataset.curr || btn.dataset.currency || 'TJS').toUpperCase();
       updateBookingCalculation();
     });
   });
 
   // Payment Tabs
+  const paymentTabsGroup = document.querySelector('.payment-tabs');
   const tabLocal = document.getElementById('tabLocalPayment');
   const tabCard = document.getElementById('tabCardPayment');
   const panelLocal = document.getElementById('localPaymentPanel');
   const panelCard = document.getElementById('cardPaymentPanel');
+  const paymentRoving =
+    paymentTabsGroup && window.MuseumA11y
+      ? window.MuseumA11y.bindRovingGroup(paymentTabsGroup, {
+          itemSelector: '.payment-tab',
+          stateAttr: 'aria-selected'
+        })
+      : null;
 
   if (tabLocal && tabCard) {
     tabLocal.addEventListener('click', () => {
@@ -2168,6 +2206,7 @@ function initTicketBooking() {
       tabLocal.setAttribute('aria-selected', 'true');
       tabCard.classList.remove('active');
       tabCard.setAttribute('aria-selected', 'false');
+      if (paymentRoving) paymentRoving.sync(tabLocal);
       if (panelLocal) panelLocal.style.display = 'block';
       if (panelCard) panelCard.style.display = 'none';
       activePaymentMethod = 'local';
@@ -2178,6 +2217,7 @@ function initTicketBooking() {
       tabCard.setAttribute('aria-selected', 'true');
       tabLocal.classList.remove('active');
       tabLocal.setAttribute('aria-selected', 'false');
+      if (paymentRoving) paymentRoving.sync(tabCard);
       if (panelCard) panelCard.style.display = 'block';
       if (panelLocal) panelLocal.style.display = 'none';
       activePaymentMethod = 'card';
@@ -2516,10 +2556,20 @@ function initFacetSearch() {
 
   if (!cards.length) return;
 
-  function filterCards() {
+  if (filterChips.length) {
+    const initialChip = document.querySelector('#expoFilterChips .filter-chip.active') || filterChips[0];
+    if (window.MuseumA11y) {
+      window.MuseumA11y.syncPressedGroup(filterChips, initialChip);
+    } else {
+      filterChips.forEach(c => c.setAttribute('aria-pressed', c === initialChip ? 'true' : 'false'));
+    }
+  }
+
+  function filterCards(announceOptions) {
     const query = (searchInput ? searchInput.value.trim().toLowerCase() : '');
     const activeChip = document.querySelector('#expoFilterChips .filter-chip.active');
     const activeCat = activeChip ? activeChip.dataset.filter : 'all';
+    let visibleCount = 0;
 
     cards.forEach(card => {
       const cat = card.dataset.category || 'all';
@@ -2529,6 +2579,7 @@ function initFacetSearch() {
       const matchesQuery = (!query || text.includes(query));
 
       if (matchesCat && matchesQuery) {
+        visibleCount += 1;
         card.style.display = 'grid';
         requestAnimationFrame(() => {
           card.style.opacity = '1';
@@ -2544,17 +2595,30 @@ function initFacetSearch() {
         }, 250);
       }
     });
+
+    if (window.MuseumA11y && announceOptions) {
+      window.MuseumA11y.announceStatus(`Показано экспозиций: ${visibleCount}`, announceOptions);
+    }
   }
 
   if (searchInput) {
-    searchInput.addEventListener('input', filterCards);
+    searchInput.addEventListener('input', () => {
+      filterCards({ debounceMs: 300, key: 'expo-search' });
+    });
   }
 
   filterChips.forEach(chip => {
     chip.addEventListener('click', () => {
-      filterChips.forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      filterCards();
+      if (window.MuseumA11y) {
+        window.MuseumA11y.syncPressedGroup(filterChips, chip);
+      } else {
+        filterChips.forEach(c => {
+          const isActive = c === chip;
+          c.classList.toggle('active', isActive);
+          c.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+      }
+      filterCards({ debounceMs: 0 });
     });
   });
 }
@@ -2711,16 +2775,32 @@ function initInteractiveTimeline() {
 
   if (!eraButtons.length || !timelineItems.length) return;
 
+  const initialEraBtn = document.querySelector('.timeline-era-btn.active') || eraButtons[0];
+  if (window.MuseumA11y) {
+    window.MuseumA11y.syncPressedGroup(eraButtons, initialEraBtn);
+  } else {
+    eraButtons.forEach(b => b.setAttribute('aria-pressed', b === initialEraBtn ? 'true' : 'false'));
+  }
+
   eraButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      eraButtons.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (window.MuseumA11y) {
+        window.MuseumA11y.syncPressedGroup(eraButtons, btn);
+      } else {
+        eraButtons.forEach(b => {
+          const isActive = b === btn;
+          b.classList.toggle('active', isActive);
+          b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+      }
 
       const targetEpoch = btn.dataset.epoch || 'all';
+      let visibleCount = 0;
 
       timelineItems.forEach(item => {
         const itemEpoch = item.dataset.epoch;
         if (targetEpoch === 'all' || itemEpoch === targetEpoch) {
+          visibleCount += 1;
           item.style.display = 'flex';
           requestAnimationFrame(() => {
             item.style.opacity = '1';
@@ -2734,20 +2814,41 @@ function initInteractiveTimeline() {
           }, 250);
         }
       });
+
+      if (window.MuseumA11y) {
+        window.MuseumA11y.announceStatus(`Показано событий: ${visibleCount}`);
+      }
     });
   });
 
   // Expandable details toggles
-  document.querySelectorAll('.timeline-detail-toggle').forEach(toggle => {
-    toggle.addEventListener('click', () => {
-      const extra = toggle.nextElementSibling;
-      if (extra && extra.classList.contains('timeline-extra-info')) {
+  const isSub = window.location.pathname.includes('/pages/');
+  const base = isSub ? '../' : '';
+  document.querySelectorAll('.timeline-detail-toggle').forEach((toggle, idx) => {
+    const extra = toggle.nextElementSibling;
+    if (!extra || !extra.classList.contains('timeline-extra-info')) return;
+
+    const updateToggleLabel = (isOpen) => {
+      toggle.innerHTML = isOpen
+        ? '▲ <span>Скрыть справку</span>'
+        : `<img src="${base}images/icons/icon-search-3d.webp" class="clay-icon-3d" alt="Детали" width="16" height="16"> <span data-i18n="hist.btn_details">Археологическая справка ↓</span>`;
+    };
+
+    if (window.MuseumA11y) {
+      window.MuseumA11y.bindDisclosure(toggle, extra, {
+        idPrefix: 'timeline-extra',
+        onToggle: updateToggleLabel
+      });
+    } else {
+      if (!extra.id) extra.id = `timeline-extra-${idx + 1}`;
+      toggle.setAttribute('aria-controls', extra.id);
+      toggle.setAttribute('aria-expanded', extra.classList.contains('open') ? 'true' : 'false');
+      toggle.addEventListener('click', () => {
         const isOpen = extra.classList.toggle('open');
-        const isSub = window.location.pathname.includes('/pages/');
-        const base = isSub ? '../' : '';
-        toggle.innerHTML = isOpen ? '▲ <span>Скрыть справку</span>' : `<img src="${base}images/icons/icon-search-3d.webp" class="clay-icon-3d" alt="Детали" width="16" height="16"> <span data-i18n="hist.btn_details">Археологическая справка ↓</span>`;
-      }
-    });
+        toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        updateToggleLabel(isOpen);
+      });
+    }
   });
 }
 
@@ -3336,14 +3437,13 @@ function initVideoTour() {
     facade.appendChild(iframe);
   }
 
-  facade.addEventListener('click', loadIframe);
   const playBtn = document.getElementById('videoPlayBtn');
-  if (playBtn) playBtn.addEventListener('click', loadIframe);
-  facade.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      loadIframe();
-    }
+  if (playBtn) {
+    playBtn.addEventListener('click', loadIframe);
+  }
+  facade.addEventListener('click', (e) => {
+    if (e.target.closest('#videoPlayBtn')) return;
+    loadIframe();
   });
 }
 

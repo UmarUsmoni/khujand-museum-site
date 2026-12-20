@@ -39,6 +39,7 @@
 <link href="../css/style.css?v=3.5" rel="stylesheet"/>
 </head>
 <body data-page="expositions">
+<a class="skip-link" href="#main-content">Перейти к содержимому</a>
 <div id="preloader" style="display: none; opacity: 0; pointer-events: none; visibility: hidden;">
 <div class="preloader-spinner"><img alt="Музей" class="clay-icon-3d" height="48" src="../images/icons/icon-museum-3d.webp" width="48"/></div>
 </div>
@@ -86,8 +87,7 @@
 </button>
 </div>
 </header>
-<a class="skip-link" href="#main-content">Перейти к содержимому</a>
-<main id="main-content">
+<main id="main-content" tabindex="-1">
 <!-- PAGE HERO -->
 <section class="page-hero">
 <div class="container">
@@ -111,13 +111,13 @@
 <input data-i18n-placeholder="search.expo_placeholder" id="expoSearchInput" placeholder="Поиск по залам, эпохам и экспонатам..." type="search"/>
 </div>
 <div class="facet-filter-chips" id="expoFilterChips">
-<button class="filter-chip active" data-filter="all" data-i18n="filter.all_halls">Все залы (12)</button>
-<button class="filter-chip" data-filter="ancient" data-i18n="filter.ancient">Древняя Согдиана</button>
-<button class="filter-chip" data-filter="alexander" data-i18n="filter.alexander">Александр Македонский</button>
-<button class="filter-chip" data-filter="temurmalik" data-i18n="filter.temurmalik">Тимурмалик</button>
-<button class="filter-chip" data-filter="silkroad" data-i18n="filter.silkroad">Шёлковый путь</button>
-<button class="filter-chip" data-filter="gold" data-i18n="filter.gold">Золото саков</button>
-<button class="filter-chip" data-filter="crafts" data-i18n="filter.crafts">Этнография и ремёсла</button>
+<button aria-pressed="true" class="filter-chip active" data-filter="all" data-i18n="filter.all_halls" type="button">Все залы (12)</button>
+<button aria-pressed="false" class="filter-chip" data-filter="ancient" data-i18n="filter.ancient" type="button">Древняя Согдиана</button>
+<button aria-pressed="false" class="filter-chip" data-filter="alexander" data-i18n="filter.alexander" type="button">Александр Македонский</button>
+<button aria-pressed="false" class="filter-chip" data-filter="temurmalik" data-i18n="filter.temurmalik" type="button">Тимурмалик</button>
+<button aria-pressed="false" class="filter-chip" data-filter="silkroad" data-i18n="filter.silkroad" type="button">Шёлковый путь</button>
+<button aria-pressed="false" class="filter-chip" data-filter="gold" data-i18n="filter.gold" type="button">Золото саков</button>
+<button aria-pressed="false" class="filter-chip" data-filter="crafts" data-i18n="filter.crafts" type="button">Этнография и ремёсла</button>
 </div>
 </div>
 <div class="expositions-list" id="expositionsList">

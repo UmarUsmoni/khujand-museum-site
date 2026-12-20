@@ -1,7 +1,7 @@
 const CACHE = 'khujand-museum-v1';
 const SHELL = [
   '/', '/index.html', '/css/style.css', '/js/main.js', '/js/animations.js', '/js/app-enhancements.js',
-  '/js/modules/i18n.js', '/js/modules/audio-guide.js', '/js/modules/modal.js', '/js/modules/tickets.js', '/js/modules/map.js', '/js/modules/analytics.js', '/js/modules/official-exhibits.js', '/data/official-exhibits.json',
+  '/js/modules/i18n.js', '/js/modules/a11y-primitives.js', '/js/modules/audio-guide.js', '/js/modules/modal.js', '/js/modules/tickets.js', '/js/modules/map.js', '/js/modules/analytics.js', '/js/modules/official-exhibits.js', '/data/official-exhibits.json',
   '/pages/expositions.html', '/pages/history.html', '/pages/events.html',
   '/pages/gallery.html', '/pages/contacts.html', '/manifest.json',
   '/data/i18n/ru.json', '/data/i18n/tj.json', '/data/i18n/en.json',
