@@ -5,9 +5,7 @@
  */
 
 const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
+const { saveOrderToCache } = require('./_order-cache');
 
 // Standard ticket pricing in TJS (authoritative server-side pricing)
 const PRICING = {
@@ -20,28 +18,6 @@ const PRICING = {
 
 // Fallback secret for cryptographic HMAC-SHA256 signing
 const DEFAULT_SIGNING_SECRET = 'khujand-fortress-museum-secret-salt-2026';
-
-// Helper to safely write order to persistent temp cache for verify-payment endpoint
-function saveOrderToCache(order) {
-  try {
-    const cachePath = path.join(os.tmpdir(), 'khujand_museum_orders.json');
-    let orders = {};
-    if (fs.existsSync(cachePath)) {
-      try {
-        orders = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
-      } catch (_) {
-        orders = {};
-      }
-    }
-    if (order.bookingNumber) orders[order.bookingNumber] = order;
-    if (order.bookingCode) orders[order.bookingCode] = order;
-    if (order.orderId) orders[order.orderId] = order;
-    if (order.sessionToken) orders[order.sessionToken] = order;
-    fs.writeFileSync(cachePath, JSON.stringify(orders, null, 2), 'utf8');
-  } catch (err) {
-    // Non-fatal if filesystem cache fails
-  }
-}
 
 // Luhn algorithm check (Mod 10)
 function passesLuhn(cardNumber) {
@@ -497,7 +473,7 @@ module.exports = async function handler(req, res) {
   };
 
   // Cache order for /api/verify-payment
-  saveOrderToCache(orderRecord);
+  await saveOrderToCache(orderRecord);
 
   // 11. Return response
   return sendJson(res, 200, {

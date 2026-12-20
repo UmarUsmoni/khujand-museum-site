@@ -5,27 +5,10 @@
  */
 
 const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
+const { getOrderFromCache } = require('./_order-cache');
 
 // Fallback secret for cryptographic HMAC-SHA256 signing
 const DEFAULT_SIGNING_SECRET = 'khujand-fortress-museum-secret-salt-2026';
-
-// Helper to retrieve order from temp filesystem cache
-function getOrderFromCache(identifier) {
-  if (!identifier) return null;
-  try {
-    const cachePath = path.join(os.tmpdir(), 'khujand_museum_orders.json');
-    if (fs.existsSync(cachePath)) {
-      const orders = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
-      return orders[identifier] || null;
-    }
-  } catch (_) {
-    // Ignore cache read errors
-  }
-  return null;
-}
 
 // Helper to extract query parameters
 function getQueryParams(req) {
@@ -142,9 +125,7 @@ module.exports = async function handler(req, res) {
   }
 
   // Look up in order cache
-  const cachedOrder = getOrderFromCache(bookingNumber) ||
-                      getOrderFromCache(orderId) ||
-                      getOrderFromCache(sessionToken);
+  const cachedOrder = await getOrderFromCache([bookingNumber, orderId, sessionToken]);
 
   const signingSecret = process.env.TICKET_SIGNING_SECRET || DEFAULT_SIGNING_SECRET;
 
