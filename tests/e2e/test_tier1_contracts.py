@@ -298,9 +298,10 @@ class TestTier1Contracts(unittest.TestCase):
                 self.assertFalse(node.has_class("clay-icon-3d"), f"Node with data-i18n={node.get_attr('data-i18n')} must not be .clay-icon-3d")
 
     def test_t1_f33_main_js_apply_language_preserves_icons(self):
-        """F7: js/main.js applyLanguage function protects 3D icon elements from textContent overwrite."""
-        js_text = read_file_text("js/main.js")
-        self.assertIn("applyLanguage", js_text, "js/main.js must define applyLanguage function")
+        """F7: js/modules/i18n.js applyTranslations function protects 3D icon elements from textContent overwrite."""
+        js_text = read_file_text("js/modules/i18n.js")
+        self.assertIn("applyTranslations", js_text, "js/modules/i18n.js must define applyTranslations function")
+        self.assertIn(".clay-icon-3d", js_text, "js/modules/i18n.js must preserve .clay-icon-3d elements")
 
     def test_t1_f34_main_js_top_contacts_keys_lack_flat_emojis(self):
         """F7: js/main.js Russian dictionary top.address, top.phone, top.hours do not include flat emojis."""

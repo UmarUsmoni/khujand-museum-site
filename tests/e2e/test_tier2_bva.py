@@ -303,11 +303,15 @@ class TestTier2BVA(unittest.TestCase):
         self.assertNotIn('" : undefined', js_text)
 
     def test_t2_f33_multilingual_dictionary_key_parity(self):
-        """F7 BVA: Key sets for nav items and scroll-world exist across ru, tj, and en dictionaries."""
-        js_text = read_file_text("js/main.js")
+        """F7 BVA: Key sets for nav items and scroll-world exist across ru, tj, and en JSON dictionaries."""
+        import json
+        dicts = {
+            lang: json.loads(read_file_text(f"data/i18n/{lang}.json"))
+            for lang in ("ru", "tj", "en")
+        }
         for key in ["nav.home", "nav.exhibitions", "nav.history", "nav.events", "nav.gallery", "nav.contacts", "scrollworld.badge", "scrollworld.title", "scrollworld.hint"]:
-            count = len(re.findall(re.escape(f'"{key}"'), js_text))
-            self.assertGreaterEqual(count, 3, f"Translation key '{key}' must exist in all 3 language dictionaries")
+            for lang, data in dicts.items():
+                self.assertIn(key, data, f"Translation key '{key}' must exist in data/i18n/{lang}.json")
 
     def test_t2_f34_language_switcher_exact_three_locales(self):
         """F7 BVA: .lang-switch container contains exactly 3 language buttons (RU, TJ, EN)."""

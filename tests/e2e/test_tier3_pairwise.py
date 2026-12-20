@@ -52,10 +52,11 @@ class TestTier3Pairwise(unittest.TestCase):
             self.assertIsNotNone(footer_grid, f"Footer grid missing on {html_file.name}")
 
     def test_t3_03_i18n_language_switching_preserves_icons(self):
-        """T3.03: Language switching in js/main.js does not erase 3D icon markup."""
-        js_text = read_file_text("js/main.js")
-        self.assertIn("applyLanguage", js_text)
-        # Verify that applyLanguage handles data-i18n on children/spans or preserves icons
+        """T3.03: Language switching in js/modules/i18n.js does not erase 3D icon markup."""
+        js_text = read_file_text("js/modules/i18n.js")
+        self.assertIn("applyTranslations", js_text)
+        # Verify that applyTranslations handles data-i18n on children/spans or preserves icons
+        self.assertIn(".clay-icon-3d", js_text)
         self.assertNotIn("el.innerHTML = ''", js_text)
 
     def test_t3_04_internal_anchor_links_target_validity(self):
