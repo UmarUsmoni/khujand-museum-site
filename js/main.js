@@ -2442,23 +2442,29 @@ function initTicketBooking() {
       // Show Modal
       if (modal) modal.classList.add('active');
 
-      // Dispatch receipt email asynchronously
-      try {
-        fetch('/api/send-ticket', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            orderId: result.orderId || 'ord_local',
-            bookingCode: bCode,
-            email: buyerEmail,
-            buyerName: buyerName,
-            date: dateVal,
-            slot: currentSlot,
-            amount: grandTotal,
-            currency: 'TJS'
-          })
-        }).catch(() => {});
-      } catch (_) {}
+      // Dispatch receipt email asynchronously (only when server issued an auth token)
+      if (result.sessionToken || result.dispatchToken) {
+        try {
+          fetch('/api/send-ticket', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              orderId: result.orderId || '',
+              bookingNumber: bCode,
+              bookingCode: bCode,
+              sessionToken: result.sessionToken || '',
+              signature: result.signature || '',
+              dispatchToken: result.dispatchToken || '',
+              email: buyerEmail,
+              buyerName: buyerName,
+              date: dateVal,
+              slot: currentSlot,
+              amount: grandTotal,
+              currency: 'TJS'
+            })
+          }).catch(() => {});
+        } catch (_) {}
+      }
     }
   });
 
