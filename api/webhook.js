@@ -12,24 +12,98 @@ const os = require('os');
 // Default fallback secret for webhook signature verification
 const DEFAULT_WEBHOOK_SECRET = 'whsec_khujand_museum_mock_webhook_key_9981';
 
+// Fallback secret for cryptographic HMAC-SHA256 ticket signing
+const DEFAULT_SIGNING_SECRET = 'khujand-fortress-museum-secret-salt-2026';
+
 // Tolerance for replay attacks: 300 seconds (5 minutes)
 const REPLAY_TOLERANCE_MS = 300 * 1000;
 
-// Helper to update cached order status upon webhook receipt
-function updateOrderStatusInCache(orderIdOrBooking, status) {
-  if (!orderIdOrBooking) return;
+// Helper to verify webhook amount, sign ticket, and update all indexed cache keys
+function updateOrderStatusInCache(identifiers, status, webhookAmountInfo = {}) {
+  const lookupKeys = (Array.isArray(identifiers) ? identifiers : [identifiers]).filter(Boolean);
+  if (lookupKeys.length === 0) return { found: false };
+
   try {
     const cachePath = path.join(os.tmpdir(), 'khujand_museum_orders.json');
-    if (fs.existsSync(cachePath)) {
-      const orders = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
-      if (orders[orderIdOrBooking]) {
-        orders[orderIdOrBooking].status = status;
-        orders[orderIdOrBooking].paidAt = new Date().toISOString();
-        fs.writeFileSync(cachePath, JSON.stringify(orders, null, 2), 'utf8');
+    if (!fs.existsSync(cachePath)) return { found: false };
+
+    const orders = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+    let existingOrder = null;
+    for (const key of lookupKeys) {
+      if (orders[key]) {
+        existingOrder = orders[key];
+        break;
       }
     }
+    if (!existingOrder) return { found: false };
+
+    // Idempotency: do not re-sign or mutate an already PAID order
+    if (existingOrder.status === 'PAID') {
+      return { found: true, alreadyPaid: true, order: existingOrder };
+    }
+
+    if (status === 'PAID') {
+      const expectedDirams = existingOrder.amountDirams !== undefined
+        ? Math.round(Number(existingOrder.amountDirams))
+        : Math.round(Number(existingOrder.amountTjs ?? existingOrder.amount) * 100);
+
+      let receivedDirams = null;
+      if (webhookAmountInfo.amountDirams !== undefined && webhookAmountInfo.amountDirams !== null && webhookAmountInfo.amountDirams !== '') {
+        receivedDirams = Math.round(Number(webhookAmountInfo.amountDirams));
+      } else if (webhookAmountInfo.amount !== undefined && webhookAmountInfo.amount !== null && webhookAmountInfo.amount !== '') {
+        receivedDirams = Math.round(Number(webhookAmountInfo.amount) * 100);
+      }
+
+      if (receivedDirams === null || Number.isNaN(receivedDirams) || receivedDirams !== expectedDirams) {
+        return {
+          found: true,
+          amountMismatch: true,
+          expectedDirams,
+          receivedDirams
+        };
+      }
+
+      const signingSecret = process.env.TICKET_SIGNING_SECRET || DEFAULT_SIGNING_SECRET;
+      const amountTjs = Number(existingOrder.amountTjs ?? existingOrder.amount);
+      const visitDate = (existingOrder.receipt && existingOrder.receipt.date) || '';
+      const canonicalTicketString = `${existingOrder.bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}`;
+      const signature = crypto.createHmac('sha256', signingSecret)
+        .update(canonicalTicketString)
+        .digest('hex')
+        .slice(0, 16)
+        .toUpperCase();
+      const ticketQr = `${existingOrder.bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}|${signature}`;
+
+      const updatedOrder = {
+        ...existingOrder,
+        status: 'PAID',
+        paidAt: new Date().toISOString(),
+        signature: signature,
+        qrData: ticketQr,
+        ticketQrPayload: ticketQr,
+        qrPayload: existingOrder.qrPayload || ticketQr
+      };
+
+      const allAliases = new Set([
+        updatedOrder.orderId,
+        updatedOrder.bookingNumber,
+        updatedOrder.bookingCode,
+        updatedOrder.sessionToken,
+        ...lookupKeys
+      ].filter(Boolean));
+
+      for (const alias of allAliases) {
+        orders[alias] = updatedOrder;
+      }
+
+      fs.writeFileSync(cachePath, JSON.stringify(orders, null, 2), 'utf8');
+      return { found: true, settled: true, order: updatedOrder };
+    }
+
+    return { found: true, order: existingOrder };
   } catch (_) {
     // Ignore cache update errors
+    return { found: false };
   }
 }
 
@@ -190,11 +264,45 @@ module.exports = async function handler(req, res) {
   const orderId = parsedPayload.orderId || (parsedPayload.data && parsedPayload.data.orderId) || null;
   const bookingCode = parsedPayload.bookingCode ||
                       parsedPayload.bookingNumber ||
-                      (parsedPayload.data && parsedPayload.data.bookingCode) ||
+                      (parsedPayload.data && (parsedPayload.data.bookingCode || parsedPayload.data.bookingNumber)) ||
                       null;
+  const sessionToken = parsedPayload.sessionToken || (parsedPayload.data && parsedPayload.data.sessionToken) || null;
 
-  if (orderId) updateOrderStatusInCache(orderId, 'PAID');
-  if (bookingCode) updateOrderStatusInCache(bookingCode, 'PAID');
+  const eventType = String(parsedPayload.event || parsedPayload.type || '').toLowerCase().trim();
+  const payloadStatus = String(parsedPayload.status || (parsedPayload.data && parsedPayload.data.status) || '').toLowerCase().trim();
+  const isPaymentSuccess = (
+    eventType === 'payment.succeeded' ||
+    eventType === 'payment.paid' ||
+    eventType === 'charge.succeeded' ||
+    eventType === 'checkout.session.completed' ||
+    eventType === 'order.paid' ||
+    (!eventType && (payloadStatus === 'paid' || payloadStatus === 'succeeded'))
+  );
+
+  const webhookAmount = parsedPayload.amount !== undefined
+    ? parsedPayload.amount
+    : (parsedPayload.amountTjs !== undefined
+      ? parsedPayload.amountTjs
+      : (parsedPayload.data && (parsedPayload.data.amount !== undefined ? parsedPayload.data.amount : parsedPayload.data.amountTjs)));
+  const webhookAmountDirams = parsedPayload.amountDirams !== undefined
+    ? parsedPayload.amountDirams
+    : (parsedPayload.data && parsedPayload.data.amountDirams);
+
+  if (isPaymentSuccess) {
+    const updateResult = updateOrderStatusInCache(
+      [orderId, bookingCode, sessionToken],
+      'PAID',
+      { amount: webhookAmount, amountDirams: webhookAmountDirams }
+    );
+
+    if (updateResult && updateResult.amountMismatch) {
+      return sendJson(res, 400, {
+        received: false,
+        code: 'AMOUNT_MISMATCH',
+        error: 'Webhook payment amount does not match the cached order amount.'
+      });
+    }
+  }
 
   // 7. Acknowledge webhook delivery
   return sendJson(res, 200, {

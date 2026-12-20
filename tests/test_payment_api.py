@@ -17,9 +17,18 @@ import hmac
 import hashlib
 import unittest
 import subprocess
+from datetime import datetime, timedelta
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def get_valid_future_date() -> str:
+    """Return a valid upcoming non-Monday YYYY-MM-DD date within the 90-day booking window."""
+    target = datetime.now() + timedelta(days=3)
+    while target.weekday() == 0:  # Skip Mondays to avoid last-Monday sanitation day
+        target += timedelta(days=1)
+    return target.strftime("%Y-%m-%d")
 
 # Shared JavaScript runner to invoke Vercel serverless functions in Node.js
 NODE_RUNNER_SCRIPT = r"""
@@ -141,7 +150,7 @@ class TestCheckoutPricingAndCalculation(unittest.TestCase):
 
     def setUp(self):
         self.default_order = {
-            "date": "2026-10-25",
+            "date": get_valid_future_date(),
             "slot": "11:00 - 13:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "addons": {"audio": False, "photo": False},
@@ -220,7 +229,7 @@ class TestCheckoutValidationAndNegativeCases(unittest.TestCase):
 
     def setUp(self):
         self.base_order = {
-            "date": "2026-10-25",
+            "date": get_valid_future_date(),
             "slot": "11:00 - 13:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Фарогат Исмоилова", "email": "farogat@example.tj", "phone": "+992925556677"},
@@ -313,7 +322,7 @@ class TestSandboxCardProcessingAndGatewayEmulation(unittest.TestCase):
 
     def setUp(self):
         self.base_order = {
-            "date": "2026-10-25",
+            "date": get_valid_future_date(),
             "slot": "11:00 - 13:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Комрон Солиев", "email": "komron@example.tj", "phone": "+992927778899"},
@@ -321,31 +330,31 @@ class TestSandboxCardProcessingAndGatewayEmulation(unittest.TestCase):
         }
 
     def test_visa_sandbox_success(self):
-        """Card 4242 4242 4242 4242 succeeds with status PAID and booking code KS-2026-."""
+        """Card 4242 4242 4242 4242 succeeds with status PAID and booking code KS-2026- in explicit sandbox mode."""
         order = dict(self.base_order)
         order["cardNumber"] = "4242 4242 4242 4242"
-        status, _, body = invoke_api("checkout.js", method="POST", body=order)
+        status, _, body = invoke_api("checkout.js", method="POST", body=order, env_vars={"FORCE_SANDBOX": "true"})
         self.assertEqual(status, 200)
         self.assertEqual(body.get("status"), "PAID")
         self.assertTrue(body.get("bookingCode", "").startswith("KS-2026-"))
         self.assertTrue(body.get("isSandbox"))
 
     def test_korti_milli_sandbox_success(self):
-        """National card Korti Milli starting with 9771 succeeds with status PAID."""
+        """National card Korti Milli starting with 9771 succeeds with status PAID in explicit sandbox mode."""
         order = dict(self.base_order)
         order["paymentMethod"] = "korti-milli"
         order["cardNumber"] = "9771 0000 0000 1234"
-        status, _, body = invoke_api("checkout.js", method="POST", body=order)
+        status, _, body = invoke_api("checkout.js", method="POST", body=order, env_vars={"FORCE_SANDBOX": "true"})
         self.assertEqual(status, 200)
         self.assertEqual(body.get("status"), "PAID")
         self.assertTrue(body.get("bookingCode", "").startswith("KS-2026-"))
 
     def test_mastercard_sandbox_success(self):
-        """MasterCard test card 5555 5555 5555 4444 succeeds with status PAID."""
+        """MasterCard test card 5555 5555 5555 4444 succeeds with status PAID in explicit sandbox mode."""
         order = dict(self.base_order)
         order["paymentMethod"] = "mastercard"
         order["cardNumber"] = "5555 5555 5555 4444"
-        status, _, body = invoke_api("checkout.js", method="POST", body=order)
+        status, _, body = invoke_api("checkout.js", method="POST", body=order, env_vars={"FORCE_SANDBOX": "true"})
         self.assertEqual(status, 200)
         self.assertEqual(body.get("status"), "PAID")
 
@@ -410,16 +419,18 @@ class TestVerifyPaymentAPI(unittest.TestCase):
     """Test /api/verify-payment.js for order status and cryptographic HMAC verification."""
 
     def test_verify_payment_for_cached_order(self):
-        """Order created via checkout can be verified with its bookingNumber and signature."""
-        # 1. Create order
+        """Settled PAID order created via checkout can be verified with its bookingNumber and signature."""
+        # 1. Create order in explicit sandbox mode
         checkout_order = {
-            "date": "2026-10-25",
+            "date": get_valid_future_date(),
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 2, "student": 0, "child": 0},
             "buyer": {"name": "Ситора Рахимова", "email": "sitora@example.tj", "phone": "+992923334455"},
             "paymentMethod": "korti-milli"
         }
-        status, _, checkout_body = invoke_api("checkout.js", method="POST", body=checkout_order)
+        status, _, checkout_body = invoke_api(
+            "checkout.js", method="POST", body=checkout_order, env_vars={"FORCE_SANDBOX": "true"}
+        )
         self.assertEqual(status, 200)
         booking_number = checkout_body.get("bookingNumber")
         sig = checkout_body.get("signature")
@@ -438,14 +449,17 @@ class TestVerifyPaymentAPI(unittest.TestCase):
 
     def test_verify_payment_tampered_signature_rejected(self):
         """Valid bookingNumber with tampered signature must return HTTP 400 INVALID_SIGNATURE."""
-        # 1. Create order
+        # 1. Create PAID order in explicit sandbox mode
         checkout_order = {
-            "date": "2026-10-25",
+            "date": get_valid_future_date(),
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Хуршед", "email": "kh@example.tj", "phone": "+992921112233"}
         }
-        status, _, checkout_body = invoke_api("checkout.js", method="POST", body=checkout_order)
+        status, _, checkout_body = invoke_api(
+            "checkout.js", method="POST", body=checkout_order, env_vars={"FORCE_SANDBOX": "true"}
+        )
+        self.assertEqual(status, 200)
         booking_number = checkout_body.get("bookingNumber")
 
         # 2. Verify with forged signature
@@ -601,6 +615,217 @@ class TestSendTicketAPI(unittest.TestCase):
         """GET /api/send-ticket.js returns HTTP 405 Method Not Allowed."""
         status, _, body = invoke_api("send-ticket.js", method="GET")
         self.assertEqual(status, 405)
+
+
+class TestGatewaySettlementEnforcement(unittest.TestCase):
+    """Regression tests requiring gateway settlement before issuing paid tickets."""
+
+    WEBHOOK_SECRET = "whsec_khujand_museum_mock_webhook_key_9981"
+
+    def setUp(self):
+        self.valid_date = get_valid_future_date()
+        self.live_env = {
+            "NODE_ENV": "production",
+            "PAYMENT_MODE": "live",
+            "FORCE_SANDBOX": "false",
+            "ALIF_API_KEY": "alif_live_prod_key_987654"
+        }
+
+    def sign_webhook(self, payload_dict: dict, secret: str = WEBHOOK_SECRET) -> dict:
+        raw_body = json.dumps(payload_dict, separators=(',', ':'))
+        sig = hmac.new(secret.encode("utf-8"), raw_body.encode("utf-8"), hashlib.sha256).hexdigest()
+        return {
+            "x-webhook-signature": sig,
+            "x-webhook-timestamp": str(int(time.time() * 1000))
+        }
+
+    def test_live_mode_checkout_without_card_details_rejected(self):
+        """Live/production card checkout without cardDetails is rejected and never issues a PAID ticket."""
+        payload = {
+            "tickets": {"adult": 1, "student": 0, "child": 0},
+            "visitDate": self.valid_date,
+            "buyer": {"name": "AuditTest", "email": "audit@example.invalid", "phone": "+992920000000"},
+            "paymentMethod": "card"
+        }
+        status, _, body = invoke_api("checkout.js", method="POST", body=payload, env_vars=self.live_env)
+        self.assertEqual(status, 400)
+        self.assertFalse(body.get("success"))
+        self.assertNotEqual(body.get("status"), "PAID")
+        self.assertIsNone(body.get("signature"))
+        self.assertEqual(body.get("error", {}).get("code"), "MISSING_CARD_DETAILS")
+
+    def test_live_mode_rejects_test_card_prefixes(self):
+        """Test card prefixes (4242, 5555, 9771) are rejected in live or production mode."""
+        for test_card in ["4242 4242 4242 4242", "5555 5555 5555 4444", "9771 0000 0000 1234"]:
+            payload = {
+                "tickets": {"adult": 1, "student": 0, "child": 0},
+                "visitDate": self.valid_date,
+                "buyer": {"name": "AuditTest", "email": "audit@example.invalid", "phone": "+992920000000"},
+                "paymentMethod": "card",
+                "cardDetails": {"number": test_card}
+            }
+            status, _, body = invoke_api("checkout.js", method="POST", body=payload, env_vars=self.live_env)
+            self.assertEqual(status, 400, f"Test card {test_card} must be rejected in live mode")
+            self.assertEqual(body.get("error", {}).get("code"), "TEST_CARD_NOT_ALLOWED")
+
+    def test_live_mode_creates_pending_order_and_withholds_ticket_signature(self):
+        """Live/production checkout returns PENDING without paidAt, signature, qrData, or ticketQrPayload."""
+        payload = {
+            "tickets": {"adult": 2, "student": 0, "child": 0},
+            "visitDate": self.valid_date,
+            "buyer": {"name": "AuditTest", "email": "audit@example.invalid", "phone": "+992920000000"},
+            "paymentMethod": "alif-pay"
+        }
+        status, _, body = invoke_api("checkout.js", method="POST", body=payload, env_vars=self.live_env)
+        self.assertEqual(status, 200)
+        self.assertTrue(body.get("success"))
+        self.assertEqual(body.get("status"), "PENDING")
+        self.assertFalse(body.get("isSandbox"))
+        self.assertNotIn("paidAt", body)
+        self.assertNotIn("signature", body)
+        self.assertNotIn("qrData", body)
+        self.assertNotIn("ticketQrPayload", body)
+        self.assertTrue(body.get("paymentUrl", "").startswith("/pages/checkout-redirect.html?orderId="))
+
+    def test_force_sandbox_ignored_in_production_and_live_mode(self):
+        """FORCE_SANDBOX=true must not allow instant PAID completion when NODE_ENV=production or live keys exist."""
+        payload = {
+            "tickets": {"adult": 1, "student": 0, "child": 0},
+            "visitDate": self.valid_date,
+            "buyer": {"name": "ProdTest", "email": "prod@example.tj", "phone": "+992920000001"},
+            "paymentMethod": "alif-pay"
+        }
+        for env in [
+            {"NODE_ENV": "production", "FORCE_SANDBOX": "true"},
+            {"ALIF_API_KEY": "alif_live_real_key_123", "FORCE_SANDBOX": "true"}
+        ]:
+            status, _, body = invoke_api("checkout.js", method="POST", body=payload, env_vars=env)
+            self.assertEqual(status, 200)
+            self.assertEqual(body.get("status"), "PENDING")
+            self.assertNotIn("signature", body)
+            self.assertNotIn("paidAt", body)
+
+    def test_verify_payment_rejects_pending_order(self):
+        """Unsettled PENDING order must return valid=False and omit ticket QR fields in /api/verify-payment."""
+        payload = {
+            "tickets": {"adult": 1, "student": 1, "child": 0},
+            "visitDate": self.valid_date,
+            "buyer": {"name": "PendingUser", "email": "pending@example.tj", "phone": "+992920000002"},
+            "paymentMethod": "alif-pay"
+        }
+        c_status, _, c_body = invoke_api("checkout.js", method="POST", body=payload, env_vars=self.live_env)
+        self.assertEqual(c_status, 200)
+        self.assertEqual(c_body.get("status"), "PENDING")
+
+        for query in [
+            {"bookingNumber": c_body["bookingNumber"]},
+            {"orderId": c_body["orderId"]},
+            {"sessionToken": c_body["sessionToken"]}
+        ]:
+            v_status, _, v_body = invoke_api("verify-payment.js", method="GET", query=query)
+            self.assertIn(v_status, [200, 402])
+            self.assertFalse(v_body.get("valid"))
+            self.assertEqual(v_body.get("status"), "PENDING")
+            self.assertNotIn("ticket", v_body)
+            self.assertNotIn("paidAt", v_body)
+
+    def test_pending_to_paid_transition_via_signed_webhook(self):
+        """Signed webhook with matching amount transitions PENDING -> PAID, signs ticket, updates all aliases, and is idempotent."""
+        # 1. Create PENDING order (1 adult = 5 TJS + 1 student = 3 TJS => 8 TJS)
+        checkout_payload = {
+            "tickets": {"adult": 1, "student": 1, "child": 0},
+            "visitDate": self.valid_date,
+            "buyer": {"name": "WebhookUser", "email": "webhook@example.tj", "phone": "+992920000003"},
+            "paymentMethod": "alif-pay"
+        }
+        c_status, _, c_body = invoke_api("checkout.js", method="POST", body=checkout_payload, env_vars=self.live_env)
+        self.assertEqual(c_status, 200)
+        self.assertEqual(c_body.get("status"), "PENDING")
+        order_id = c_body["orderId"]
+        booking_number = c_body["bookingNumber"]
+        booking_code = c_body["bookingCode"]
+        session_token = c_body["sessionToken"]
+
+        # 2. Webhook with mismatched amount must be rejected and leave order PENDING
+        bad_amount_event = {
+            "event": "payment.succeeded",
+            "orderId": order_id,
+            "bookingCode": booking_code,
+            "amount": 1
+        }
+        w_bad_status, _, w_bad_body = invoke_api(
+            "webhook.js",
+            method="POST",
+            body=bad_amount_event,
+            headers=self.sign_webhook(bad_amount_event)
+        )
+        self.assertEqual(w_bad_status, 400)
+        self.assertEqual(w_bad_body.get("code"), "AMOUNT_MISMATCH")
+
+        v_still_pending_status, _, v_still_pending = invoke_api(
+            "verify-payment.js", method="GET", query={"bookingNumber": booking_number}
+        )
+        self.assertIn(v_still_pending_status, [200, 402])
+        self.assertFalse(v_still_pending.get("valid"))
+        self.assertEqual(v_still_pending.get("status"), "PENDING")
+
+        # 3. Signed webhook with matching amount settles the order
+        good_event = {
+            "event": "payment.succeeded",
+            "orderId": order_id,
+            "amount": 8
+        }
+        w_status, _, w_body = invoke_api(
+            "webhook.js",
+            method="POST",
+            body=good_event,
+            headers=self.sign_webhook(good_event)
+        )
+        self.assertEqual(w_status, 200)
+        self.assertTrue(w_body.get("received"))
+
+        # 4. Verify settled status across ALL indexed cache aliases
+        first_paid_at = None
+        first_sig = None
+        for query in [
+            {"orderId": order_id},
+            {"bookingNumber": booking_number},
+            {"bookingCode": booking_code},
+            {"sessionToken": session_token}
+        ]:
+            v_status, _, v_body = invoke_api("verify-payment.js", method="GET", query=query)
+            self.assertEqual(v_status, 200)
+            self.assertTrue(v_body.get("valid"))
+            self.assertEqual(v_body.get("status"), "PAID")
+            sig = v_body.get("ticket", {}).get("qrSignature")
+            qr_content = v_body.get("ticket", {}).get("qrContent", "")
+            self.assertTrue(sig and len(sig) == 16)
+            self.assertIn(booking_number, qr_content)
+            self.assertIn(sig, qr_content)
+            if first_paid_at is None:
+                first_paid_at = v_body.get("paidAt")
+                first_sig = sig
+            else:
+                self.assertEqual(v_body.get("paidAt"), first_paid_at)
+                self.assertEqual(sig, first_sig)
+
+        # 5. Duplicate webhook delivery is idempotent and must not mutate paidAt or signature
+        time.sleep(0.05)
+        w_dup_status, _, w_dup_body = invoke_api(
+            "webhook.js",
+            method="POST",
+            body=good_event,
+            headers=self.sign_webhook(good_event)
+        )
+        self.assertEqual(w_dup_status, 200)
+        self.assertTrue(w_dup_body.get("idempotent"))
+
+        _, _, v_after_dup = invoke_api(
+            "verify-payment.js", method="GET", query={"bookingNumber": booking_number, "signature": first_sig}
+        )
+        self.assertTrue(v_after_dup.get("valid"))
+        self.assertEqual(v_after_dup.get("paidAt"), first_paid_at)
+        self.assertEqual(v_after_dup.get("ticket", {}).get("qrSignature"), first_sig)
 
 
 if __name__ == "__main__":

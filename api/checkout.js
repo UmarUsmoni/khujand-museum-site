@@ -338,13 +338,38 @@ module.exports = async function handler(req, res) {
   const cardDetails = body.cardDetails || body.card || {};
   const rawCardNumber = String(cardDetails.number || cardDetails.cardNumber || body.cardNumber || '').trim();
 
-  // Check if live keys are present
+  // Check if live keys or production mode are active
+  const isProduction = process.env.NODE_ENV === 'production';
   const hasLiveKeys = Boolean(
-    process.env.ALIF_API_KEY &&
-    process.env.ALIF_API_KEY !== 'alif_sk_demo_token' &&
-    process.env.FORCE_SANDBOX !== 'true' &&
-    process.env.PAYMENT_MODE !== 'sandbox'
+    (process.env.ALIF_API_KEY && process.env.ALIF_API_KEY !== 'alif_sk_demo_token') ||
+    (process.env.STRIPE_SECRET_KEY && process.env.STRIPE_SECRET_KEY !== 'sk_test_demo')
   );
+  const isLiveMode = hasLiveKeys || isProduction || process.env.PAYMENT_MODE === 'live';
+  const allowInstantSandbox = !hasLiveKeys &&
+    process.env.FORCE_SANDBOX === 'true' &&
+    !isProduction &&
+    process.env.PAYMENT_MODE !== 'live';
+
+  const isCardMethod = (
+    normalizedMethod === 'card' ||
+    normalizedMethod.includes('card') ||
+    normalizedMethod.includes('stripe') ||
+    normalizedMethod.includes('visa') ||
+    normalizedMethod.includes('mastercard') ||
+    normalizedMethod.includes('korti')
+  );
+
+  // In live or production mode, card payment methods must supply card details
+  if (isLiveMode && isCardMethod && !rawCardNumber) {
+    return sendJson(res, 400, {
+      success: false,
+      error: {
+        code: 'MISSING_CARD_DETAILS',
+        message: 'Card details are required for card payment methods.',
+        field: 'cardDetails'
+      }
+    });
+  }
 
   // If card number is provided in checkout, apply strict validation
   if (rawCardNumber) {
@@ -408,12 +433,24 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // Luhn algorithm verification (allow standard recognized test prefixes or valid Luhn)
+    // Reject test card prefixes in live or production mode
     const isKnownTestPrefix = cleanCard.startsWith('4242') ||
                               cleanCard.startsWith('5555') ||
                               cleanCard.startsWith('9771');
 
-    if (!isKnownTestPrefix && !passesLuhn(cleanCard)) {
+    if (isLiveMode && isKnownTestPrefix) {
+      return sendJson(res, 400, {
+        success: false,
+        error: {
+          code: 'TEST_CARD_NOT_ALLOWED',
+          message: 'Test card numbers are not allowed in live or production mode.',
+          field: 'cardNumber'
+        }
+      });
+    }
+
+    // Luhn algorithm verification (allow recognized test prefixes only outside live/production)
+    if ((!isKnownTestPrefix || isLiveMode) && !passesLuhn(cleanCard)) {
       return sendJson(res, 400, {
         success: false,
         error: {
@@ -425,32 +462,19 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  // 10. Generate unique references and cryptographic signature
+  // 10. Generate unique references
   const randomSuffix = Math.floor(1000 + Math.random() * 9000);
   const bookingNumber = `KS-2026-${randomSuffix}`;
   const bookingCode = bookingNumber;
   const orderId = `ord_${crypto.randomBytes(6).toString('hex')}`;
   const sessionToken = `s_tok_${crypto.randomBytes(12).toString('hex')}`;
 
-  // Cryptographic signature with HMAC-SHA256
-  const signingSecret = process.env.TICKET_SIGNING_SECRET || DEFAULT_SIGNING_SECRET;
-  const canonicalTicketString = `${bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}`;
-  const hmac = crypto.createHmac('sha256', signingSecret);
-  hmac.update(canonicalTicketString);
-  const signature = hmac.digest('hex').slice(0, 16).toUpperCase();
-
-  // QR payloads
-  const ticketQr = `${bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}|${signature}`;
+  // Wallet payment QR payloads (for initiating payment, not admission)
   const alifQr = `alifpay://pay?account=MUSEUM_KHUJAND&amount=${amountTjs.toFixed(2)}&order=${bookingNumber}&desc=Khujand+Museum+Pass`;
   const dcQr = `dc://pay?merchant_id=DC_KHUJAND_MUSEUM&order_id=${bookingNumber}&amount=${amountTjs.toFixed(2)}&service=museum_ticket`;
-
-  // Select QR payload based on payment method
-  let qrPayload = ticketQr;
-  if (normalizedMethod.includes('alif')) {
-    qrPayload = alifQr;
-  } else if (normalizedMethod.includes('dushanbe') || normalizedMethod.includes('dc')) {
-    qrPayload = dcQr;
-  }
+  const paymentQrPayload = normalizedMethod.includes('alif')
+    ? alifQr
+    : ((normalizedMethod.includes('dushanbe') || normalizedMethod.includes('dc')) ? dcQr : null);
 
   // Construct official receipt metadata
   const receipt = {
@@ -473,9 +497,75 @@ module.exports = async function handler(req, res) {
     vatNotice: 'Без НДС согласно ст. 169 Налогового кодекса Республики Таджикистан (услуги музеев и учреждений культуры)'
   };
 
-  const orderRecord = {
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+  const paymentUrl = `/pages/checkout-redirect.html?orderId=${orderId}`;
+
+  // Only allow instant sandbox settlement when explicitly enabled outside live/production
+  if (allowInstantSandbox) {
+    const signingSecret = process.env.TICKET_SIGNING_SECRET || DEFAULT_SIGNING_SECRET;
+    const canonicalTicketString = `${bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}`;
+    const hmac = crypto.createHmac('sha256', signingSecret);
+    hmac.update(canonicalTicketString);
+    const signature = hmac.digest('hex').slice(0, 16).toUpperCase();
+    const ticketQr = `${bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}|${signature}`;
+    const qrPayload = paymentQrPayload || ticketQr;
+    const paidAt = new Date().toISOString();
+
+    const orderRecord = {
+      success: true,
+      status: 'PAID',
+      orderId: orderId,
+      bookingNumber: bookingNumber,
+      bookingCode: bookingCode,
+      amount: amountTjs,
+      amountTjs: amountTjs,
+      amountFormatted: `${amountTjs.toFixed(2)} TJS`,
+      amountDirams: amountDirams,
+      currency: currency,
+      paymentMethod: paymentMethod,
+      isSandbox: true,
+      paidAt: paidAt,
+      expiresAt: expiresAt,
+      qrPayload: qrPayload,
+      qrData: ticketQr,
+      ticketQrPayload: ticketQr,
+      signature: signature,
+      sessionToken: sessionToken,
+      receipt: receipt
+    };
+
+    saveOrderToCache(orderRecord);
+
+    return sendJson(res, 200, {
+      success: true,
+      status: 'PAID',
+      orderId: orderId,
+      bookingNumber: bookingNumber,
+      bookingCode: bookingCode,
+      amount: amountTjs,
+      amountTjs: amountTjs,
+      amountFormatted: `${amountTjs.toFixed(2)} TJS`,
+      amountDirams: amountDirams,
+      currency: currency,
+      paymentMethod: paymentMethod,
+      isSandbox: true,
+      paidAt: paidAt,
+      expiresAt: expiresAt,
+      qrPayload: qrPayload,
+      qrData: ticketQr,
+      ticketQrPayload: ticketQr,
+      paymentQrPayload: paymentQrPayload,
+      paymentUrl: paymentUrl,
+      sessionToken: sessionToken,
+      signature: signature,
+      receipt: receipt
+    });
+  }
+
+  // Default & Live/Production flow: create order in PENDING state and withhold admission ticket signature/QR until gateway webhook settlement
+  const pendingOrderRecord = {
     success: true,
-    status: 'PAID',
+    status: 'PENDING',
     orderId: orderId,
     bookingNumber: bookingNumber,
     bookingCode: bookingCode,
@@ -485,24 +575,20 @@ module.exports = async function handler(req, res) {
     amountDirams: amountDirams,
     currency: currency,
     paymentMethod: paymentMethod,
-    isSandbox: !hasLiveKeys,
-    paidAt: new Date().toISOString(),
-    expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
-    qrPayload: qrPayload,
-    qrData: ticketQr,
-    ticketQrPayload: ticketQr,
-    signature: signature,
+    isSandbox: !isLiveMode,
+    expiresAt: expiresAt,
+    qrPayload: paymentQrPayload,
     sessionToken: sessionToken,
     receipt: receipt
   };
 
-  // Cache order for /api/verify-payment
-  saveOrderToCache(orderRecord);
+  // Cache pending order for /api/webhook settlement and /api/verify-payment status checks
+  saveOrderToCache(pendingOrderRecord);
 
-  // 11. Return response
+  // 11. Return PENDING gateway session / redirect response without paid ticket credentials
   return sendJson(res, 200, {
     success: true,
-    status: 'PAID',
+    status: 'PENDING',
     orderId: orderId,
     bookingNumber: bookingNumber,
     bookingCode: bookingCode,
@@ -512,15 +598,13 @@ module.exports = async function handler(req, res) {
     amountDirams: amountDirams,
     currency: currency,
     paymentMethod: paymentMethod,
-    isSandbox: !hasLiveKeys,
-    expiresAt: orderRecord.expiresAt,
-    qrPayload: qrPayload,
-    qrData: ticketQr,
-    ticketQrPayload: ticketQr,
-    paymentQrPayload: normalizedMethod.includes('alif') ? alifQr : (normalizedMethod.includes('dc') ? dcQr : null),
-    paymentUrl: `/pages/checkout-redirect.html?orderId=${orderId}`,
+    isSandbox: !isLiveMode,
+    expiresAt: expiresAt,
+    qrPayload: paymentQrPayload,
+    paymentQrPayload: paymentQrPayload,
+    paymentUrl: paymentUrl,
+    gatewaySessionId: sessionToken,
     sessionToken: sessionToken,
-    signature: signature,
     receipt: receipt
   });
 };

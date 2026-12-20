@@ -2292,8 +2292,14 @@ function initTicketBooking() {
     }
   }
 
+  let activePaymentPoller = null;
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (activePaymentPoller) {
+      clearInterval(activePaymentPoller);
+      activePaymentPoller = null;
+    }
     if (checkoutAlert) checkoutAlert.style.display = 'none';
 
     const { totalTickets, grandTotal } = updateBookingCalculation();
@@ -2405,9 +2411,9 @@ function initTicketBooking() {
       };
     }
 
-    if (result && result.status === 'PAID') {
-      const bCode = result.bookingCode || result.bookingNumber || ("KS-2026-" + Math.floor(1000 + Math.random() * 9000));
-      let sig = result.signature || '8E4D2C1A09F7B3E5';
+    function renderPaidTicketPass(passData) {
+      const bCode = passData.bookingCode || passData.bookingNumber || ("KS-2026-" + Math.floor(1000 + Math.random() * 9000));
+      const sig = passData.signature || passData.ticket?.qrSignature || '';
 
       // Populate Modal Pass
       const passBuyer = document.getElementById('passBuyer');
@@ -2427,15 +2433,17 @@ function initTicketBooking() {
         if (counts.child > 0) parts.push(`Школьник (${counts.child})`);
         passCategories.textContent = parts.join(', ');
       }
-      if (passStatus) passStatus.textContent = "ОПЛАЧЕНО (ДЕМО) • " + grandTotal + " TJS";
+      if (passStatus) {
+        passStatus.textContent = (passData.isSandbox ? "ОПЛАЧЕНО (ДЕМО) • " : "ОПЛАЧЕНО • ") + grandTotal + " TJS";
+      }
       if (statusPill) statusPill.classList.add('status-paid');
       if (passCodeId) passCodeId.textContent = bCode;
-      if (passSignature) passSignature.textContent = "SIG: " + sig;
+      if (passSignature) passSignature.textContent = sig ? ("SIG: " + sig) : "";
 
       // Draw dynamic QR Code
       const qrCanvas = document.getElementById('ticketQrCanvas');
       if (qrCanvas) {
-        const qrPayload = result.qrData || `${bCode}|${grandTotal.toFixed(2)}|${dateVal}|${sig}`;
+        const qrPayload = passData.ticket?.qrContent || passData.ticketQrPayload || passData.qrData || `${bCode}|${grandTotal.toFixed(2)}|${dateVal}|${sig}`;
         drawDynamicQr(qrCanvas, qrPayload);
       }
 
@@ -2448,7 +2456,7 @@ function initTicketBooking() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            orderId: result.orderId || 'ord_local',
+            orderId: passData.orderId || 'ord_local',
             bookingCode: bCode,
             email: buyerEmail,
             buyerName: buyerName,
@@ -2459,6 +2467,55 @@ function initTicketBooking() {
           })
         }).catch(() => {});
       } catch (_) {}
+    }
+
+    if (result && result.status === 'PAID') {
+      renderPaidTicketPass(result);
+    } else if (result && result.status === 'PENDING') {
+      const bCode = result.bookingCode || result.bookingNumber || '';
+      const orderId = result.orderId || '';
+      const sessionToken = result.sessionToken || '';
+
+      showFormAlert(
+        `Заказ ${bCode} создан и ожидает подтверждения оплаты (${grandTotal} TJS). ` +
+        `После подтверждения платежа шлюзом электронный билет откроется автоматически.`
+      );
+
+      // Poll /api/verify-payment until gateway webhook confirms settlement
+      if (activePaymentPoller) clearInterval(activePaymentPoller);
+      let pollAttempts = 0;
+      const maxPollAttempts = 40;
+      const query = new URLSearchParams();
+      if (orderId) query.set('orderId', orderId);
+      if (bCode) query.set('bookingNumber', bCode);
+      if (sessionToken) query.set('sessionToken', sessionToken);
+
+      activePaymentPoller = setInterval(async () => {
+        pollAttempts += 1;
+        if (pollAttempts > maxPollAttempts) {
+          clearInterval(activePaymentPoller);
+          activePaymentPoller = null;
+          showFormAlert(
+            `Оплата заказа ${bCode} ещё не подтверждена. Завершите оплату и проверьте статус позже.`
+          );
+          return;
+        }
+        try {
+          const verifyResp = await fetch(`/api/verify-payment?${query.toString()}`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+          });
+          const verifyData = await verifyResp.json();
+          if (verifyResp.ok && verifyData && verifyData.valid === true && verifyData.status === 'PAID') {
+            clearInterval(activePaymentPoller);
+            activePaymentPoller = null;
+            if (checkoutAlert) checkoutAlert.style.display = 'none';
+            renderPaidTicketPass(verifyData);
+          }
+        } catch (_) {
+          // Continue polling on transient network error
+        }
+      }, 3000);
     }
   });
 
