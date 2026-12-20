@@ -17,6 +17,7 @@ import hmac
 import hashlib
 import unittest
 import subprocess
+import tempfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -116,7 +117,11 @@ def invoke_api(endpoint_filename: str, method: str = "POST", body=None, query=No
 
     env = os.environ.copy()
     if env_vars:
-        env.update(env_vars)
+        for key, value in env_vars.items():
+            if value is None:
+                env.pop(key, None)
+            else:
+                env[key] = value
 
     proc = subprocess.run(
         ["node", "-e", NODE_RUNNER_SCRIPT, endpoint_path, json.dumps(payload, ensure_ascii=False)],
@@ -483,7 +488,8 @@ class TestVerifyPaymentAPI(unittest.TestCase):
 class TestWebhookAPI(unittest.TestCase):
     """Test /api/webhook.js for HMAC-SHA256 signature verification and replay prevention."""
 
-    SECRET = "whsec_khujand_museum_mock_webhook_key_9981"
+    SECRET = "test_only_webhook_secret_for_unit_tests"
+    WEBHOOK_ENV = {"WEBHOOK_SECRET": SECRET}
 
     def compute_signature(self, payload_dict: dict, secret: str = SECRET) -> str:
         raw_body = json.dumps(payload_dict, separators=(',', ':'))
@@ -502,7 +508,13 @@ class TestWebhookAPI(unittest.TestCase):
             "x-webhook-signature": sig,
             "x-webhook-timestamp": str(int(time.time() * 1000))
         }
-        status, _, body = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
+        status, _, body = invoke_api(
+            "webhook.js",
+            method="POST",
+            body=event_payload,
+            headers=headers,
+            env_vars=self.WEBHOOK_ENV
+        )
         self.assertEqual(status, 200)
         self.assertTrue(body.get("received"))
         self.assertEqual(body.get("status"), "PROCESSED")
@@ -514,7 +526,13 @@ class TestWebhookAPI(unittest.TestCase):
             "x-webhook-signature": "bogus_hex_signature_1234567890abcdef",
             "x-webhook-timestamp": str(int(time.time() * 1000))
         }
-        status, _, body = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
+        status, _, body = invoke_api(
+            "webhook.js",
+            method="POST",
+            body=event_payload,
+            headers=headers,
+            env_vars=self.WEBHOOK_ENV
+        )
         self.assertEqual(status, 400)
         self.assertFalse(body.get("received"))
         self.assertEqual(body.get("code"), "INVALID_SIGNATURE")
@@ -528,7 +546,13 @@ class TestWebhookAPI(unittest.TestCase):
             "x-webhook-signature": sig,
             "x-webhook-timestamp": str(expired_timestamp)
         }
-        status, _, body = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
+        status, _, body = invoke_api(
+            "webhook.js",
+            method="POST",
+            body=event_payload,
+            headers=headers,
+            env_vars=self.WEBHOOK_ENV
+        )
         self.assertEqual(status, 400)
         self.assertEqual(body.get("code"), "TIMESTAMP_EXPIRED")
 
@@ -541,7 +565,13 @@ class TestWebhookAPI(unittest.TestCase):
             "x-webhook-signature": sig,
             "x-webhook-timestamp": str(recent_timestamp)
         }
-        status, _, body = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
+        status, _, body = invoke_api(
+            "webhook.js",
+            method="POST",
+            body=event_payload,
+            headers=headers,
+            env_vars=self.WEBHOOK_ENV
+        )
         self.assertEqual(status, 200)
         self.assertTrue(body.get("received"))
 
@@ -553,11 +583,72 @@ class TestWebhookAPI(unittest.TestCase):
             "x-webhook-signature": sig,
             "x-webhook-timestamp": str(int(time.time() * 1000))
         }
-        status1, _, body1 = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
-        status2, _, body2 = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
+        status1, _, body1 = invoke_api(
+            "webhook.js",
+            method="POST",
+            body=event_payload,
+            headers=headers,
+            env_vars=self.WEBHOOK_ENV
+        )
+        status2, _, body2 = invoke_api(
+            "webhook.js",
+            method="POST",
+            body=event_payload,
+            headers=headers,
+            env_vars=self.WEBHOOK_ENV
+        )
         self.assertEqual(status1, 200)
         self.assertEqual(status2, 200)
         self.assertTrue(body2.get("idempotent"))
+
+    def test_webhook_missing_or_blank_secret_fails_closed(self):
+        """Unset, empty, or whitespace-only WEBHOOK_SECRET fails closed without mutating cached orders."""
+        event_payload = {
+            "event": "payment.succeeded",
+            "orderId": "ord_unconfigured_test",
+            "bookingCode": "KS-2026-0001"
+        }
+        # Sign with a forged candidate secret (including former default secret)
+        forged_sig = self.compute_signature(
+            event_payload,
+            secret="whsec_khujand_museum_mock_webhook_key_9981"
+        )
+        headers = {
+            "x-webhook-signature": forged_sig,
+            "x-webhook-timestamp": str(int(time.time() * 1000))
+        }
+
+        for secret_value in (None, "", "   \t\n "):
+            with self.subTest(webhook_secret=repr(secret_value)):
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    cache_path = Path(tmpdir) / "khujand_museum_orders.json"
+                    seeded_orders = {
+                        "ord_unconfigured_test": {"status": "PENDING"},
+                        "KS-2026-0001": {"status": "PENDING"}
+                    }
+                    cache_path.write_text(json.dumps(seeded_orders), encoding="utf-8")
+
+                    status, _, body = invoke_api(
+                        "webhook.js",
+                        method="POST",
+                        body=event_payload,
+                        headers=headers,
+                        env_vars={
+                            "WEBHOOK_SECRET": secret_value,
+                            "TMPDIR": tmpdir,
+                            "TEMP": tmpdir,
+                            "TMP": tmpdir
+                        }
+                    )
+
+                    self.assertIn(status, (500, 503))
+                    self.assertFalse(body.get("received"))
+                    self.assertNotIn("WEBHOOK_SECRET", json.dumps(body))
+
+                    updated_orders = json.loads(cache_path.read_text(encoding="utf-8"))
+                    self.assertEqual(updated_orders["ord_unconfigured_test"]["status"], "PENDING")
+                    self.assertEqual(updated_orders["KS-2026-0001"]["status"], "PENDING")
+                    self.assertNotIn("paidAt", updated_orders["ord_unconfigured_test"])
 
     def test_webhook_disallowed_method_rejected(self):
         """GET /api/webhook.js returns HTTP 405 Method Not Allowed."""

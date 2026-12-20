@@ -9,9 +9,6 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-// Default fallback secret for webhook signature verification
-const DEFAULT_WEBHOOK_SECRET = 'whsec_khujand_museum_mock_webhook_key_9981';
-
 // Tolerance for replay attacks: 300 seconds (5 minutes)
 const REPLAY_TOLERANCE_MS = 300 * 1000;
 
@@ -144,7 +141,17 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const webhookSecret = process.env.WEBHOOK_SECRET || DEFAULT_WEBHOOK_SECRET;
+  const webhookSecret = typeof process.env.WEBHOOK_SECRET === 'string'
+    ? process.env.WEBHOOK_SECRET.trim()
+    : '';
+  if (!webhookSecret) {
+    return sendJson(res, 503, {
+      received: false,
+      code: 'WEBHOOK_NOT_CONFIGURED',
+      error: 'Webhook verification is not configured.'
+    });
+  }
+
   let expectedSig = '';
 
     // If Stripe signature scheme (timestamped)
