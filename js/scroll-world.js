@@ -748,6 +748,8 @@
     }
   }
 
+  let scrollWorldRoving = null;
+
   function updateUIEpoch(index) {
     const epoch = EPOCHS[index];
     if (!epoch) return;
@@ -758,13 +760,23 @@
       backdropEl.style.backgroundImage = `url('${epoch.image}')`;
     }
 
-    // Update Tab active state
+    // Update Tab active state, roving tabindex, and tabpanel aria-labelledby
     const tabs = document.querySelectorAll('.scroll-world-tab');
+    let activeTab = null;
     tabs.forEach((tab, i) => {
       const isActive = i === index;
+      if (isActive) activeTab = tab;
       tab.classList.toggle('active', isActive);
       tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      tab.setAttribute('tabindex', isActive ? '0' : '-1');
     });
+    if (scrollWorldRoving && activeTab) {
+      scrollWorldRoving.sync(activeTab);
+    }
+    const eraCard = document.getElementById('era-card');
+    if (eraCard && activeTab && activeTab.id) {
+      eraCard.setAttribute('aria-labelledby', activeTab.id);
+    }
 
     // Update Floating Info Card
     const badgeEl = document.getElementById('scroll-world-epoch-badge');
@@ -783,6 +795,14 @@
   }
 
   function setupScrollTrigger() {
+    const tablist = document.querySelector('.scroll-world-nav');
+    if (tablist && window.MuseumA11y) {
+      scrollWorldRoving = window.MuseumA11y.bindRovingGroup(tablist, {
+        itemSelector: '.scroll-world-tab',
+        stateAttr: 'aria-selected'
+      });
+    }
+
     // Wire up tab click navigation (operates across both WebGL and fallback modes)
     const tabs = document.querySelectorAll('.scroll-world-tab');
     tabs.forEach((tab) => {
@@ -1324,8 +1344,8 @@
     disposeGPUResources();
   };
 
-  // Bootstrap when DOM is ready
-  if (document.readyState === 'loading') {
+  // Bootstrap when DOM and module primitives (window.MuseumA11y) are ready
+  if (document.readyState === 'loading' || (document.readyState === 'interactive' && !window.MuseumA11y)) {
     document.addEventListener('DOMContentLoaded', init, { passive: true });
   } else {
     init();

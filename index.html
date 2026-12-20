@@ -85,6 +85,7 @@
 </script>
 </head>
 <body data-page="home">
+<a class="skip-link" href="#main-content">Перейти к содержимому</a>
 <div id="preloader" style="display: none; opacity: 0; pointer-events: none; visibility: hidden;">
 <div class="preloader-spinner"><img alt="Музей" class="clay-icon-3d" height="48" loading="lazy" src="images/icons/icon-museum-3d.webp" width="48"/></div>
 </div>
@@ -144,8 +145,7 @@
 </button>
 </div>
 </header>
-<a class="skip-link" href="#main-content">Перейти к содержимому</a>
-<main id="main-content">
+<main id="main-content" tabindex="-1">
 <!-- ===== HERO ===== -->
 <section class="hero">
 <div class="hero-bg"></div>
@@ -272,29 +272,29 @@
 </div>
 <!-- Navigation tabs between 4 eras -->
 <div aria-label="Исторические эпохи" class="scroll-world-nav" role="tablist">
-<button aria-controls="era-card" aria-selected="true" class="scroll-world-tab active" data-era="0" role="tab">
+<button aria-controls="era-card" aria-selected="true" class="scroll-world-tab active" data-era="0" id="scroll-world-tab-0" role="tab" tabindex="0" type="button">
 <span class="tab-dot"></span>
 <span class="tab-label">Согдиана</span>
 <span class="tab-date">VI–IV вв. до н.э.</span>
 </button>
-<button aria-controls="era-card" aria-selected="false" class="scroll-world-tab" data-era="1" role="tab">
+<button aria-controls="era-card" aria-selected="false" class="scroll-world-tab" data-era="1" id="scroll-world-tab-1" role="tab" tabindex="-1" type="button">
 <span class="tab-dot"></span>
 <span class="tab-label">Александрия</span>
 <span class="tab-date">329 г. до н.э.</span>
 </button>
-<button aria-controls="era-card" aria-selected="false" class="scroll-world-tab" data-era="2" role="tab">
+<button aria-controls="era-card" aria-selected="false" class="scroll-world-tab" data-era="2" id="scroll-world-tab-2" role="tab" tabindex="-1" type="button">
 <span class="tab-dot"></span>
 <span class="tab-label">Тимурмалик</span>
 <span class="tab-date">1220 г.</span>
 </button>
-<button aria-controls="era-card" aria-selected="false" class="scroll-world-tab" data-era="3" role="tab">
+<button aria-controls="era-card" aria-selected="false" class="scroll-world-tab" data-era="3" id="scroll-world-tab-3" role="tab" tabindex="-1" type="button">
 <span class="tab-dot"></span>
 <span class="tab-label">Современность</span>
 <span class="tab-date">XXI век</span>
 </button>
 </div>
 <!-- Active Epoch Floating Card -->
-<div class="scroll-world-card" id="era-card">
+<div aria-labelledby="scroll-world-tab-0" class="scroll-world-card" id="era-card" role="tabpanel">
 <div class="card-era-badge" id="scroll-world-epoch-badge">Эпоха I • VI–IV вв. до н.э.</div>
 <h3 class="card-era-title" id="scroll-world-epoch-title">Древняя Согдиана</h3>
 <p class="card-era-desc" id="scroll-world-epoch-desc">
@@ -592,11 +592,11 @@
 </p>
 </div>
 <div class="video-tour-wrapper reveal">
-<div aria-label="Воспроизвести видеоэкскурсию по Худжандской крепости" class="video-facade" data-video-id="HhCveDrEO2I" id="videoFacade" role="button" tabindex="0">
+<div class="video-facade" data-video-id="HhCveDrEO2I" id="videoFacade">
 <img alt="Видеоэкскурсия по Худжандской крепости и залам музея" class="video-facade-img" decoding="async" height="720" loading="lazy" src="images/video-tour-poster.webp" width="1280"/>
 <div class="video-facade-overlay">
-<button aria-label="Смотреть видеоэкскурсию" class="video-play-btn" id="videoPlayBtn" tabindex="-1">
-<span class="video-play-icon">▶</span>
+<button aria-label="Воспроизвести видеоэкскурсию по Худжандской крепости" class="video-play-btn" id="videoPlayBtn" type="button">
+<span aria-hidden="true" class="video-play-icon">▶</span>
 </button>
 <div class="video-facade-info">
 <span class="video-facade-badge">YouTube 4K • 14 мин</span>

@@ -1,3 +1,5 @@
+import { syncPressedGroup } from './a11y-primitives.js';
+
 export const HALLS_DATA = [
   {
     id: 1,
@@ -96,18 +98,20 @@ export function initMuseumMap() {
     host.innerHTML = `
     <div class="museum-halls-grid" role="list" aria-label="12 залов Исторического музея Худжандской крепости">
       ${HALLS_DATA.map((hall, idx) => `
-        <button type="button" 
-                class="museum-hall-card ${idx === 0 ? 'active' : ''}" 
-                role="listitem" 
-                data-hall="${hall.id}"
-                aria-label="${hall.title}: ${hall.era}">
-          <div class="museum-hall-header">
-            <span class="hall-num-pill">${hall.num}</span>
-            <span class="hall-era-badge">${hall.era}</span>
-          </div>
-          <h4 class="museum-hall-title">${hall.title}</h4>
-          <p class="museum-hall-desc">${hall.desc}</p>
-        </button>
+        <div class="museum-hall-item" role="listitem">
+          <button type="button" 
+                  class="museum-hall-card ${idx === 0 ? 'active' : ''}" 
+                  data-hall="${hall.id}"
+                  aria-pressed="${idx === 0 ? 'true' : 'false'}"
+                  aria-label="${hall.title}: ${hall.era}">
+            <div class="museum-hall-header">
+              <span class="hall-num-pill">${hall.num}</span>
+              <span class="hall-era-badge">${hall.era}</span>
+            </div>
+            <h4 class="museum-hall-title">${hall.title}</h4>
+            <p class="museum-hall-desc">${hall.desc}</p>
+          </button>
+        </div>
       `).join('')}
     </div>
 
@@ -127,7 +131,7 @@ export function initMuseumMap() {
         </a>
       </div>
     </div>
-    <p class="map-status sr-only" aria-live="polite">Зал ${HALLS_DATA[0].id}: ${HALLS_DATA[0].title}</p>
+    <p class="map-status sr-only" role="status" aria-live="polite">Зал ${HALLS_DATA[0].id}: ${HALLS_DATA[0].title}</p>
   `;
   }
 
@@ -135,10 +139,10 @@ export function initMuseumMap() {
     const hall = HALLS_DATA.find(h => h.id === id);
     if (!hall) return;
 
-    // Update active card state
-    host.querySelectorAll('.museum-hall-card').forEach(card => {
-      card.classList.toggle('active', Number(card.dataset.hall) === id);
-    });
+    // Update active card state and aria-pressed
+    const cards = host.querySelectorAll('.museum-hall-card');
+    const activeCard = Array.from(cards).find(card => Number(card.dataset.hall) === id);
+    syncPressedGroup(cards, activeCard);
 
     // Update detail card
     const badge = host.querySelector('#hallDetailBadge');

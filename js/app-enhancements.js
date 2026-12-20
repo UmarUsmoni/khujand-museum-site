@@ -5,9 +5,24 @@ import { initTicketValidation } from './modules/tickets.js';
 import { initMuseumMap } from './modules/map.js';
 import { track } from './modules/analytics.js';
 import { initOfficialExhibits } from './modules/official-exhibits.js';
+import {
+  initA11yPrimitives,
+  announceStatus,
+  syncPressedGroup,
+  bindDisclosure,
+  bindRovingGroup
+} from './modules/a11y-primitives.js';
 
 window.MuseumApp = { track };
+window.MuseumA11y = {
+  initA11yPrimitives,
+  announceStatus,
+  syncPressedGroup,
+  bindDisclosure,
+  bindRovingGroup
+};
 document.addEventListener('DOMContentLoaded', () => {
+  initA11yPrimitives();
   initI18n();
   initAccessibleDialogs();
   initAudioGuide();
