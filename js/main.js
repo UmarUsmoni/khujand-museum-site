@@ -1464,6 +1464,9 @@ function applyLanguage(lang) {
   if (typeof window.onMuseumLanguageChange === 'function') {
     window.onMuseumLanguageChange(lang);
   }
+  if (typeof window.onDeepZoomLanguageChange === 'function') {
+    window.onDeepZoomLanguageChange(lang);
+  }
 }
 
 const safeStorage = {
@@ -2572,16 +2575,131 @@ function initDeepZoom() {
   const resetBtn = document.getElementById('dzReset');
   const fsBtn = document.getElementById('dzFullscreen');
   const closeBtn = document.getElementById('closeDeepzoom');
+  const toolsBar = modal.querySelector('.deepzoom-tools');
 
+  const dzPanLabels = {
+    ru: {
+      group: 'Управление панорамированием',
+      up: 'Сдвинуть вверх',
+      down: 'Сдвинуть вниз',
+      left: 'Сдвинуть влево',
+      right: 'Сдвинуть вправо'
+    },
+    tj: {
+      group: 'Идоракунии ҳаракати тасвир',
+      up: 'Ба боло',
+      down: 'Ба поён',
+      left: 'Ба чап',
+      right: 'Ба рост'
+    },
+    en: {
+      group: 'Pan controls',
+      up: 'Pan up',
+      down: 'Pan down',
+      left: 'Pan left',
+      right: 'Pan right'
+    }
+  };
+
+  function getDzLang() {
+    const stored = safeStorage.getItem('museumLang') || document.documentElement.lang || 'ru';
+    if (stored === 'tg' || stored === 'tj') return 'tj';
+    if (stored === 'en') return 'en';
+    return 'ru';
+  }
+
+  function buildDeepZoomPanControls(container) {
+    if (!container) return [];
+    let group = container.querySelector('.deepzoom-pan-group');
+    if (!group) {
+      group = document.createElement('div');
+      group.className = 'deepzoom-pan-group';
+      group.setAttribute('role', 'group');
+
+      const dirs = [
+        { id: 'dzPanUp', dir: 'up', symbol: '↑' },
+        { id: 'dzPanDown', dir: 'down', symbol: '↓' },
+        { id: 'dzPanLeft', dir: 'left', symbol: '←' },
+        { id: 'dzPanRight', dir: 'right', symbol: '→' }
+      ];
+
+      dirs.forEach(({ id, dir, symbol }) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'deepzoom-btn deepzoom-pan-btn';
+        btn.id = id;
+        btn.dataset.panDir = dir;
+        btn.textContent = symbol;
+        btn.disabled = true;
+        group.appendChild(btn);
+      });
+
+      container.appendChild(group);
+    }
+    return Array.from(group.querySelectorAll('.deepzoom-pan-btn'));
+  }
+
+  const panButtons = buildDeepZoomPanControls(toolsBar);
+
+  function updateDeepZoomLabels(lang) {
+    const norm = (lang === 'tg' || lang === 'tj') ? 'tj' : (lang === 'en' ? 'en' : 'ru');
+    const labels = dzPanLabels[norm] || dzPanLabels.ru;
+    const group = modal.querySelector('.deepzoom-pan-group');
+    if (group) group.setAttribute('aria-label', labels.group);
+    panButtons.forEach(btn => {
+      const dir = btn.dataset.panDir;
+      if (dir && labels[dir]) {
+        btn.setAttribute('aria-label', labels[dir]);
+        btn.setAttribute('title', labels[dir]);
+      }
+    });
+  }
+
+  updateDeepZoomLabels(getDzLang());
+  window.onDeepZoomLanguageChange = updateDeepZoomLabels;
+
+  const PAN_STEP = 60;
   let currentZoom = 1;
   let panX = 0, panY = 0;
   let isPanning = false;
   let startX = 0, startY = 0;
 
+  function clampPan() {
+    if (currentZoom <= 1) {
+      panX = 0;
+      panY = 0;
+      return;
+    }
+    const vpW = viewport ? viewport.clientWidth : 0;
+    const vpH = viewport ? viewport.clientHeight : 0;
+    const baseW = (img && img.offsetWidth) || vpW * 0.9;
+    const baseH = (img && img.offsetHeight) || vpH * 0.9;
+    const maxPanX = Math.max(0, (baseW * currentZoom - vpW) / 2, (baseW * (currentZoom - 1)) / 2);
+    const maxPanY = Math.max(0, (baseH * currentZoom - vpH) / 2, (baseH * (currentZoom - 1)) / 2);
+    panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+    panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
+  }
+
+  function updatePanButtonsState() {
+    const canPan = currentZoom > 1;
+    panButtons.forEach(btn => {
+      btn.disabled = !canPan;
+    });
+  }
+
   function applyTransform() {
     if (!img) return;
+    clampPan();
     img.style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
     if (levelDisplay) levelDisplay.textContent = Math.round(currentZoom * 100) + '%';
+    updatePanButtonsState();
+  }
+
+  function panBy(dx, dy) {
+    if (currentZoom <= 1) return;
+    panX += dx;
+    panY += dy;
+    applyTransform();
   }
 
   function resetZoom() {
@@ -2590,6 +2708,25 @@ function initDeepZoom() {
     panY = 0;
     applyTransform();
   }
+
+  panButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      switch (btn.dataset.panDir) {
+        case 'up':
+          panBy(0, PAN_STEP);
+          break;
+        case 'down':
+          panBy(0, -PAN_STEP);
+          break;
+        case 'left':
+          panBy(PAN_STEP, 0);
+          break;
+        case 'right':
+          panBy(-PAN_STEP, 0);
+          break;
+      }
+    });
+  });
 
   // Open Deep Zoom from trigger buttons
   document.querySelectorAll('.deepzoom-trigger-btn').forEach(btn => {
@@ -2627,8 +2764,8 @@ function initDeepZoom() {
   document.querySelectorAll('.full-gallery-item').forEach(item => {
     item.addEventListener('click', () => {
       const gImg = item.querySelector('img');
-      const gTitle = item.querySelector('h4');
-      const gDesc = item.querySelector('p');
+      const gTitle = item.querySelector('.full-gallery-title, h4');
+      const gDesc = item.querySelector('.full-gallery-sub, p');
       if (gImg && img) {
         img.src = gImg.src;
         const dzTitle = document.getElementById('dzTitle');
@@ -2680,6 +2817,7 @@ function initDeepZoom() {
 
     // Drag to pan
     viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.deepzoom-tools')) return;
       if (currentZoom > 1) {
         isPanning = true;
         startX = e.clientX - panX;
@@ -2696,10 +2834,27 @@ function initDeepZoom() {
     window.addEventListener('mouseup', () => { isPanning = false; });
   }
 
-  // Escape key closes modal
+  // Keyboard navigation: Escape closes modal, Arrow keys pan when zoomed
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('active')) {
+    if (!modal.classList.contains('active')) return;
+    if (e.key === 'Escape') {
       modal.classList.remove('active');
+      return;
+    }
+    if (currentZoom > 1) {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        panBy(0, PAN_STEP);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        panBy(0, -PAN_STEP);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        panBy(PAN_STEP, 0);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        panBy(-PAN_STEP, 0);
+      }
     }
   });
 }
@@ -2840,16 +2995,28 @@ function initAudioGuideDock() {
     ru: {
       dockTitle: 'АУДИОГИД ПО МУЗЕЮ',
       modalTitle: 'Аудиогид «Эхо Худжанда»',
+      openPlaylist: 'Открыть плейлист аудиогида',
+      play: 'Воспроизвести аудиогид',
+      pause: 'Поставить аудиогид на паузу',
+      closeModal: 'Закрыть аудиогид',
       attrText: 'Озвучка сгенерирована с использованием технологий студии ElevenLabs Studio в просветительских целях для Исторического музея Согдийской области.'
     },
     tj: {
       dockTitle: 'РОҲНАМОИ АУДИОӢ',
       modalTitle: 'Роҳнамои савтии «Садои Хуҷанд»',
+      openPlaylist: 'Кушодани рӯйхати роҳнамои аудиоӣ',
+      play: 'Пахш кардани роҳнамои аудиоӣ',
+      pause: 'Таваққуф кардани роҳнамои аудиоӣ',
+      closeModal: 'Пӯшидани роҳнамои аудиоӣ',
       attrText: 'Садо бо истифода аз технологияҳои студияи ElevenLabs Studio барои ҳадафҳои маърифатии Осорхонаи таърихии вилояти Суғд сабт шудааст.'
     },
     en: {
       dockTitle: 'MUSEUM AUDIO GUIDE',
       modalTitle: 'Audio Guide «Echo of Khujand»',
+      openPlaylist: 'Open audio guide playlist',
+      play: 'Play audio guide',
+      pause: 'Pause audio guide',
+      closeModal: 'Close audio guide',
       attrText: 'Voiceover generated with ElevenLabs Studio AI voice technology for the Historical Museum of Sughd Region.'
     }
   };
@@ -2881,10 +3048,20 @@ function initAudioGuideDock() {
 
   function updatePlayState(playing) {
     isPlaying = playing;
+    const labels = agLabels[currentLang] || agLabels.ru;
+    const playLabel = playing ? labels.pause : labels.play;
     const agPlayBtn = document.getElementById('agPlayBtn');
     const agModalPlayBtn = document.getElementById('agModalPlayBtn');
-    if (agPlayBtn) agPlayBtn.textContent = playing ? '⏸' : '▶';
-    if (agModalPlayBtn) agModalPlayBtn.textContent = playing ? '⏸' : '▶';
+    if (agPlayBtn) {
+      agPlayBtn.textContent = playing ? '⏸' : '▶';
+      agPlayBtn.setAttribute('aria-label', playLabel);
+      agPlayBtn.setAttribute('title', playLabel);
+    }
+    if (agModalPlayBtn) {
+      agModalPlayBtn.textContent = playing ? '⏸' : '▶';
+      agModalPlayBtn.setAttribute('aria-label', playLabel);
+      agModalPlayBtn.setAttribute('title', playLabel);
+    }
     const dock = document.getElementById('audioguideDock');
     if (dock) dock.classList.toggle('playing', playing);
   }
@@ -2949,7 +3126,13 @@ function initAudioGuideDock() {
     }
 
     document.querySelectorAll('.audioguide-track-card').forEach(card => {
-      card.classList.toggle('active', card.dataset.track === activeChap.id);
+      const isActive = card.dataset.track === activeChap.id;
+      card.classList.toggle('active', isActive);
+      if (isActive) {
+        card.setAttribute('aria-current', 'true');
+      } else {
+        card.removeAttribute('aria-current');
+      }
     });
 
     const agTrackName = document.getElementById('agTrackName');
@@ -2962,6 +3145,16 @@ function initAudioGuideDock() {
     const labels = agLabels[currentLang] || agLabels.ru;
     const dockTitle = document.querySelector('.audioguide-title');
     if (dockTitle) dockTitle.textContent = labels.dockTitle;
+    const dockTrigger = document.getElementById('agDockTrigger');
+    if (dockTrigger) {
+      dockTrigger.setAttribute('aria-label', labels.openPlaylist);
+      dockTrigger.setAttribute('title', labels.openPlaylist);
+    }
+    const closeBtn = document.getElementById('closeAgModal');
+    if (closeBtn) {
+      closeBtn.setAttribute('aria-label', labels.closeModal);
+      closeBtn.setAttribute('title', labels.closeModal);
+    }
     const headerTitle = document.getElementById('agModalHeaderTitle');
     if (headerTitle) headerTitle.textContent = labels.modalTitle;
     const attrText = document.getElementById('agAttrText');
@@ -2974,13 +3167,14 @@ function initAudioGuideDock() {
     chapters.forEach(chap => {
       const card = document.querySelector(`.audioguide-track-card[data-track="${chap.id}"]`);
       if (card) {
-        const h4 = card.querySelector('h4');
-        const p = card.querySelector('p');
-        if (h4) h4.textContent = chap.title[currentLang] || chap.title.ru;
-        if (p) p.textContent = chap.desc[currentLang] || chap.desc.ru;
+        const titleEl = card.querySelector('.audioguide-track-title, h4');
+        const descEl = card.querySelector('.audioguide-track-desc, p');
+        if (titleEl) titleEl.textContent = chap.title[currentLang] || chap.title.ru;
+        if (descEl) descEl.textContent = chap.desc[currentLang] || chap.desc.ru;
       }
     });
 
+    updatePlayState(isPlaying);
     updateTimelineUI();
   }
 
@@ -3058,12 +3252,14 @@ function initAudioGuideDock() {
     dock.className = 'audioguide-dock';
     const initLabels = agLabels[currentLang] || agLabels.ru;
     dock.innerHTML = `
-      <div class="audioguide-icon"><img src="${base}images/icons/icon-audioguide-3d.webp" class="clay-icon-3d" alt="Аудиогид" width="24" height="24"></div>
-      <div class="audioguide-info">
-        <span class="audioguide-title">${initLabels.dockTitle}</span>
-        <span class="audioguide-track" id="agTrackName">${chapters[0].title[currentLang]}</span>
-      </div>
-      <button class="audioguide-play-btn" id="agPlayBtn" title="${initLabels.btnListen}">▶</button>
+      <button type="button" class="audioguide-dock-trigger" id="agDockTrigger" aria-haspopup="dialog" aria-controls="audioguideModal" aria-label="${initLabels.openPlaylist}" title="${initLabels.openPlaylist}">
+        <span class="audioguide-icon"><img src="${base}images/icons/icon-audioguide-3d.webp" class="clay-icon-3d" alt="" aria-hidden="true" width="24" height="24"></span>
+        <span class="audioguide-info">
+          <span class="audioguide-title">${initLabels.dockTitle}</span>
+          <span class="audioguide-track" id="agTrackName">${chapters[0].title[currentLang]}</span>
+        </span>
+      </button>
+      <button type="button" class="audioguide-play-btn" id="agPlayBtn" title="${initLabels.play}" aria-label="${initLabels.play}">▶</button>
     `;
     document.body.appendChild(dock);
 
@@ -3075,14 +3271,14 @@ function initAudioGuideDock() {
       <div class="audioguide-box">
         <div class="audioguide-box-header">
           <h3><img src="${base}images/icons/icon-audioguide-3d.webp" class="clay-icon-3d" alt="Аудиогид" width="22" height="22"> <span id="agModalHeaderTitle">${initLabels.modalTitle}</span></h3>
-          <button style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;" id="closeAgModal">✕</button>
+          <button type="button" class="audioguide-close-btn" id="closeAgModal" aria-label="${initLabels.closeModal}" title="${initLabels.closeModal}">✕</button>
         </div>
 
         <div class="audioguide-player-container">
           <div class="ag-lang-switch">
-            <button class="ag-lang-btn ${currentLang === 'ru' ? 'active' : ''}" data-lang="ru">🇷🇺 Русский</button>
-            <button class="ag-lang-btn ${currentLang === 'tj' ? 'active' : ''}" data-lang="tj">🇹🇯 Тоҷикӣ</button>
-            <button class="ag-lang-btn ${currentLang === 'en' ? 'active' : ''}" data-lang="en">🇬🇧 English</button>
+            <button type="button" class="ag-lang-btn ${currentLang === 'ru' ? 'active' : ''}" data-lang="ru">🇷🇺 Русский</button>
+            <button type="button" class="ag-lang-btn ${currentLang === 'tj' ? 'active' : ''}" data-lang="tj">🇹🇯 Тоҷикӣ</button>
+            <button type="button" class="ag-lang-btn ${currentLang === 'en' ? 'active' : ''}" data-lang="en">🇬🇧 English</button>
           </div>
 
           <div class="ag-seek-row">
@@ -3092,21 +3288,21 @@ function initAudioGuideDock() {
           </div>
 
           <div class="ag-controls-row">
-            <button class="ag-skip-btn" id="agSkipBack" title="Назад на 10 секунд">-10с</button>
-            <button class="ag-modal-play-btn" id="agModalPlayBtn" title="Воспроизвести / Пауза">▶</button>
-            <button class="ag-skip-btn" id="agSkipForward" title="Вперёд на 10 секунд">+10с</button>
+            <button type="button" class="ag-skip-btn" id="agSkipBack" title="Назад на 10 секунд">-10с</button>
+            <button type="button" class="ag-modal-play-btn" id="agModalPlayBtn" title="${initLabels.play}" aria-label="${initLabels.play}">▶</button>
+            <button type="button" class="ag-skip-btn" id="agSkipForward" title="Вперёд на 10 секунд">+10с</button>
           </div>
         </div>
 
         <div class="audioguide-tracks-list">
           ${chapters.map((chap, idx) => `
-            <div class="audioguide-track-card ${idx === 0 ? 'active' : ''}" data-track="${chap.id}">
-              <div class="audioguide-track-num">${chap.id}</div>
-              <div class="audioguide-track-text">
-                <h4>${chap.title[currentLang]}</h4>
-                <p>${chap.desc[currentLang]}</p>
-              </div>
-            </div>
+            <button type="button" class="audioguide-track-card ${idx === 0 ? 'active' : ''}" data-track="${chap.id}" ${idx === 0 ? 'aria-current="true"' : ''}>
+              <span class="audioguide-track-num" aria-hidden="true">${chap.id}</span>
+              <span class="audioguide-track-text">
+                <span class="audioguide-track-title">${chap.title[currentLang]}</span>
+                <span class="audioguide-track-desc">${chap.desc[currentLang]}</span>
+              </span>
+            </button>
           `).join('')}
         </div>
 
@@ -3232,19 +3428,25 @@ function initAudioGuideDock() {
       });
     }
 
-    // Dock click
-    dock.addEventListener('click', (e) => {
-      if (e.target.id === 'agPlayBtn') {
+    // Dock dedicated button listeners (no clickable parent wrapper)
+    const agDockTrigger = document.getElementById('agDockTrigger');
+    if (agDockTrigger) {
+      agDockTrigger.addEventListener('click', () => {
+        ensureAudioSrc();
+        modal.classList.add('active');
+      });
+    }
+
+    const agPlayBtn = document.getElementById('agPlayBtn');
+    if (agPlayBtn) {
+      agPlayBtn.addEventListener('click', () => {
         if (isPlaying) {
           pauseGuide();
         } else {
           playGuide();
         }
-      } else {
-        ensureAudioSrc();
-        modal.classList.add('active');
-      }
-    });
+      });
+    }
 
     // Close modal
     const closeAgModal = document.getElementById('closeAgModal');
@@ -3255,13 +3457,35 @@ function initAudioGuideDock() {
       if (e.target === modal) modal.classList.remove('active');
     });
 
+    // Escape key closes audio guide modal
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('active')) {
+        modal.classList.remove('active');
+      }
+    });
+
     // Chapter cards click
     document.querySelectorAll('.audioguide-track-card').forEach(card => {
       card.addEventListener('click', () => {
         const trackId = card.dataset.track;
         const chap = chapters.find(c => c.id === trackId);
-        if (chap && guideAudio.duration) {
-          guideAudio.currentTime = chap.startFrac * guideAudio.duration;
+        if (chap) {
+          if (guideAudio.duration) {
+            guideAudio.currentTime = chap.startFrac * guideAudio.duration;
+          }
+          document.querySelectorAll('.audioguide-track-card').forEach(c => {
+            const isActive = c.dataset.track === chap.id;
+            c.classList.toggle('active', isActive);
+            if (isActive) {
+              c.setAttribute('aria-current', 'true');
+            } else {
+              c.removeAttribute('aria-current');
+            }
+          });
+          const agTrackName = document.getElementById('agTrackName');
+          if (agTrackName) {
+            agTrackName.textContent = chap.title[currentLang] || chap.title.ru;
+          }
         }
         playGuide();
       });

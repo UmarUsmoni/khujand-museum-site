@@ -138,7 +138,21 @@
   }
 }
 .full-gallery-item {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  display: block;
   transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.full-gallery-item:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
 }
 
 .hero-card-img{aspect-ratio:1264/848;position:relative;overflow:hidden;background:var(--deep-blue);}.hero-card-img img,.hero-card-img picture img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -698,8 +712,35 @@
   border-radius: 40px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
   z-index: 10;
+}
+.deepzoom-pan-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+}
+@media (max-width: 640px) {
+  .deepzoom-tools {
+    bottom: 12px;
+    padding: 8px 12px;
+    border-radius: 20px;
+    gap: 6px 8px;
+  }
+  .deepzoom-pan-group {
+    border-left: none;
+    padding-left: 0;
+    width: 100%;
+    justify-content: center;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
 }
 .deepzoom-btn {
   background: transparent;
@@ -711,9 +752,19 @@
   border-radius: 6px;
   transition: var(--transition);
 }
-.deepzoom-btn:hover {
+.deepzoom-btn:hover:not(:disabled) {
   color: var(--gold-light);
   transform: scale(1.15);
+}
+.deepzoom-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+.deepzoom-btn:focus-visible,
+.deepzoom-close:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 2px;
 }
 .deepzoom-level {
   color: var(--gold-light);
@@ -880,13 +931,51 @@
 .audioguide-dock:hover {
   border-color: var(--gold);
 }
+.audioguide-dock-trigger {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 28px;
+  min-width: 0;
+}
+.audioguide-dock-trigger:focus-visible,
+.audioguide-play-btn:focus-visible,
+.audioguide-close-btn:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 3px;
+}
+.audioguide-close-btn {
+  background: none;
+  border: none;
+  color: #FFFFFF;
+  font-size: 1.3rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  line-height: 1;
+}
 .audioguide-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   font-size: 1.3rem;
   animation: pulse 2s infinite;
 }
 .audioguide-info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 .audioguide-title {
   font-size: 0.78rem;
@@ -964,6 +1053,13 @@
   overflow-y: auto;
 }
 .audioguide-track-card {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  background: #FFFFFF;
+  font: inherit;
+  color: inherit;
+  text-align: left;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -978,6 +1074,12 @@
   background: var(--cream);
   border-color: var(--gold);
 }
+.audioguide-track-card:focus-visible {
+  outline: 3px solid var(--gold-dark);
+  outline-offset: 2px;
+  background: var(--cream);
+  border-color: var(--gold-dark);
+}
 .audioguide-track-num {
   width: 32px;
   height: 32px;
@@ -987,15 +1089,27 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   font-weight: 700;
   font-size: 0.85rem;
 }
-.audioguide-track-text h4 {
+.audioguide-track-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.audioguide-track-text h4,
+.audioguide-track-title {
+  display: block;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
   font-size: 0.92rem;
   color: var(--deep-blue);
   margin-bottom: 2px;
 }
-.audioguide-track-text p {
+.audioguide-track-text p,
+.audioguide-track-desc {
+  display: block;
   font-size: 0.78rem;
   color: var(--text-light);
 }
@@ -2233,11 +2347,13 @@ body[data-page="events"] .page-hero::before {
     left: 12px !important;
     right: 12px !important;
   }
-  .full-gallery-caption h4 {
+  .full-gallery-caption h4,
+  .full-gallery-caption .full-gallery-title {
     font-size: 0.95rem !important;
     margin-bottom: 2px !important;
   }
-  .full-gallery-caption p {
+  .full-gallery-caption p,
+  .full-gallery-caption .full-gallery-sub {
     font-size: 0.75rem !important;
     line-height: 1.3 !important;
   }

@@ -46,6 +46,16 @@
   }
   .full-gallery-item {
     position: relative;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    width: 100%;
+    display: block;
     border-radius: var(--radius-lg);
     overflow: hidden;
     height: 300px;
@@ -53,17 +63,24 @@
     cursor: pointer;
     transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
   }
-  .full-gallery-item:hover {
+  .full-gallery-item:hover,
+  .full-gallery-item:focus-visible {
     transform: translateY(-6px);
     box-shadow: var(--shadow-strong);
   }
+  .full-gallery-item:focus-visible {
+    outline: 3px solid var(--gold-dark);
+    outline-offset: 4px;
+  }
   .full-gallery-item img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 0.6s ease;
   }
-  .full-gallery-item:hover img {
+  .full-gallery-item:hover img,
+  .full-gallery-item:focus-visible img {
     transform: scale(1.08);
   }
   .full-gallery-item::after {
@@ -73,11 +90,14 @@
     background: linear-gradient(to top, rgba(26,39,68,0.85) 0%, transparent 60%);
     opacity: 0.85;
     transition: var(--transition);
+    pointer-events: none;
   }
-  .full-gallery-item:hover::after {
+  .full-gallery-item:hover::after,
+  .full-gallery-item:focus-visible::after {
     opacity: 0.95;
   }
   .full-gallery-caption {
+    display: block;
     position: absolute;
     bottom: 20px;
     left: 20px;
@@ -87,12 +107,19 @@
     transform: translateY(0);
     transition: var(--transition);
   }
-  .full-gallery-caption h4 {
+  .full-gallery-caption h4,
+  .full-gallery-caption .full-gallery-title {
+    display: block;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
     font-size: 1.15rem;
+    line-height: 1.3;
     color: #fff;
     margin-bottom: 4px;
   }
-  .full-gallery-caption p {
+  .full-gallery-caption p,
+  .full-gallery-caption .full-gallery-sub {
+    display: block;
     font-size: 0.85rem;
     color: rgba(255,255,255,0.8);
   }
@@ -184,587 +211,587 @@
 <button class="gallery-tab" data-filter="events" data-i18n="tab.events">Мероприятия</button>
 </div>
 <div class="full-gallery-grid">
-<div class="full-gallery-item reveal" data-category="fortress">
-<img alt="Главный вход и крепостные стены цитадели Худжанда" class="museum-img" decoding="async" height="280" loading="eager" src="../images/fortress/citadel-gates.webp" width="400">
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item1_title">Худжандская крепость — главный вход</h4>
-<p data-i18n="gal.item1_sub">Восстановленные ворота и стены цитадели</p>
-</div>
-</img></div>
-<div class="full-gallery-item reveal" data-category="halls">
-<img alt="Интерьер центрального зала музея с семью куполами" class="museum-img" decoding="async" height="280" loading="eager" src="../images/fortress/museum-seven-domes.webp" width="400">
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item2_title">Центральный зал с куполами</h4>
-<p data-i18n="gal.item2_sub">Интерьер музея с семью куполами</p>
-</div>
-</img></div>
-<div class="full-gallery-item reveal" data-category="exhibits">
-<img alt="Сакский золотой шлем V–IV вв. до н.э. в экспозиции" class="museum-img" decoding="async" height="280" loading="eager" src="../images/exhibits/saka-golden-helmet.webp" width="400">
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item3_title">Сакский золотой шлем</h4>
-<p data-i18n="gal.item3_sub">V — IV вв. до н.э.</p>
-</div>
-</img></div>
-<div class="full-gallery-item reveal" data-category="exhibits">
-<img alt="Статуя Тимурмалика — героя обороны Худжанда" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/exhibits/timur-malik-statue.webp" width="400">
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item4_title">Статуя Тимурмалика</h4>
-<p data-i18n="gal.item4_sub">Бронзовая скульптура высотой 3,5 м</p>
-</div>
-</img></div>
-<div class="full-gallery-item reveal" data-category="panos">
-<img alt="Панорама реки Сырдарья с высоты крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/fortress/syr-darya-panorama.webp" width="400">
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item5_title">Панорама Сырдарьи</h4>
-<p data-i18n="gal.item5_sub">Вид с крепостных стен на реку и город</p>
-</div>
-</img></div>
-<div class="full-gallery-item reveal" data-category="exhibits">
-<img alt="Коллекция расписной согдийской керамики" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/exhibits/sogdian-khum-ceramics.webp" width="400">
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item6_title">Коллекция керамики</h4>
-<p data-i18n="gal.item6_sub">Расписные сосуды согдийского периода</p>
-</div>
-</img></div>
-<div class="full-gallery-item reveal" data-category="halls">
-<img alt="Мраморные мозаичные панно зала Александра Македонского" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/exhibits/alexander-mosaics.webp" width="400">
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item7_title">Мозаики зала Александра</h4>
-<p data-i18n="gal.item7_sub">Мраморные панно с эпизодами походов</p>
-</div>
-</img></div>
-<div class="full-gallery-item reveal" data-category="halls">
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
+<img alt="Главный вход и крепостные стены цитадели Худжанда" class="museum-img" decoding="async" height="280" loading="eager" src="../images/fortress/citadel-gates.webp" width="400"/>
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item1_title">Худжандская крепость — главный вход</span>
+<span class="full-gallery-sub" data-i18n="gal.item1_sub">Восстановленные ворота и стены цитадели</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
+<img alt="Интерьер центрального зала музея с семью куполами" class="museum-img" decoding="async" height="280" loading="eager" src="../images/fortress/museum-seven-domes.webp" width="400"/>
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item2_title">Центральный зал с куполами</span>
+<span class="full-gallery-sub" data-i18n="gal.item2_sub">Интерьер музея с семью куполами</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
+<img alt="Сакский золотой шлем V–IV вв. до н.э. в экспозиции" class="museum-img" decoding="async" height="280" loading="eager" src="../images/exhibits/saka-golden-helmet.webp" width="400"/>
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item3_title">Сакский золотой шлем</span>
+<span class="full-gallery-sub" data-i18n="gal.item3_sub">V — IV вв. до н.э.</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
+<img alt="Статуя Тимурмалика — героя обороны Худжанда" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/exhibits/timur-malik-statue.webp" width="400"/>
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item4_title">Статуя Тимурмалика</span>
+<span class="full-gallery-sub" data-i18n="gal.item4_sub">Бронзовая скульптура высотой 3,5 м</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
+<img alt="Панорама реки Сырдарья с высоты крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/fortress/syr-darya-panorama.webp" width="400"/>
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item5_title">Панорама Сырдарьи</span>
+<span class="full-gallery-sub" data-i18n="gal.item5_sub">Вид с крепостных стен на реку и город</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
+<img alt="Коллекция расписной согдийской керамики" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/exhibits/sogdian-khum-ceramics.webp" width="400"/>
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item6_title">Коллекция керамики</span>
+<span class="full-gallery-sub" data-i18n="gal.item6_sub">Расписные сосуды согдийского периода</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
+<img alt="Мраморные мозаичные панно зала Александра Македонского" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/exhibits/alexander-mosaics.webp" width="400"/>
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item7_title">Мозаики зала Александра</span>
+<span class="full-gallery-sub" data-i18n="gal.item7_sub">Мраморные панно с эпизодами походов</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Зал этнографии — национальные костюмы и вышивка" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/exhibits/tajik-atlas-suzani.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item8_title">Зал этнографии</h4>
-<p data-i18n="gal.item8_sub">Национальные костюмы и вышивка сюзане</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item8_title">Зал этнографии</span>
+<span class="full-gallery-sub" data-i18n="gal.item8_sub">Национальные костюмы и вышивка сюзане</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Нумизматический зал — древние монеты Согда" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/exhibits/silk-road-coins.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item9_title">Нумизматический зал</h4>
-<p data-i18n="gal.item9_sub">Монеты Шёлкового пути</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item9_title">Нумизматический зал</span>
+<span class="full-gallery-sub" data-i18n="gal.item9_sub">Монеты Шёлкового пути</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Крепостные стены Худжанда в лучах заката" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/fortress/fortress-sunset.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item10_title">Крепостные стены — закат</h4>
-<p data-i18n="gal.item10_sub">Вечерний вид на крепость с набережной</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item10_title">Крепостные стены — закат</span>
+<span class="full-gallery-sub" data-i18n="gal.item10_sub">Вечерний вид на крепость с набережной</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Мастер-керамист за работой в ремесленной мастерской" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/highlights/artisan-potter.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item11_title">Ремесленные мастерские</h4>
-<p data-i18n="gal.item11_sub">Мастер-керамист за работой</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item11_title">Ремесленные мастерские</span>
+<span class="full-gallery-sub" data-i18n="gal.item11_sub">Мастер-керамист за работой</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Археологические раскопки на территории крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/fortress/archaeological-dig.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item12_title">Археологические раскопки</h4>
-<p data-i18n="gal.item12_sub">Экспедиция на территории крепости</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item12_title">Археологические раскопки</span>
+<span class="full-gallery-sub" data-i18n="gal.item12_sub">Экспедиция на территории крепости</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Зал археологии и экспозиция античного периода" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/fortress/museum-interior-hall.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item13_title">Зал археологии и античности</h4>
-<p data-i18n="gal.item13_sub">Экспозиция материальной культуры древнего Согда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item13_title">Зал археологии и античности</span>
+<span class="full-gallery-sub" data-i18n="gal.item13_sub">Экспозиция материальной культуры древнего Согда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Главный фасад комплекса музея с семью куполами" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/fortress/museum-entrance-facade.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item14_title">Главный фасад музея с семью куполами</h4>
-<p data-i18n="gal.item14_sub">Архитектурный ансамбль цитадели Худжанда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item14_title">Главный фасад музея с семью куполами</span>
+<span class="full-gallery-sub" data-i18n="gal.item14_sub">Архитектурный ансамбль цитадели Худжанда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Восточный павильон и оборонительные стены крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/fortress/fortress-restored-pavilion.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item15_title">Восточный павильон крепости</h4>
-<p data-i18n="gal.item15_sub">Восстановленные оборонительные башни и галереи</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item15_title">Восточный павильон крепости</span>
+<span class="full-gallery-sub" data-i18n="gal.item15_sub">Восстановленные оборонительные башни и галереи</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Экспозиционный зал и монументальные росписи" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/fortress/sughd-exhibition-mosaic.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item16_title">Экспозиционный зал и росписи</h4>
-<p data-i18n="gal.item16_sub">Монументальные полотна и витрины с раритетами</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item16_title">Экспозиционный зал и росписи</span>
+<span class="full-gallery-sub" data-i18n="gal.item16_sub">Монументальные полотна и витрины с раритетами</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Витрины согдийских древностей и оружия" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/exhibits/sughd-archeology-hall.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item17_title">Коллекция согдийских древностей</h4>
-<p data-i18n="gal.item17_sub">Оружие, утварь и предметы быта эпохи античности</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item17_title">Коллекция согдийских древностей</span>
+<span class="full-gallery-sub" data-i18n="gal.item17_sub">Оружие, утварь и предметы быта эпохи античности</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Этнографический двор цитадели и мастерские" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/fortress/citadel-courtyard-crafts.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4 data-i18n="gal.item18_title">Этнографический двор цитадели</h4>
-<p data-i18n="gal.item18_sub">Традиционные ремесленные мастерские и выставки</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title" data-i18n="gal.item18_title">Этнографический двор цитадели</span>
+<span class="full-gallery-sub" data-i18n="gal.item18_sub">Традиционные ремесленные мастерские и выставки</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Северные стены цитадели" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-01.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Северные стены цитадели</h4>
-<p>Фортификационные укрепления и башни Худжанда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Северные стены цитадели</span>
+<span class="full-gallery-sub">Фортификационные укрепления и башни Худжанда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Зал древней истории Согда" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-02.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Зал древней истории Согда</h4>
-<p>Экспозиция согдийской материальной культуры</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Зал древней истории Согда</span>
+<span class="full-gallery-sub">Экспозиция согдийской материальной культуры</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Старинная согдийская керамика" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-03.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Старинная согдийская керамика</h4>
-<p>Глиняные хумы и ритуальные сосуды</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Старинная согдийская керамика</span>
+<span class="full-gallery-sub">Глиняные хумы и ритуальные сосуды</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Вид на крепость и Сырдарью" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-04.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Вид на крепость и Сырдарью</h4>
-<p>Панорамный вид с набережной реки</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Вид на крепость и Сырдарью</span>
+<span class="full-gallery-sub">Панорамный вид с набережной реки</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Мастерская народных ремёсел" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-05.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Мастерская народных ремёсел</h4>
-<p>Демонстрация гончарного искусства</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Мастерская народных ремёсел</span>
+<span class="full-gallery-sub">Демонстрация гончарного искусства</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Внутренний двор крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-06.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Внутренний двор крепости</h4>
-<p>Историческая цитадель VII–VIII веков</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Внутренний двор крепости</span>
+<span class="full-gallery-sub">Историческая цитадель VII–VIII веков</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Зал средневекового Худжанда" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-07.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Зал средневекового Худжанда</h4>
-<p>Витрины с артефактами эпохи Саманидов</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Зал средневекового Худжанда</span>
+<span class="full-gallery-sub">Витрины с артефактами эпохи Саманидов</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Медное и бронзовое оружие" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-08.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Медное и бронзовое оружие</h4>
-<p>Мечи, наконечники стрел и доспехи воинов</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Медное и бронзовое оружие</span>
+<span class="full-gallery-sub">Мечи, наконечники стрел и доспехи воинов</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Панорама цитадели на закате" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-09.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Панорама цитадели на закате</h4>
-<p>Вечернее освещение башен и стен</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Панорама цитадели на закате</span>
+<span class="full-gallery-sub">Вечернее освещение башен и стен</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Культурная программа в музее" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-10.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Культурная программа в музее</h4>
-<p>Тематическая экскурсия для гостей города</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Культурная программа в музее</span>
+<span class="full-gallery-sub">Тематическая экскурсия для гостей города</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Оборонительные бастионы" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-11.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Оборонительные бастионы</h4>
-<p>Восстановленная средневековая фортификация</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Оборонительные бастионы</span>
+<span class="full-gallery-sub">Восстановленная средневековая фортификация</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Центральная галерея музея" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-12.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Центральная галерея музея</h4>
-<p>Купольный зал и архитектурные элементы</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Центральная галерея музея</span>
+<span class="full-gallery-sub">Купольный зал и архитектурные элементы</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Ювелирные украшения Согда" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-13.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Ювелирные украшения Согда</h4>
-<p>Серебряные и золотые височные кольца</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Ювелирные украшения Согда</span>
+<span class="full-gallery-sub">Серебряные и золотые височные кольца</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Вид с крепостного вала на город" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-14.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Вид с крепостного вала на город</h4>
-<p>Городской пейзаж древнего Худжанда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Вид с крепостного вала на город</span>
+<span class="full-gallery-sub">Городской пейзаж древнего Худжанда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Традиционный праздник в крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-15.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Традиционный праздник в крепости</h4>
-<p>Национальные обряды и ремесленные выставки</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Традиционный праздник в крепости</span>
+<span class="full-gallery-sub">Национальные обряды и ремесленные выставки</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Крепостные ворота цитадели" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-16.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Крепостные ворота цитадели</h4>
-<p>Парадный въезд и сторожевые башни</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Крепостные ворота цитадели</span>
+<span class="full-gallery-sub">Парадный въезд и сторожевые башни</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Этнографический зал" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-17.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Этнографический зал</h4>
-<p>Народные ремёсла, вышивка и национальная одежда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Этнографический зал</span>
+<span class="full-gallery-sub">Народные ремёсла, вышивка и национальная одежда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Древние монеты и печати" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-18.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Древние монеты и печати</h4>
-<p>Нумизматика Великого шёлкового пути</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Древние монеты и печати</span>
+<span class="full-gallery-sub">Нумизматика Великого шёлкового пути</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Панорама музейного ансамбля" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-19.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Панорама музейного ансамбля</h4>
-<p>Семь куполов музея на фоне цитадели</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Панорама музейного ансамбля</span>
+<span class="full-gallery-sub">Семь куполов музея на фоне цитадели</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Этнографический фестиваль" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-20.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Этнографический фестиваль</h4>
-<p>Музыкальные инструменты и фольклор Согда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Этнографический фестиваль</span>
+<span class="full-gallery-sub">Музыкальные инструменты и фольклор Согда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Зубчатые стены крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-21.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Зубчатые стены крепости</h4>
-<p>Архитектура оборонительных стен цитадели</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Зубчатые стены крепости</span>
+<span class="full-gallery-sub">Архитектура оборонительных стен цитадели</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Зал археологических находок" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-22.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Зал археологических находок</h4>
-<p>Коллекция раскопок древнего поселения</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Зал археологических находок</span>
+<span class="full-gallery-sub">Коллекция раскопок древнего поселения</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Резное дерево и элементы декора" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-23.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Резное дерево и элементы декора</h4>
-<p>Традиционная резьба мастеров Согда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Резное дерево и элементы декора</span>
+<span class="full-gallery-sub">Традиционная резьба мастеров Согда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Берег Сырдарьи у подножия крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-24.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Берег Сырдарьи у подножия крепости</h4>
-<p>Живописная набережная и речная гладь</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Берег Сырдарьи у подножия крепости</span>
+<span class="full-gallery-sub">Живописная набережная и речная гладь</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Мастер-класс по худжандской вышивке" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-25.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Мастер-класс по худжандской вышивке</h4>
-<p>Искусство вышивки сюзане и золотого шитья</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Мастер-класс по худжандской вышивке</span>
+<span class="full-gallery-sub">Искусство вышивки сюзане и золотого шитья</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Северные стены цитадели" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-26.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Северные стены цитадели</h4>
-<p>Фортификационные укрепления и башни Худжанда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Северные стены цитадели</span>
+<span class="full-gallery-sub">Фортификационные укрепления и башни Худжанда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Зал древней истории Согда" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-27.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Зал древней истории Согда</h4>
-<p>Экспозиция согдийской материальной культуры</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Зал древней истории Согда</span>
+<span class="full-gallery-sub">Экспозиция согдийской материальной культуры</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Старинная согдийская керамика" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-28.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Старинная согдийская керамика</h4>
-<p>Глиняные хумы и ритуальные сосуды</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Старинная согдийская керамика</span>
+<span class="full-gallery-sub">Глиняные хумы и ритуальные сосуды</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Вид на крепость и Сырдарью" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-29.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Вид на крепость и Сырдарью</h4>
-<p>Панорамный вид с набережной реки</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Вид на крепость и Сырдарью</span>
+<span class="full-gallery-sub">Панорамный вид с набережной реки</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Мастерская народных ремёсел" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-30.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Мастерская народных ремёсел</h4>
-<p>Демонстрация гончарного искусства</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Мастерская народных ремёсел</span>
+<span class="full-gallery-sub">Демонстрация гончарного искусства</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Внутренний двор крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-31.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Внутренний двор крепости</h4>
-<p>Историческая цитадель VII–VIII веков</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Внутренний двор крепости</span>
+<span class="full-gallery-sub">Историческая цитадель VII–VIII веков</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Зал средневекового Худжанда" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-32.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Зал средневекового Худжанда</h4>
-<p>Витрины с артефактами эпохи Саманидов</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Зал средневекового Худжанда</span>
+<span class="full-gallery-sub">Витрины с артефактами эпохи Саманидов</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Медное и бронзовое оружие" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-33.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Медное и бронзовое оружие</h4>
-<p>Мечи, наконечники стрел и доспехи воинов</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Медное и бронзовое оружие</span>
+<span class="full-gallery-sub">Мечи, наконечники стрел и доспехи воинов</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Панорама цитадели на закате" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-34.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Панорама цитадели на закате</h4>
-<p>Вечернее освещение башен и стен</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Панорама цитадели на закате</span>
+<span class="full-gallery-sub">Вечернее освещение башен и стен</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Культурная программа в музее" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-35.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Культурная программа в музее</h4>
-<p>Тематическая экскурсия для гостей города</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Культурная программа в музее</span>
+<span class="full-gallery-sub">Тематическая экскурсия для гостей города</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Оборонительные бастионы" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-36.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Оборонительные бастионы</h4>
-<p>Восстановленная средневековая фортификация</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Оборонительные бастионы</span>
+<span class="full-gallery-sub">Восстановленная средневековая фортификация</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Центральная галерея музея" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-37.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Центральная галерея музея</h4>
-<p>Купольный зал и архитектурные элементы</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Центральная галерея музея</span>
+<span class="full-gallery-sub">Купольный зал и архитектурные элементы</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Ювелирные украшения Согда" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-38.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Ювелирные украшения Согда</h4>
-<p>Серебряные и золотые височные кольца</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Ювелирные украшения Согда</span>
+<span class="full-gallery-sub">Серебряные и золотые височные кольца</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Вид с крепостного вала на город" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-39.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Вид с крепостного вала на город</h4>
-<p>Городской пейзаж древнего Худжанда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Вид с крепостного вала на город</span>
+<span class="full-gallery-sub">Городской пейзаж древнего Худжанда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Традиционный праздник в крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-40.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Традиционный праздник в крепости</h4>
-<p>Национальные обряды и ремесленные выставки</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Традиционный праздник в крепости</span>
+<span class="full-gallery-sub">Национальные обряды и ремесленные выставки</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Крепостные ворота цитадели" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-41.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Крепостные ворота цитадели</h4>
-<p>Парадный въезд и сторожевые башни</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Крепостные ворота цитадели</span>
+<span class="full-gallery-sub">Парадный въезд и сторожевые башни</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Этнографический зал" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-42.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Этнографический зал</h4>
-<p>Народные ремёсла, вышивка и национальная одежда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Этнографический зал</span>
+<span class="full-gallery-sub">Народные ремёсла, вышивка и национальная одежда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Древние монеты и печати" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-43.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Древние монеты и печати</h4>
-<p>Нумизматика Великого шёлкового пути</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Древние монеты и печати</span>
+<span class="full-gallery-sub">Нумизматика Великого шёлкового пути</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Панорама музейного ансамбля" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-44.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Панорама музейного ансамбля</h4>
-<p>Семь куполов музея на фоне цитадели</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Панорама музейного ансамбля</span>
+<span class="full-gallery-sub">Семь куполов музея на фоне цитадели</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Этнографический фестиваль" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-45.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Этнографический фестиваль</h4>
-<p>Музыкальные инструменты и фольклор Согда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Этнографический фестиваль</span>
+<span class="full-gallery-sub">Музыкальные инструменты и фольклор Согда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Зубчатые стены крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-46.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Зубчатые стены крепости</h4>
-<p>Архитектура оборонительных стен цитадели</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Зубчатые стены крепости</span>
+<span class="full-gallery-sub">Архитектура оборонительных стен цитадели</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Зал археологических находок" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-47.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Зал археологических находок</h4>
-<p>Коллекция раскопок древнего поселения</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Зал археологических находок</span>
+<span class="full-gallery-sub">Коллекция раскопок древнего поселения</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Резное дерево и элементы декора" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-48.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Резное дерево и элементы декора</h4>
-<p>Традиционная резьба мастеров Согда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Резное дерево и элементы декора</span>
+<span class="full-gallery-sub">Традиционная резьба мастеров Согда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Берег Сырдарьи у подножия крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-49.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Берег Сырдарьи у подножия крепости</h4>
-<p>Живописная набережная и речная гладь</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Берег Сырдарьи у подножия крепости</span>
+<span class="full-gallery-sub">Живописная набережная и речная гладь</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Мастер-класс по худжандской вышивке" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-50.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Мастер-класс по худжандской вышивке</h4>
-<p>Искусство вышивки сюзане и золотого шитья</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Мастер-класс по худжандской вышивке</span>
+<span class="full-gallery-sub">Искусство вышивки сюзане и золотого шитья</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Северные стены цитадели" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-51.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Северные стены цитадели</h4>
-<p>Фортификационные укрепления и башни Худжанда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Северные стены цитадели</span>
+<span class="full-gallery-sub">Фортификационные укрепления и башни Худжанда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Зал древней истории Согда" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-52.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Зал древней истории Согда</h4>
-<p>Экспозиция согдийской материальной культуры</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Зал древней истории Согда</span>
+<span class="full-gallery-sub">Экспозиция согдийской материальной культуры</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Старинная согдийская керамика" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-53.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Старинная согдийская керамика</h4>
-<p>Глиняные хумы и ритуальные сосуды</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Старинная согдийская керамика</span>
+<span class="full-gallery-sub">Глиняные хумы и ритуальные сосуды</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Вид на крепость и Сырдарью" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-54.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Вид на крепость и Сырдарью</h4>
-<p>Панорамный вид с набережной реки</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Вид на крепость и Сырдарью</span>
+<span class="full-gallery-sub">Панорамный вид с набережной реки</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Мастерская народных ремёсел" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-55.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Мастерская народных ремёсел</h4>
-<p>Демонстрация гончарного искусства</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Мастерская народных ремёсел</span>
+<span class="full-gallery-sub">Демонстрация гончарного искусства</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Внутренний двор крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-56.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Внутренний двор крепости</h4>
-<p>Историческая цитадель VII–VIII веков</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Внутренний двор крепости</span>
+<span class="full-gallery-sub">Историческая цитадель VII–VIII веков</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Зал средневекового Худжанда" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-57.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Зал средневекового Худжанда</h4>
-<p>Витрины с артефактами эпохи Саманидов</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Зал средневекового Худжанда</span>
+<span class="full-gallery-sub">Витрины с артефактами эпохи Саманидов</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Медное и бронзовое оружие" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-58.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Медное и бронзовое оружие</h4>
-<p>Мечи, наконечники стрел и доспехи воинов</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Медное и бронзовое оружие</span>
+<span class="full-gallery-sub">Мечи, наконечники стрел и доспехи воинов</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Панорама цитадели на закате" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-59.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Панорама цитадели на закате</h4>
-<p>Вечернее освещение башен и стен</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Панорама цитадели на закате</span>
+<span class="full-gallery-sub">Вечернее освещение башен и стен</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Культурная программа в музее" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-60.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Культурная программа в музее</h4>
-<p>Тематическая экскурсия для гостей города</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="fortress">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Культурная программа в музее</span>
+<span class="full-gallery-sub">Тематическая экскурсия для гостей города</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="fortress">
 <img alt="Оборонительные бастионы" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-61.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Оборонительные бастионы</h4>
-<p>Восстановленная средневековая фортификация</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="halls">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Оборонительные бастионы</span>
+<span class="full-gallery-sub">Восстановленная средневековая фортификация</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="halls">
 <img alt="Центральная галерея музея" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-62.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Центральная галерея музея</h4>
-<p>Купольный зал и архитектурные элементы</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="exhibits">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Центральная галерея музея</span>
+<span class="full-gallery-sub">Купольный зал и архитектурные элементы</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="exhibits">
 <img alt="Ювелирные украшения Согда" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-63.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Ювелирные украшения Согда</h4>
-<p>Серебряные и золотые височные кольца</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="panos">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Ювелирные украшения Согда</span>
+<span class="full-gallery-sub">Серебряные и золотые височные кольца</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="panos">
 <img alt="Вид с крепостного вала на город" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-64.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Вид с крепостного вала на город</h4>
-<p>Городской пейзаж древнего Худжанда</p>
-</div>
-</div>
-<div class="full-gallery-item reveal" data-category="events">
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Вид с крепостного вала на город</span>
+<span class="full-gallery-sub">Городской пейзаж древнего Худжанда</span>
+</span>
+</button>
+<button type="button" class="full-gallery-item reveal" data-category="events">
 <img alt="Традиционный праздник в крепости" class="museum-img" decoding="async" height="280" loading="lazy" src="../images/gallery/photo-65.webp" width="400"/>
-<div class="full-gallery-caption">
-<h4>Традиционный праздник в крепости</h4>
-<p>Национальные обряды и ремесленные выставки</p>
-</div>
-</div>
+<span class="full-gallery-caption">
+<span class="full-gallery-title">Традиционный праздник в крепости</span>
+<span class="full-gallery-sub">Национальные обряды и ремесленные выставки</span>
+</span>
+</button>
 </div>
 </div>
 </section>
@@ -831,15 +858,15 @@
 <div class="deepzoom-viewport" id="deepzoomViewport">
 <img alt="Экспонат в высоком разрешении" id="deepzoomImage" src=""/>
 <div class="deepzoom-tools">
-<button class="deepzoom-btn" id="dzZoomOut" title="Отдалить">−</button>
+<button type="button" class="deepzoom-btn" id="dzZoomOut" title="Отдалить" aria-label="Отдалить">−</button>
 <span class="deepzoom-level" id="dzZoomLevel">100%</span>
-<button class="deepzoom-btn" id="dzZoomIn" title="Приблизить">+</button>
-<button class="deepzoom-btn" id="dzReset" title="Сбросить масштаб">↺</button>
-<button class="deepzoom-btn" id="dzFullscreen" title="На весь экран">⛶</button>
+<button type="button" class="deepzoom-btn" id="dzZoomIn" title="Приблизить" aria-label="Приблизить">+</button>
+<button type="button" class="deepzoom-btn" id="dzReset" title="Сбросить масштаб" aria-label="Сбросить масштаб">↺</button>
+<button type="button" class="deepzoom-btn" id="dzFullscreen" title="На весь экран" aria-label="На весь экран">⛶</button>
 </div>
 </div>
 <div class="deepzoom-sidebar">
-<button aria-label="Закрыть" class="deepzoom-close" id="closeDeepzoom">✕</button>
+<button type="button" aria-label="Закрыть" class="deepzoom-close" id="closeDeepzoom">✕</button>
 <span class="deepzoom-badge" id="dzBadge"><img alt="Музей" class="clay-icon-3d" height="16" src="../images/icons/icon-museum-3d.webp" width="16"/> <span>Экспонат 4K</span></span>
 <h3 class="deepzoom-title" id="dzTitle">Название экспоната</h3>
 <table class="deepzoom-meta-table">
@@ -851,7 +878,7 @@
 <h4 style="font-size: 0.95rem; margin-bottom: 8px; color: var(--gold-light);">Научное описание</h4>
 <p class="deepzoom-desc" id="dzDesc">—</p>
 <div style="margin-top: 24px;">
-<span style="font-size: 0.78rem; color: rgba(255,255,255,0.5);"><img alt="Совет" class="clay-icon-3d" height="14" src="../images/icons/icon-star-3d.webp" width="14"/> Совет: перетаскивайте мышью для панорамирования или используйте колесико мыши для плавного зума.</span>
+<span style="font-size: 0.78rem; color: rgba(255,255,255,0.5);"><img alt="Совет" class="clay-icon-3d" height="14" src="../images/icons/icon-star-3d.webp" width="14"/> Совет: перетаскивайте мышью, используйте кнопки панорамирования или клавиши со стрелками для перемещения, а колесико мыши или кнопки +/− для плавного зума.</span>
 </div>
 </div>
 </div>
