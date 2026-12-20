@@ -23,5 +23,16 @@ document.addEventListener('DOMContentLoaded', () => {
     switcher.addEventListener('click', event => { const lang = event.target.closest('[data-mobile-lang]')?.dataset.mobileLang; if (lang) document.querySelector(`.lang-switch a[data-lang="${lang}"]`)?.click(); });
     nav.appendChild(switcher);
   }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 });
+
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+}
+
+if (document.readyState === 'complete') {
+  registerServiceWorker();
+} else {
+  window.addEventListener('load', registerServiceWorker, { once: true });
+}
