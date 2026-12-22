@@ -1,368 +1,283 @@
 <!DOCTYPE html>
-
 <html lang="ru">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Экспозиции и залы музея — Исторический музей Согдийской области в Худжанде</title>
-<meta content="Постоянные и тематические экспозиции Исторического музея в Худжандской крепости: залы древней Согдианы, эпохи Александра Македонского, обороны Тимурмалика и этнографии." name="description"/>
-<meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
-<meta content="#1A2744" name="theme-color"/>
-<meta name="google-site-verification" content="GSC_VERIFICATION_TOKEN_PLACEHOLDER"/>
-<!-- Canonical & Language -->
-<link href="https://khujand-museum.com/pages/expositions" rel="canonical"/>
-<link href="https://khujand-museum.com/pages/expositions.html" hreflang="x-default" rel="alternate"/>
-<link href="https://khujand-museum.com/pages/expositions.html" hreflang="ru" rel="alternate"/>
-<link rel="alternate" hreflang="tg" href="https://khujand-museum.com/pages/expositions.html"/>
-<link rel="alternate" hreflang="en" href="https://khujand-museum.com/pages/expositions.html"/>
-<!-- Open Graph / Facebook -->
-<meta content="article" property="og:type"/>
-<meta content="Исторический музей Согдийской области" property="og:site_name"/>
-<meta content="Экспозиции и залы музея — Худжанд" property="og:title"/>
-<meta content="Постоянные и тематические экспозиции Исторического музея в Худжандской крепости: 28 000+ экспонатов." property="og:description"/>
-<meta content="https://khujand-museum.com/pages/expositions" property="og:url"/>
-<meta content="https://khujand-museum.com/images/fortress/museum-seven-domes.webp" property="og:image"/>
-<meta content="ru_RU" property="og:locale"/>
-<!-- Twitter Card -->
-<meta content="summary_large_image" name="twitter:card"/>
-<meta content="Экспозиции и залы музея — Худжанд" name="twitter:title"/>
-<meta content="Постоянные и тематические экспозиции Исторического музея в Худжандской крепости." name="twitter:description"/>
-<meta content="https://khujand-museum.com/images/fortress/museum-seven-domes.webp" name="twitter:image"/>
-<!-- Favicon & Styles -->
-<link href="../favicon.png" rel="icon" type="image/png"/>
-<link href="../manifest.json" rel="manifest"/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400&amp;family=Inter:wght@300;400;500;600;700&amp;family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="preload"/>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400&amp;family=Inter:wght@300;400;500;600;700&amp;family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;display=swap" media="print" onload="this.media='all'" rel="stylesheet"/>
-<noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400&amp;family=Inter:wght@300;400;500;600;700&amp;family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet"/></noscript>
-<link href="../css/style.css?v=3.5" rel="stylesheet"/>
+<meta name="description" content="Постоянные и тематические экспозиции Исторического музея в Худжандской крепости: залы древней Согдианы, эпохи Александра Македонского, обороны Тимурмалика и этнографии.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="theme-color" content="#0e1a2f">
+<link rel="canonical" href="https://khujand-museum.com/pages/expositions">
+<link rel="alternate" hreflang="x-default" href="https://khujand-museum.com/pages/expositions">
+<link rel="alternate" hreflang="ru" href="https://khujand-museum.com/pages/expositions">
+<link rel="alternate" hreflang="tg" href="https://khujand-museum.com/pages/expositions?lang=tj">
+<link rel="alternate" hreflang="en" href="https://khujand-museum.com/pages/expositions?lang=en">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Исторический музей Согдийской области">
+<meta property="og:title" content="Экспозиции и залы музея — Худжанд">
+<meta property="og:description" content="Постоянные и тематические экспозиции Исторического музея в Худжандской крепости: 28 000+ экспонатов.">
+<meta property="og:url" content="https://khujand-museum.com/pages/expositions">
+<meta property="og:image" content="https://khujand-museum.com/images/fortress/museum-entrance-facade.webp">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Экспозиции и залы музея — Худжанд">
+<meta name="twitter:description" content="Постоянные и тематические экспозиции Исторического музея в Худжандской крепости: 28 000+ экспонатов.">
+<meta name="twitter:image" content="https://khujand-museum.com/images/fortress/museum-entrance-facade.webp">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="manifest" href="../manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+(function (html) {
+  html.className = 'js';
+  try {
+    var lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('museumLang');
+    if (lang && lang !== 'ru') { // hide the Russian text until the dictionary arrives, 1.5 s at most
+      html.className += ' i18n-wait';
+      setTimeout(function () { html.classList.remove('i18n-wait'); }, 1500);
+    }
+  } catch (e) {}
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="../css/style.css?v=4.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&amp;family=Golos+Text:wght@400..700&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&amp;family=Golos+Text:wght@400..700&amp;display=swap"></noscript>
+<script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="expositions">
-<div id="preloader" style="display: none; opacity: 0; pointer-events: none; visibility: hidden;">
-<div class="preloader-spinner"><img alt="Музей" class="clay-icon-3d" height="48" src="../images/icons/icon-museum-3d.webp" width="48"/></div>
-</div>
-<!-- ===== TOP BAR ===== -->
+<a class="skip-link" href="#main-content" data-i18n="a11y.skip">Перейти к содержимому</a>
 <div class="top-bar">
 <div class="container">
 <div class="top-bar-left">
-<span><img alt="Адрес" class="clay-icon-3d" height="16" src="../images/icons/icon-pin-3d.webp" width="16"/> <span data-i18n="top.address">ул. Раджабовых, 55-59, Худжанд</span></span>
-<span><img alt="Телефон" class="clay-icon-3d" height="16" src="../images/icons/icon-phone-3d.webp" width="16"/> <a href="tel:+992342264218"><span data-i18n="top.phone">+992 (34) 226-42-18</span></a></span>
-<span><img alt="Режим работы" class="clay-icon-3d" height="16" src="../images/icons/icon-clock-3d.webp" width="16"/> <span data-i18n="top.hours">Пн–Вс: 08:00 — 17:00</span></span>
+<span class="open-status" id="openStatus" role="status"></span>
+<span data-i18n="top.address">ул. Раджабовых, 55-59, Худжанд</span>
 </div>
 <div class="top-bar-right">
-<div class="lang-switch">
-<a class="active" data-lang="ru" href="#">РУ</a>
-<a data-lang="tj" href="#">TJ</a>
-<a data-lang="en" href="#">EN</a>
-</div>
-<a href="mailto:info@muzey-sugd.tj"><img alt="Email" class="clay-icon-3d" height="16" src="../images/icons/icon-email-3d.webp" width="16"/> <span data-i18n="top.email">info@muzey-sugd.tj</span></a>
+<a href="tel:+992342264218"><span data-i18n="top.phone">+992 (34) 226-42-18</span></a>
+<a href="mailto:info@muzey-sugd.tj"><span data-i18n="top.email">info@muzey-sugd.tj</span></a>
 </div>
 </div>
 </div>
-<!-- ===== HEADER ===== -->
 <header class="header" id="header">
 <div class="container">
 <a class="logo" href="../index.html">
-<div class="logo-icon"><img alt="Музей" class="clay-icon-3d" height="36" src="../images/icons/icon-museum-3d.webp" width="36"/></div>
-<div class="logo-text">
-<h2 data-i18n="logo.title">Музей Согдийской области</h2>
+<span class="logo-icon"><svg viewBox="0 0 48 48" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M6 44V17a3 3 0 0 1 6 0v3h3v-3a3 3 0 0 1 6 0v5h6v-5a3 3 0 0 1 6 0v3h3v-3a3 3 0 0 1 6 0v27H30v-8a6 6 0 0 0-12 0v8z"/><path d="M24 3c4 3 6 5.600 6 9h-12c0-3.400 2-6 6-9z"/></svg></span>
+<span class="logo-text">
+<strong data-i18n="logo.title">Музей Согдийской области</strong>
 <span data-i18n="logo.sub">Худжанд • Таджикистан</span>
-</div>
+</span>
 </a>
-<nav class="nav-links" id="navLinks">
+<nav class="nav-links" id="navLinks" aria-label="Основная навигация" data-i18n-aria="a11y.nav">
 <a data-i18n="nav.home" href="../index.html">Главная</a>
-<a class="active" data-i18n="nav.expositions" href="expositions.html">Экспозиции</a>
+<a class="active" aria-current="page" data-i18n="nav.expositions" href="expositions.html">Экспозиции</a>
 <a data-i18n="nav.history" href="history.html">История</a>
 <a data-i18n="nav.events" href="events.html">События</a>
 <a data-i18n="nav.gallery" href="gallery.html">Галерея</a>
 <a data-i18n="nav.contacts" href="contacts.html">Контакты</a>
-<a class="btn btn-primary nav-ticket" href="contacts.html#ticket-booking"><img alt="Билеты" class="clay-icon-3d" height="18" src="../images/icons/icon-ticket-3d.webp" width="18"/> <span data-i18n="nav.tickets">Билеты</span></a>
+<a class="btn btn-primary nav-ticket" href="contacts.html#visit-info"><span data-i18n="nav.tickets">Билеты</span></a>
+<div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-aria="a11y.lang">
+<button type="button" class="active" data-lang="ru" aria-pressed="true" lang="ru">РУ</button>
+<button type="button" data-lang="tj" aria-pressed="false" lang="tg">ТҶ</button>
+<button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+</div>
 </nav>
-<button aria-label="Меню" class="hamburger" id="hamburger">
-<span></span>
-<span></span>
-<span></span>
-</button>
+<button type="button" class="hamburger" id="hamburger" aria-label="Меню" data-i18n-aria="a11y.menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
 </div>
 </header>
-<a class="skip-link" href="#main-content">Перейти к содержимому</a>
 <main id="main-content">
-<!-- PAGE HERO -->
 <section class="page-hero">
+<img src="../images/exhibits/alexander-mosaics-800.webp" srcset="../images/exhibits/alexander-mosaics-480.webp 480w, ../images/exhibits/alexander-mosaics-800.webp 800w, ../images/exhibits/alexander-mosaics.webp 1264w" sizes="100vw" alt="" width="1264" height="848" fetchpriority="high" decoding="async" class="page-hero-media">
 <div class="container">
-<div class="breadcrumbs">
-<a data-i18n="nav.home" href="../index.html">Главная</a>
-<span>/</span>
-<span data-i18n="nav.expositions">Экспозиции</span>
-</div>
+<nav class="breadcrumbs" aria-label="Навигационная цепочка" data-i18n-aria="a11y.crumbs"><a data-i18n="nav.home" href="../index.html">Главная</a> <span aria-hidden="true">/</span> <span data-i18n="nav.expositions" aria-current="page">Экспозиции</span></nav>
 <h1 data-i18n="page.expo_title">Экспозиции музея</h1>
-<p data-i18n="page.expo_sub">Двенадцать тематических залов ведут посетителей сквозь тысячелетия истории Согдийской области</p>
+<p data-i18n="page.expo_sub">Шесть главных экспозиций музея. Ищите по названию, эпохе или предмету.</p>
 </div>
 </section>
-<!-- MAIN CONTENT -->
-<section class="exhibitions" style="background: var(--warm-white); padding: 80px 0;">
+<section class="exhibitions">
 <div class="container">
-<!-- Facet Search & Tag Filter Bar -->
-<div class="facet-search-container reveal">
-<div class="search-input-wrapper">
-<span class="search-icon-btn"><img alt="Поиск" class="clay-icon-3d" height="18" src="../images/icons/icon-search-3d.webp" width="18"/></span>
-<label class="sr-only" for="expoSearchInput">Поиск по экспозициям</label>
-<input data-i18n-placeholder="search.expo_placeholder" id="expoSearchInput" placeholder="Поиск по залам, эпохам и экспонатам..." type="search"/>
-</div>
-<div class="facet-filter-chips" id="expoFilterChips">
-<button class="filter-chip active" data-filter="all" data-i18n="filter.all_halls">Все залы (12)</button>
-<button class="filter-chip" data-filter="ancient" data-i18n="filter.ancient">Древняя Согдиана</button>
-<button class="filter-chip" data-filter="alexander" data-i18n="filter.alexander">Александр Македонский</button>
-<button class="filter-chip" data-filter="temurmalik" data-i18n="filter.temurmalik">Тимурмалик</button>
-<button class="filter-chip" data-filter="silkroad" data-i18n="filter.silkroad">Шёлковый путь</button>
-<button class="filter-chip" data-filter="gold" data-i18n="filter.gold">Золото саков</button>
-<button class="filter-chip" data-filter="crafts" data-i18n="filter.crafts">Этнография и ремёсла</button>
+<div class="facet-bar">
+<label class="search-field" for="expoSearchInput"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span class="sr-only" data-i18n="search.expo_placeholder">Поиск по залам, эпохам и экспонатам...</span>
+<input type="search" id="expoSearchInput" placeholder="Поиск по залам, эпохам и экспонатам..." data-i18n-placeholder="search.expo_placeholder" autocomplete="off"></label>
+<div class="chips" id="expoFilterChips">
+<button type="button" class="chip filter-chip active" data-filter="all" data-i18n="filter.all_halls">Все</button>
+<button type="button" class="chip filter-chip" data-filter="ancient" data-i18n="filter.ancient">Древняя Согдиана</button>
+<button type="button" class="chip filter-chip" data-filter="alexander" data-i18n="filter.alexander">Александр Македонский</button>
+<button type="button" class="chip filter-chip" data-filter="temurmalik" data-i18n="filter.temurmalik">Тимурмалик</button>
+<button type="button" class="chip filter-chip" data-filter="silkroad" data-i18n="filter.silkroad">Шёлковый путь</button>
+<button type="button" class="chip filter-chip" data-filter="gold" data-i18n="filter.gold">Золото саков</button>
+<button type="button" class="chip filter-chip" data-filter="crafts" data-i18n="filter.crafts">Этнография и ремёсла</button>
 </div>
 </div>
 <div class="expositions-list" id="expositionsList">
-<!-- Exposition 1 -->
-<div class="exhibit-card responsive-card reveal" data-category="ancient">
-<div class="exhibit-card-img">
-<img alt="Глиняные кувшины и ритуальные сосуды эпохи Согдианы" class="museum-img" decoding="async" height="848" loading="eager" src="../images/exhibits/sogdian-khum-ceramics.webp" width="1264">
-<span class="exhibit-card-badge" data-i18n="badge.permanent">Постоянная</span>
-</img></div>
+<article class="exhibit-card responsive-card reveal" id="expo-1" data-category="ancient">
+<div class="exhibit-card-img"><img src="../images/exhibits/sogdian-khum-ceramics-800.webp" srcset="../images/exhibits/sogdian-khum-ceramics-480.webp 480w, ../images/exhibits/sogdian-khum-ceramics-800.webp 800w, ../images/exhibits/sogdian-khum-ceramics.webp 1264w" sizes="(max-width: 1024px) 92vw, 52vw" alt="Зал Древней Согдианы" data-i18n-alt="expo1.title" width="1264" height="848" loading="lazy" decoding="async"></div>
 <div class="exhibit-card-content">
-<span class="exhibit-card-era" data-i18n="expo1.era">VI – IV вв. до н.э.</span>
-<h3 data-i18n="expo1.title">Зал Древней Согдианы</h3>
-<p data-i18n="expo1.full_p1">Экспозиция посвящена одной из самых блестящих цивилизаций Центральной Азии — Согдиане. Здесь представлены археологические находки из раскопок на территории Худжанда и Согдийской области: расписная керамика, терракотовые фигурки, бронзовые зеркала, украшения из золота и серебра, орудия труда и предметы быта.</p>
-<p data-i18n="expo1.full_p2" style="margin-top: 12px; font-size: 0.95rem;">Особое место занимают образцы настенной живописи и оссуарии — погребальные ящики зороастрийцев, украшенные рельефными изображениями божеств и мифологических сцен.</p>
-<div class="exhibit-card-footer" style="margin-top: 24px;">
+<p class="exhibit-card-era" data-i18n="expo1.era">VI — IV вв. до н.э.</p>
+<h2 data-i18n="expo1.title">Зал Древней Согдианы</h2>
+<p class="exhibit-lead" data-i18n="expo1.full_p1">Экспозиция посвящена одной из самых блестящих цивилизаций Центральной Азии — Согдиане. Здесь представлены археологические находки из раскопок на территории Худжанда и Согдийской области: расписная керамика, терракотовые фигурки, бронзовые зеркала, украшения из золота и серебра, орудия труда и предметы быта.</p>
+<p data-i18n="expo1.full_p2">Особое место занимают образцы настенной живописи и оссуарии — погребальные ящики зороастрийцев, украшенные рельефными изображениями божеств и мифологических сцен.</p>
+<div class="exhibit-card-footer">
 <span class="exhibit-card-items" data-i18n="expo1.full_footer">3 200+ предметов в коллекции</span>
-<button class="btn btn-outline deepzoom-trigger-btn" data-desc="Ритуальный согдийский сосуд с орнаментальной росписью в виде солнечных лучей. Обнаружен при раскопках цитадели Худжанда экспедицией акад. Н. Негматова." data-era="VI — IV вв. до н.э." data-hall="Зал 1 (Древняя Согдиана)" data-img="../images/exhibits/sogdian-khum-ceramics.webp" data-inv="ИНВ-СМ-4821" data-mat="Обожженная глина, минеральная охра" data-title="Расписная керамика Древней Согдианы" style="padding: 8px 18px; font-size: 0.85rem;" type="button">
-<img alt="Исследовать" class="clay-icon-3d" height="16" src="../images/icons/icon-search-3d.webp" width="16"/> <span>Исследовать в 4K</span>
-</button>
+<button type="button" class="btn btn-outline deepzoom-trigger-btn" data-img="../images/exhibits/sogdian-khum-ceramics.webp" data-mat-key="dz.m1" data-mat="Обожжённая глина, охра" data-i18n="expo.inspect">Рассмотреть ближе</button>
 </div>
 </div>
-</div>
-<!-- Exposition 2 -->
-<div class="exhibit-card responsive-card reveal" data-category="alexander">
-<div class="exhibit-card-img">
-<img alt="Античное мозаичное панно эпохи Александрии Эсхаты" class="museum-img" decoding="async" height="848" loading="lazy" src="../images/exhibits/alexander-mosaics.webp" width="1264">
-<span class="exhibit-card-badge" data-i18n="badge.popular">Популярная</span>
-</img></div>
+</article>
+<article class="exhibit-card responsive-card reveal" id="expo-2" data-category="alexander">
+<div class="exhibit-card-img"><img src="../images/exhibits/alexander-mosaics-800.webp" srcset="../images/exhibits/alexander-mosaics-480.webp 480w, ../images/exhibits/alexander-mosaics-800.webp 800w, ../images/exhibits/alexander-mosaics.webp 1264w" sizes="(max-width: 1024px) 92vw, 52vw" alt="Зал Александра Македонского" data-i18n-alt="expo2.title" width="1264" height="848" loading="lazy" decoding="async"></div>
 <div class="exhibit-card-content">
-<span class="exhibit-card-era" data-i18n="expo2.era">IV век до н.э.</span>
-<h3 data-i18n="expo2.title">Зал Александра Македонского</h3>
-<p data-i18n="expo2.full_p1">Один из самых впечатляющих залов музея рассказывает о завоевании Центральной Азии армией Александра Великого и основании Александрии Эсхаты — самого восточного города его империи. Стены украшены монументальными мраморными мозаиками, изображающими эпизоды походов.</p>
-<p data-i18n="expo2.full_p2" style="margin-top: 12px; font-size: 0.95rem;">Среди экспонатов — реконструкции эллинистической керамики, монеты греко-бактрийского царства, фрагменты скульптур и интерактивная карта, позволяющая проследить маршрут великого полководца.</p>
-<div class="exhibit-card-footer" style="margin-top: 24px;">
+<p class="exhibit-card-era" data-i18n="expo2.era">IV век до н.э.</p>
+<h2 data-i18n="expo2.title">Зал Александра Македонского</h2>
+<p class="exhibit-lead" data-i18n="expo2.full_p1">Один из самых впечатляющих залов музея рассказывает о завоевании Центральной Азии армией Александра Великого и основании Александрии Эсхаты — самого восточного города его империи. Стены украшены монументальными мраморными мозаиками, изображающими эпизоды походов.</p>
+<p data-i18n="expo2.full_p2">Среди экспонатов — реконструкции эллинистической керамики, монеты греко-бактрийского царства, фрагменты скульптур и интерактивная карта, позволяющая проследить маршрут великого полководца.</p>
+<div class="exhibit-card-footer">
 <span class="exhibit-card-items" data-i18n="expo2.full_footer">Мозаики, карты, монеты</span>
-<button class="btn btn-outline deepzoom-trigger-btn" data-desc="Монументальное мозаичное панно, воссоздающее основание форпоста на реке Сырдарья и встречу эллинской и согдийской культур." data-era="IV в. до н.э." data-hall="Зал 2 (Александрия Эсхата)" data-img="../images/exhibits/alexander-mosaics.webp" data-inv="ИНВ-АМ-1092" data-mat="Природный мрамор, смальта" data-title="Мраморная мозаика походов Александра Македонского" style="padding: 8px 18px; font-size: 0.85rem;" type="button">
-<img alt="Исследовать" class="clay-icon-3d" height="16" src="../images/icons/icon-search-3d.webp" width="16"/> <span>Исследовать в 4K</span>
-</button>
+<button type="button" class="btn btn-outline deepzoom-trigger-btn" data-img="../images/exhibits/alexander-mosaics.webp" data-mat-key="dz.m2" data-mat="Мрамор, смальта" data-i18n="expo.inspect">Рассмотреть ближе</button>
 </div>
 </div>
-</div>
-<!-- Exposition 3 -->
-<div class="exhibit-card responsive-card reveal" data-category="temurmalik">
-<div class="exhibit-card-img">
-<img alt="Бронзовая скульптура Тимурмалика и реликвии обороны Худжанда" class="museum-img" decoding="async" height="848" loading="lazy" src="../images/exhibits/timur-malik-statue.webp" width="1264">
-<span class="exhibit-card-badge" data-i18n="badge.unique">Уникальная</span>
-</img></div>
+</article>
+<article class="exhibit-card responsive-card reveal" id="expo-3" data-category="temurmalik">
+<div class="exhibit-card-img"><img src="../images/fortress/museum-interior-hall-800.webp" srcset="../images/fortress/museum-interior-hall-480.webp 480w, ../images/fortress/museum-interior-hall-800.webp 800w, ../images/fortress/museum-interior-hall.webp 1400w" sizes="(max-width: 1024px) 92vw, 52vw" alt="Тимурмалик — герой Худжанда" data-i18n-alt="expo3.title" width="1400" height="933" loading="lazy" decoding="async"></div>
 <div class="exhibit-card-content">
-<span class="exhibit-card-era" data-i18n="expo3.era">XIII век</span>
-<h3 data-i18n="expo3.title">Тимурмалик — герой Худжанда</h3>
-<p data-i18n="expo3.full_p1">Центральный зал музея посвящён легендарному таджикскому полководцу Тимурмалику, который в 1219–1220 годах с небольшим гарнизоном героически оборонял Худжандскую крепость от многотысячной армии Чингисхана. Доминанта зала — монументальная бронзовая статуя Тимурмалика высотой 3,5 метра.</p>
-<p data-i18n="expo3.full_p2" style="margin-top: 12px; font-size: 0.95rem;">Экспозиция включает средневековое оружие, доспехи, макет крепости и острова на Сырдарье, где защитники держали последнюю линию обороны.</p>
-<div class="exhibit-card-footer" style="margin-top: 24px;">
+<p class="exhibit-card-era" data-i18n="expo3.era">XIII век</p>
+<h2 data-i18n="expo3.title">Тимурмалик — герой Худжанда</h2>
+<p class="exhibit-lead" data-i18n="expo3.full_p1">Центральный зал музея посвящён легендарному таджикскому полководцу Тимурмалику, который в 1219–1220 годах с небольшим гарнизоном героически оборонял Худжандскую крепость от многотысячной армии Чингисхана. Доминанта зала — монументальная бронзовая статуя Тимурмалика высотой 3,5 метра.</p>
+<p data-i18n="expo3.full_p2">Экспозиция включает средневековое оружие, доспехи, макет крепости и острова на Сырдарье, где защитники держали последнюю линию обороны.</p>
+<div class="exhibit-card-footer">
 <span class="exhibit-card-items" data-i18n="expo3.full_footer">Бронзовая статуя 3.5 м</span>
-<button class="btn btn-outline deepzoom-trigger-btn" data-desc="Центральный символ мужества защитников Худжандской крепости. Высота скульптуры 3,5 метра, масса более 2 тонн." data-era="XIII век (реконструкция)" data-hall="Центральный купольный зал" data-img="../images/exhibits/timur-malik-statue.webp" data-inv="ИНВ-ТМ-0034" data-mat="Литейная бронза, дамасская сталь" data-title="Статуя Тимурмалика и средневековые доспехи" style="padding: 8px 18px; font-size: 0.85rem;" type="button">
-<img alt="Исследовать" class="clay-icon-3d" height="16" src="../images/icons/icon-search-3d.webp" width="16"/> <span>Исследовать в 4K</span>
-</button>
+<button type="button" class="btn btn-outline deepzoom-trigger-btn" data-img="../images/fortress/museum-interior-hall.webp" data-mat-key="dz.m3" data-mat="Бронза" data-i18n="expo.inspect">Рассмотреть ближе</button>
 </div>
 </div>
-</div>
-<!-- Exposition 4 -->
-<div class="exhibit-card responsive-card reveal" data-category="silkroad">
-<div class="exhibit-card-img">
-<img alt="Нумизматическая коллекция монет Великого Шёлкового пути" class="museum-img" decoding="async" height="848" loading="lazy" src="../images/exhibits/silk-road-coins.webp" width="1264">
-<span class="exhibit-card-badge" data-i18n="badge.permanent">Постоянная</span>
-</img></div>
+</article>
+<article class="exhibit-card responsive-card reveal" id="expo-4" data-category="silkroad">
+<div class="exhibit-card-img"><img src="../images/exhibits/silk-road-coins-800.webp" srcset="../images/exhibits/silk-road-coins-480.webp 480w, ../images/exhibits/silk-road-coins-800.webp 800w, ../images/exhibits/silk-road-coins.webp 1264w" sizes="(max-width: 1024px) 92vw, 52vw" alt="Великий Шёлковый путь" data-i18n-alt="expo4.title" width="1264" height="848" loading="lazy" decoding="async"></div>
 <div class="exhibit-card-content">
-<span class="exhibit-card-era" data-i18n="expo4.era">I — XV вв.</span>
-<h3 data-i18n="expo4.title">Великий Шёлковый путь</h3>
-<p data-i18n="expo.silkroad_p1">
-    Худжанд был одним из ключевых торговых узлов на Великом Шёлковом пути. В зале 
-    представлена крупнейшая в регионе нумизматическая коллекция — более 1 800 монет 
-    различных династий и эпох: кушанские, согдийские, тюркские, арабские и саманидские.
-</p>
-<p data-i18n="expo.silkroad_p2" style="margin-top: 12px; font-size: 0.95rem;">
-    Экспозиция также включает образцы шёлковых тканей, стеклянную посуду, китайский фарфор 
-    и торговые грамоты на согдийском языке.
-</p>
-<div class="exhibit-card-footer" style="margin-top: 24px;">
+<p class="exhibit-card-era" data-i18n="expo4.era">I — XV вв.</p>
+<h2 data-i18n="expo4.title">Великий Шёлковый путь</h2>
+<p class="exhibit-lead" data-i18n="expo.silkroad_p1">Худжанд был одним из ключевых торговых узлов на Великом Шёлковом пути. В зале представлена крупнейшая в регионе нумизматическая коллекция — более 1 800 монет различных династий и эпох: кушанские, согдийские, тюркские, арабские и саманидские.</p>
+<p data-i18n="expo.silkroad_p2">Экспозиция также включает образцы шёлковых тканей, стеклянную посуду, китайский фарфор и торговые грамоты на согдийском языке.</p>
+<div class="exhibit-card-footer">
 <span class="exhibit-card-items" data-i18n="expo4.full_footer">1 800+ монет в коллекции</span>
-<button class="btn btn-outline deepzoom-trigger-btn" data-desc="Торговые монеты с кушанскими и согдийскими надписями, свидетельствующие о караванной торговле через Согд." data-era="I — X вв. н.э." data-hall="Зал 4 (Шёлковый путь)" data-img="../images/exhibits/silk-road-coins.webp" data-inv="ИНВ-НМ-7340" data-mat="Серебро, электрум, медь" data-title="Коллекция монет Саманидов и Кушан" style="padding: 8px 18px; font-size: 0.85rem;" type="button">
-<img alt="Исследовать" class="clay-icon-3d" height="16" src="../images/icons/icon-search-3d.webp" width="16"/> <span>Исследовать в 4K</span>
-</button>
+<button type="button" class="btn btn-outline deepzoom-trigger-btn" data-img="../images/exhibits/silk-road-coins.webp" data-mat-key="dz.m4" data-mat="Серебро, электрум, медь" data-i18n="expo.inspect">Рассмотреть ближе</button>
 </div>
 </div>
-</div>
-<!-- Exposition 5 -->
-<div class="exhibit-card responsive-card reveal" data-category="gold">
-<div class="exhibit-card-img">
-<img alt="Сакский золотой парадный шлем с чеканными узорами" class="museum-img" decoding="async" height="848" loading="lazy" src="../images/exhibits/saka-golden-helmet.webp" width="1264">
-<span class="exhibit-card-badge" data-i18n="badge.unique">Уникальная</span>
-</img></div>
+</article>
+<article class="exhibit-card responsive-card reveal" id="expo-5" data-category="gold">
+<div class="exhibit-card-img"><img src="../images/exhibits/saka-golden-helmet-800.webp" srcset="../images/exhibits/saka-golden-helmet-480.webp 480w, ../images/exhibits/saka-golden-helmet-800.webp 800w, ../images/exhibits/saka-golden-helmet.webp 1264w" sizes="(max-width: 1024px) 92vw, 52vw" alt="Сакский золотой шлем" data-i18n-alt="expo5.title" width="1264" height="848" loading="lazy" decoding="async"></div>
 <div class="exhibit-card-content">
-<span class="exhibit-card-era" data-i18n="expo5.era">V — IV вв. до н.э.</span>
-<h3 data-i18n="expo5.title">Сакский золотой шлем</h3>
-<p data-i18n="expo.saka_p1">
-    Жемчужина коллекции музея — золотой шлем сакского воина, датируемый V–IV веками до нашей эры. 
-    Шлем украшен чеканными изображениями мифических животных в характерном сакском «зверином стиле». 
-    Находка свидетельствует о высочайшем уровне металлургии и ювелирного мастерства древних народов.
-</p>
-<p data-i18n="expo.saka_p2" style="margin-top: 12px; font-size: 0.95rem;">
-    В витринах также представлены золотые серьги, пекторали, браслеты и ритуальные атрибуты сакских вождей.
-</p>
-<div class="exhibit-card-footer" style="margin-top: 24px;">
+<p class="exhibit-card-era" data-i18n="expo5.era">V — IV вв. до н.э.</p>
+<h2 data-i18n="expo5.title">Сакский золотой шлем</h2>
+<p class="exhibit-lead" data-i18n="expo.saka_p1">Жемчужина коллекции музея — золотой шлем сакского воина, датируемый V–IV веками до нашей эры. Шлем украшен чеканными изображениями мифических животных в характерном сакском «зверином стиле». Находка свидетельствует о высочайшем уровне металлургии и ювелирного мастерства древних народов.</p>
+<p data-i18n="expo.saka_p2">В витринах также представлены золотые серьги, пекторали, браслеты и ритуальные атрибуты сакских вождей.</p>
+<div class="exhibit-card-footer">
 <span class="exhibit-card-items" data-i18n="expo5.full_footer">Главный экспонат музея</span>
-<button class="btn btn-outline deepzoom-trigger-btn" data-desc="Уникальный шедевр древнего ювелирного искусства саков с чеканными фигурами крылатых барсов и грифонов." data-era="V — IV вв. до н.э." data-hall="Особая кладовая (Золото Согда)" data-img="../images/exhibits/saka-golden-helmet.webp" data-inv="ИНВ-ЗС-0001" data-mat="Золото 958 пробы, чеканка, филигрань" data-title="Сакский золотой парадный шлем" style="padding: 8px 18px; font-size: 0.85rem;" type="button">
-<img alt="Исследовать" class="clay-icon-3d" height="16" src="../images/icons/icon-search-3d.webp" width="16"/> <span>Исследовать в 4K</span>
-</button>
+<button type="button" class="btn btn-outline deepzoom-trigger-btn" data-img="../images/exhibits/saka-golden-helmet.webp" data-mat-key="dz.m5" data-mat="Золото, чеканка" data-i18n="expo.inspect">Рассмотреть ближе</button>
 </div>
 </div>
-</div>
-<!-- Exposition 6 -->
-<div class="exhibit-card responsive-card reveal" data-category="crafts">
-<div class="exhibit-card-img">
-<img alt="Таджикский национальный шелковый атлас и вышивка сюзане" class="museum-img" decoding="async" height="848" loading="lazy" src="../images/exhibits/tajik-atlas-suzani.webp" width="1264">
-<span class="exhibit-card-badge" data-i18n="badge.permanent">Постоянная</span>
-</img></div>
+</article>
+<article class="exhibit-card responsive-card reveal" id="expo-6" data-category="crafts">
+<div class="exhibit-card-img"><img src="../images/exhibits/tajik-atlas-suzani-800.webp" srcset="../images/exhibits/tajik-atlas-suzani-480.webp 480w, ../images/exhibits/tajik-atlas-suzani-800.webp 800w, ../images/exhibits/tajik-atlas-suzani.webp 1264w" sizes="(max-width: 1024px) 92vw, 52vw" alt="Этнография и ремёсла Согда" data-i18n-alt="expo6.title" width="1264" height="848" loading="lazy" decoding="async"></div>
 <div class="exhibit-card-content">
-<span class="exhibit-card-era" data-i18n="expo6.era">XVIII — XX вв.</span>
-<h3 data-i18n="expo6.title">Этнография и ремёсла Согда</h3>
-<p data-i18n="expo.ethno_p1">
-    Богатейшая этнографическая коллекция демонстрирует культурное наследие таджикского народа: 
-    редкие ковры ручной работы, вышивка сюзане, расписная керамика, резьба по дереву (ганчевая резьба), 
-    ювелирные украшения и национальные костюмы различных регионов Согдийской области.
-</p>
-<p data-i18n="expo6.full_p2" style="margin-top: 12px; font-size: 0.95rem;">В ремесленных мастерских при музее мастера-керамисты и ткачи демонстрируют традиционные технологии, передаваемые из поколения в поколение.</p>
-<div class="exhibit-card-footer" style="margin-top: 24px;">
+<p class="exhibit-card-era" data-i18n="expo6.era">XVIII — XX вв.</p>
+<h2 data-i18n="expo6.title">Этнография и ремёсла Согда</h2>
+<p class="exhibit-lead" data-i18n="expo.ethno_p1">Богатейшая этнографическая коллекция демонстрирует культурное наследие таджикского народа: редкие ковры ручной работы, вышивка сюзане, расписная керамика, резьба по дереву (ганчевая резьба), ювелирные украшения и национальные костюмы различных регионов Согдийской области.</p>
+<p data-i18n="expo6.full_p2">В ремесленных мастерских при музее мастера-керамисты и ткачи демонстрируют традиционные технологии, передаваемые из поколения в поколение.</p>
+<div class="exhibit-card-footer">
 <span class="exhibit-card-items" data-i18n="expo6.full_footer">5 400+ предметов в коллекции</span>
-<button class="btn btn-outline deepzoom-trigger-btn" data-desc="Традиционное свадебное настенное покрывало с астральными и цветочными солярными мотивами, вышитое шёлковыми нитями вручную." data-era="XIX век" data-hall="Зал 6 (Этнография)" data-img="../images/exhibits/tajik-atlas-suzani.webp" data-inv="ИНВ-ЭТ-5512" data-mat="Натуральный шёлк, ручное ткачество и вышивка" data-title="Худжандское шёлковое сюзане" style="padding: 8px 18px; font-size: 0.85rem;" type="button">
-<img alt="Исследовать" class="clay-icon-3d" height="16" src="../images/icons/icon-search-3d.webp" width="16"/> <span>Исследовать в 4K</span>
-</button>
+<button type="button" class="btn btn-outline deepzoom-trigger-btn" data-img="../images/exhibits/tajik-atlas-suzani.webp" data-mat-key="dz.m6" data-mat="Шёлк, ручная вышивка" data-i18n="expo.inspect">Рассмотреть ближе</button>
 </div>
 </div>
+</article>
 </div>
+<div class="empty-state" id="expoEmpty" hidden>
+<p data-i18n="expo.none">Ничего не нашлось. Попробуйте другое слово или сбросьте фильтр.</p>
+<button type="button" class="btn btn-outline" id="expoReset" data-i18n="expo.reset">Сбросить</button>
 </div>
 </div>
 </section>
 <section class="official-exhibits-section" aria-labelledby="official-exhibits-title">
 <div class="container">
-<div class="section-label">Проверенный источник</div>
-<h2 class="section-title" id="official-exhibits-title">Фотоархив музея из источника учреждения</h2>
-<div data-official-exhibits></div>
+<div class="section-head reveal">
+<h2 class="section-title" id="official-exhibits-title" data-i18n="arch.title">Залы музея на снимках учреждения</h2>
+<p class="section-subtitle"><span data-i18n="arch.note">Снимки взяты с сайта учреждения «Қалъаи Хуҷанд».</span> <a href="http://www.qalai-khujand.tj/index.php/ru/qala/muzey" target="_blank" rel="noopener noreferrer">www.qalai-khujand.tj</a></p>
+</div>
+<div class="official-exhibits-grid">
+<figure class="reveal"><img src="../images/official/museum-1-800.webp" srcset="../images/official/museum-1-480.webp 480w, ../images/official/museum-1-800.webp 800w" sizes="(max-width: 768px) 46vw, 395px" alt="Главный вход" data-i18n-alt="arch.1" width="800" height="537" loading="lazy" decoding="async"><figcaption data-i18n="arch.1">Главный вход</figcaption></figure>
+<figure class="reveal"><img src="../images/official/museum-2-800.webp" srcset="../images/official/museum-2-480.webp 480w, ../images/official/museum-2-800.webp 800w" sizes="(max-width: 768px) 46vw, 395px" alt="Глобус в центральном зале" data-i18n-alt="arch.2" width="800" height="537" loading="lazy" decoding="async"><figcaption data-i18n="arch.2">Глобус в центральном зале</figcaption></figure>
+<figure class="reveal"><img src="../images/official/museum-3-800.webp" srcset="../images/official/museum-3-480.webp 480w, ../images/official/museum-3-800.webp 800w" sizes="(max-width: 768px) 46vw, 395px" alt="Центральный зал" data-i18n-alt="arch.3" width="800" height="537" loading="lazy" decoding="async"><figcaption data-i18n="arch.3">Центральный зал</figcaption></figure>
+<figure class="reveal"><img src="../images/official/museum-4-800.webp" srcset="../images/official/museum-4-480.webp 480w, ../images/official/museum-4-800.webp 800w" sizes="(max-width: 768px) 46vw, 395px" alt="Вход в центральный зал" data-i18n-alt="arch.4" width="800" height="537" loading="lazy" decoding="async"><figcaption data-i18n="arch.4">Вход в центральный зал</figcaption></figure>
+<figure class="reveal"><img src="../images/official/museum-5-800.webp" srcset="../images/official/museum-5-480.webp 480w, ../images/official/museum-5-800.webp 800w" sizes="(max-width: 768px) 46vw, 395px" alt="Статуя Тимурмалика" data-i18n-alt="arch.5" width="800" height="537" loading="lazy" decoding="async"><figcaption data-i18n="arch.5">Статуя Тимурмалика</figcaption></figure>
+<figure class="reveal"><img src="../images/official/museum-6-800.webp" srcset="../images/official/museum-6-480.webp 480w, ../images/official/museum-6-800.webp 800w" sizes="(max-width: 768px) 46vw, 395px" alt="Диорама: Сырдарья и крепость" data-i18n-alt="arch.6" width="800" height="537" loading="lazy" decoding="async"><figcaption data-i18n="arch.6">Диорама: Сырдарья и крепость</figcaption></figure>
+<figure class="reveal"><img src="../images/official/museum-7-800.webp" srcset="../images/official/museum-7-480.webp 480w, ../images/official/museum-7-800.webp 800w" sizes="(max-width: 768px) 46vw, 395px" alt="Зал древнего мира" data-i18n-alt="arch.7" width="800" height="537" loading="lazy" decoding="async"><figcaption data-i18n="arch.7">Зал древнего мира</figcaption></figure>
+<figure class="reveal"><img src="../images/official/museum-8-800.webp" srcset="../images/official/museum-8-480.webp 480w, ../images/official/museum-8-800.webp 800w" sizes="(max-width: 768px) 46vw, 395px" alt="Витрины зала древнего мира" data-i18n-alt="arch.8" width="800" height="537" loading="lazy" decoding="async"><figcaption data-i18n="arch.8">Витрины зала древнего мира</figcaption></figure>
+<figure class="reveal"><img src="../images/official/museum-9-800.webp" srcset="../images/official/museum-9-480.webp 480w, ../images/official/museum-9-800.webp 800w" sizes="(max-width: 768px) 46vw, 395px" alt="Резная колонна и хумы" data-i18n-alt="arch.9" width="800" height="537" loading="lazy" decoding="async"><figcaption data-i18n="arch.9">Резная колонна и хумы</figcaption></figure>
+</div>
 </div>
 </section>
-<!-- CTA -->
 <section class="cta">
 <div class="container reveal">
 <h2 data-i18n="cta.title">Посетите наши экспозиции</h2>
 <p data-i18n="cta.sub">Аудиоспектакль «Эхо Худжанда» доступен на таджикском, русском и английском языках</p>
 <div class="cta-buttons">
-<a class="btn btn-primary" href="contacts.html#ticket-booking"><img alt="Билеты" class="clay-icon-3d" height="18" src="../images/icons/icon-ticket-3d.webp" width="18"/> <span data-i18n="cta.btn_tickets">Купить билеты</span></a>
-<a class="btn btn-white" data-i18n="cta.btn_events" href="events.html">Ближайшие события</a>
+<a class="btn btn-primary" href="contacts.html#visit-info"><span data-i18n="cta.btn_tickets">Билеты и цены</span><svg class="arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<button type="button" class="btn btn-ghost" data-open-audioguide data-i18n="map.listen">Включить аудиогид</button>
 </div>
 </div>
 </section>
-<!-- ===== FOOTER ===== -->
 </main>
 <footer class="footer">
 <div class="container">
 <div class="footer-grid">
 <div class="footer-about">
 <a class="logo" href="../index.html">
-<div class="logo-icon"><img alt="Музей" class="clay-icon-3d" height="36" src="../images/icons/icon-museum-3d.webp" width="36"/></div>
-<div class="logo-text">
-<h2 data-i18n="logo.title">Музей Согдийской области</h2>
+<span class="logo-icon"><svg viewBox="0 0 48 48" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M6 44V17a3 3 0 0 1 6 0v3h3v-3a3 3 0 0 1 6 0v5h6v-5a3 3 0 0 1 6 0v3h3v-3a3 3 0 0 1 6 0v27H30v-8a6 6 0 0 0-12 0v8z"/><path d="M24 3c4 3 6 5.600 6 9h-12c0-3.400 2-6 6-9z"/></svg></span>
+<span class="logo-text">
+<strong data-i18n="logo.title">Музей Согдийской области</strong>
 <span data-i18n="logo.sub">Худжанд • Таджикистан</span>
-</div>
+</span>
 </a>
 <p data-i18n="footer.desc">Старейший музей Таджикистана в стенах Худжандской крепости.</p>
 </div>
 <div>
-<h4 data-i18n="footer.museum">Музей</h4>
+<h2 data-i18n="footer.museum">Музей</h2>
 <ul class="footer-links">
 <li><a data-i18n="nav.expositions" href="expositions.html">Экспозиции</a></li>
 <li><a data-i18n="nav.history" href="history.html">История</a></li>
 <li><a data-i18n="nav.events" href="events.html">События</a></li>
 <li><a data-i18n="nav.gallery" href="gallery.html">Галерея</a></li>
-<li><a data-i18n="nav.contacts" href="contacts.html">Контакты</a></li>
 </ul>
 </div>
 <div>
-<h4 data-i18n="footer.visitors">Посетителям</h4>
+<h2 data-i18n="footer.visitors">Посетителям</h2>
 <ul class="footer-links">
-<li><a data-i18n="nav.tickets" href="contacts.html#ticket-booking">Билеты онлайн</a></li>
-<li><a data-i18n="common.tours_heading" href="contacts.html">Экскурсии</a></li>
-<li><a data-i18n="common.audioguide_btn" href="contacts.html">Аудиогид</a></li>
+<li><a data-i18n="cta.btn_tickets" href="contacts.html#visit-info">Билеты и цены</a></li>
+<li><a data-i18n="contacts.find_us_title" href="contacts.html#find-us">Как нас найти</a></li>
+<li><button type="button" data-open-audioguide data-i18n="common.audioguide_btn">Аудиогид</button></li>
 </ul>
 </div>
 <div>
-<h4 data-i18n="footer.contacts">Контакты</h4>
-<div class="footer-contact-item"><div class="icon"><img alt="Адрес" class="clay-icon-3d" height="18" src="../images/icons/icon-pin-3d.webp" width="18"/></div><p data-i18n="top.address">ул. Раджабовых, 55-59, Худжанд</p></div>
-<div class="footer-contact-item"><div class="icon"><img alt="Телефон" class="clay-icon-3d" height="18" src="../images/icons/icon-phone-3d.webp" width="18"/></div><p><span data-i18n="top.phone">+992 (34) 226-42-18</span></p></div>
+<h2 data-i18n="footer.contacts">Контакты</h2>
+<ul class="footer-links">
+<li><span data-i18n="top.address">ул. Раджабовых, 55-59, Худжанд</span></li>
+<li><a href="tel:+992342264218">+992 (34) 226-42-18</a></li>
+<li><a href="mailto:info@muzey-sugd.tj">info@muzey-sugd.tj</a></li>
+</ul>
 </div>
 </div>
 <div class="footer-bottom">
+<p><span data-i18n="footer.disclaimer">Неофициальный культурно-образовательный портал. Исторические материалы и экспонаты представлены в некоммерческих просветительских целях.</span> <span data-i18n="ag.credit">Озвучка аудиогида «Эхо Худжанда» создана в ElevenLabs Studio.</span></p>
+<p><span data-i18n="footer.official_entity">Сайт учреждения ГУ «Историко-культурный комплекс «Крепость Худжанда»»:</span> <a href="http://www.qalai-khujand.tj/" rel="noopener noreferrer" target="_blank">www.qalai-khujand.tj</a>, <a href="tel:+992342265573">+992 (3422) 6-55-73</a></p>
 <p data-i18n="footer.copyright">© 2026 Исторический музей Согдийской области (Худжандская крепость)</p>
-<div class="footer-disclaimer-box">
-<p><span data-i18n="footer.disclaimer">Неофициальный культурно-образовательный портал. Исторические материалы и экспонаты представлены в некоммерческих просветительских целях.</span></p>
-<p><span data-i18n="footer.official_entity">Официальный сайт ГУ «Историко-культурный комплекс «Крепость Худжанда»»:</span> <a class="footer-official-link" href="http://www.qalai-khujand.tj/" rel="noopener noreferrer" target="_blank">www.qalai-khujand.tj</a> | <a class="footer-official-link" href="tel:+992342265573">+992 (3422) 6-55-73</a></p>
-<p><span style="font-size:0.8rem; opacity:0.85;">🎙️ Озвучка аудиогида «Эхо Худжанда» создана с использованием технологий ElevenLabs Studio.</span></p>
-</div>
 </div>
 </div>
 </footer>
-<button aria-label="Наверх" class="back-to-top" id="backToTop">↑</button>
-<button aria-label="Включить фоновую музыку" id="audioToggle" title="Фоновая музыка">
-<span id="audioIcon"><img alt="Фоновая музыка" class="clay-icon-3d" height="24" src="../images/icons/icon-audio-off-3d.webp" width="24"/></span>
-</button>
-<audio id="bgMusic" loop="" preload="none">
-<source src="../audio/ambient.mp3" type="audio/mpeg"/>
-<source src="https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3?filename=ambient-piano-amp-strings-10711.mp3" type="audio/mpeg"/>
-</audio>
-<!-- ===== IIIF-STYLE ARTIFACT DEEP ZOOM MODAL ===== -->
-<div class="deepzoom-modal" id="deepzoomModal">
-<div class="deepzoom-container">
-<div class="deepzoom-viewport" id="deepzoomViewport">
-<img alt="Экспонат в высоком разрешении" id="deepzoomImage" src=""/>
-<div class="deepzoom-tools">
-<button type="button" class="deepzoom-btn" id="dzZoomOut" title="Отдалить" aria-label="Отдалить">−</button>
-<span class="deepzoom-level" id="dzZoomLevel">100%</span>
-<button type="button" class="deepzoom-btn" id="dzZoomIn" title="Приблизить" aria-label="Приблизить">+</button>
-<button type="button" class="deepzoom-btn" id="dzReset" title="Сбросить масштаб" aria-label="Сбросить масштаб">↺</button>
-<button type="button" class="deepzoom-btn" id="dzFullscreen" title="На весь экран" aria-label="На весь экран">⛶</button>
+<div class="floating-tools">
+<button type="button" class="back-to-top" id="backToTop" aria-label="Наверх" data-i18n-aria="a11y.top"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<button type="button" id="audioToggle" aria-label="Фоновая музыка" data-i18n-aria="a11y.music" title="Фоновая музыка" data-i18n-title="a11y.music" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="mute-line" d="M4 4l16 16"/></svg></button>
 </div>
-</div>
-<div class="deepzoom-sidebar">
-<button type="button" aria-label="Закрыть" class="deepzoom-close" id="closeDeepzoom">✕</button>
-<span class="deepzoom-badge" id="dzBadge"><img alt="Музей" class="clay-icon-3d" height="16" src="../images/icons/icon-museum-3d.webp" width="16"/> <span>Экспонат 4K</span></span>
-<h3 class="deepzoom-title" id="dzTitle">Название экспоната</h3>
-<table class="deepzoom-meta-table">
-<tr><td>Эпоха:</td><td id="dzEra">—</td></tr>
-<tr><td>Материал:</td><td id="dzMat">—</td></tr>
-<tr><td>Инв. №:</td><td id="dzInv">—</td></tr>
-<tr><td>Зал:</td><td id="dzHall">Центральный фонд</td></tr>
-</table>
-<h4 style="font-size: 0.95rem; margin-bottom: 8px; color: var(--gold-light);">Научное описание</h4>
-<p class="deepzoom-desc" id="dzDesc">—</p>
-<div style="margin-top: 24px;">
-<span style="font-size: 0.78rem; color: rgba(255,255,255,0.5);"><img alt="Совет" class="clay-icon-3d" height="14" src="../images/icons/icon-star-3d.webp" width="14"/> Совет: перетаскивайте мышью, используйте кнопки панорамирования или клавиши со стрелками для перемещения, а колесико мыши или кнопки +/− для плавного зума.</span>
-</div>
-</div>
-</div>
-</div>
-<script defer="" src="../js/main.js?v=3.5"></script>
-<script defer="" src="../js/animations.js?v=2.8"></script>
-<script type="module" src="../js/app-enhancements.js"></script>
+<audio id="bgMusic" src="../audio/ambient.mp3" loop preload="none"></audio>
+<script defer src="../js/main.js?v=4.0"></script>
+<script defer src="../js/animations.js?v=4.0"></script>
+<script type="module" src="../js/app-enhancements.js?v=4.0"></script>
 </body>
 </html>
