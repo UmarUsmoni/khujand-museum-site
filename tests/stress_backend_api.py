@@ -17,11 +17,23 @@ import hmac
 import hashlib
 import unittest
 import subprocess
+from datetime import date, timedelta
 from pathlib import Path
 from datetime import datetime, timedelta
 import calendar
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+def next_open_day(days=10):
+    """A date inside the 90-day booking window that is not the closed last Monday of a month."""
+    day = date.today() + timedelta(days=days)
+    while day.weekday() == 0 and (day + timedelta(days=7)).month != day.month:
+        day += timedelta(days=1)
+    return day.isoformat()
+
+
+BOOKING_DATE = next_open_day()
+
 
 NODE_RUNNER_SCRIPT = r"""
 const path = require('node:path');
@@ -516,7 +528,7 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
         status, _, body, code, _ = invoke_api(
             "verify-payment.js",
             method="GET",
-            query={"bookingNumber": "KS-2026-8888", "amount": "15.00", "date": "2026-10-25", "signature": "FORGED_SIGNATURE"}
+            query={"bookingNumber": "KS-2026-8888", "amount": "15.00", "date": BOOKING_DATE, "signature": "FORGED_SIGNATURE"}
         )
         self.assertEqual(code, 0)
         self.assertEqual(status, 400)
@@ -525,7 +537,7 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
     def test_absent_env_vars_fallback(self):
         """Endpoints operate cleanly without crashing when process.env has no custom keys."""
         payload = {
-            "date": "2026-10-25",
+            "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Бахтиёр", "email": "test@example.tj", "phone": "+992921234567"}
@@ -544,7 +556,7 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
     def test_custom_ticket_signing_secret_isolation(self):
         """A custom TICKET_SIGNING_SECRET generates signatures that cannot be verified under default secret."""
         payload = {
-            "date": "2026-10-25",
+            "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Бахтиёр", "email": "test@example.tj", "phone": "+992921234567"}
@@ -561,7 +573,7 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
         v_status, _, v_body, _, _ = invoke_api(
             "verify-payment.js",
             method="GET",
-            query={"bookingNumber": "KS-2026-99999_uncached", "amount": "5.00", "date": "2026-10-25", "signature": sig},
+            query={"bookingNumber": "KS-2026-99999_uncached", "amount": "5.00", "date": BOOKING_DATE, "signature": sig},
             env_vars={"TICKET_SIGNING_SECRET": "different_secret_key"}
         )
         self.assertEqual(v_status, 400)
