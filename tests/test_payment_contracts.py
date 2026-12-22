@@ -62,7 +62,7 @@ class TestTicketModalAndPassContracts(unittest.TestCase):
 
     def setUp(self):
         self.contacts_html = read_text("pages/contacts.html")
-        self.tickets_js = read_text("js/modules/tickets.js")
+        self.tickets_js = read_text("js/booking.js")
         self.main_js = read_text("js/main.js")
 
     def test_ticket_modal_container_exists(self):
@@ -93,7 +93,7 @@ class TestTicketModalAndPassContracts(unittest.TestCase):
     def test_download_and_print_buttons_exist(self):
         """Print button and download image/pdf buttons exist in DOM or module injection."""
         self.assertIn('id="printTicketBtn"', self.contacts_html, "#printTicketBtn must exist in contacts.html")
-        # Module tickets.js injects #downloadTicketImageBtn or markup contains download buttons
+        # js/booking.js handles #downloadTicketImageBtn or markup contains download buttons
         has_download_btn = (
             'downloadTicketImageBtn' in self.contacts_html or
             'downloadTicketPdfBtn' in self.contacts_html or
@@ -123,13 +123,13 @@ class TestZeroFlatEmojisAnd3DIconsIntegrity(unittest.TestCase):
             )
 
     def test_main_js_translations_have_zero_flat_emojis(self):
-        """js/main.js translation dictionaries must not contain flat emojis."""
-        js_code = read_text("js/main.js")
+        """Scripts and translation dictionaries must not contain flat emojis."""
+        js_code = "".join(read_text(p) for p in ("js/main.js", "js/booking.js", "data/i18n/ru.json", "data/i18n/tj.json", "data/i18n/en.json"))
         for emoji in BANNED_EMOJIS:
             self.assertNotIn(
                 emoji,
                 js_code,
-                f"Banned flat emoji '{emoji}' found in js/main.js dictionaries."
+                f"Banned flat emoji '{emoji}' found in scripts or dictionaries."
             )
 
     def test_3d_icon_companion_span_contract_preserved(self):
@@ -183,7 +183,6 @@ class TestPaymentSelectorAndCheckoutFormContracts(unittest.TestCase):
     def setUp(self):
         self.contacts_html = read_text("pages/contacts.html")
 
-    @pytest.mark.xfail(reason="Milestone P2: Frontend Checkout UI tabs pending implementation in contacts.html", strict=False)
     def test_payment_selector_tabs_exist_with_local_and_card_options(self):
         """Form must have payment selector tabs for Local (Korti Milli / Alif / DC) and International (Visa / MC / Stripe)."""
         html_lower = self.contacts_html.lower()
@@ -195,17 +194,14 @@ class TestPaymentSelectorAndCheckoutFormContracts(unittest.TestCase):
             "Payment selector tabs (Local: Korti Milli/Alif/DC vs Card: Visa/MasterCard/Stripe) must exist in contacts.html"
         )
 
-    @pytest.mark.xfail(reason="Milestone P2: Dynamic currency selector pending implementation in contacts.html", strict=False)
     def test_dynamic_currency_selector_exists(self):
         """Dynamic currency switcher (TJS, USD, EUR) exists in contacts.html booking form."""
         has_currency_toggle = (
             "currency" in self.contacts_html.lower() and
-            ("tjs" in self.contacts_html or "смн" in self.contacts_html.lower()) and
-            ("usd" in self.contacts_html or "eur" in self.contacts_html)
+            all(f'data-curr="{code}"' in self.contacts_html for code in ("TJS", "USD", "EUR"))
         )
         self.assertTrue(has_currency_toggle, "Currency selector for TJS/USD/EUR must exist in contacts.html")
 
-    @pytest.mark.xfail(reason="Milestone P2: Card input fields pending implementation in contacts.html", strict=False)
     def test_card_input_fields_exist(self):
         """Card number, expiration date, and CVC input fields exist in card payment panel."""
         has_card_num = (

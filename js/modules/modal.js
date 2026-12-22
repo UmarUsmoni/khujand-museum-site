@@ -90,6 +90,16 @@ function createDialogController() {
   let activeRecord = null;
   let globalListenersBound = false;
   const backdropHandlers = new WeakMap();
+  const nativeCloseHandlers = new WeakMap();
+
+  function isNativeDialogElement(el) {
+    return Boolean(
+      el &&
+      typeof HTMLDialogElement !== 'undefined' &&
+      el instanceof HTMLDialogElement &&
+      typeof el.showModal === 'function'
+    );
+  }
 
   function applyInert(dialog, extraInertElements = []) {
     const host = getBodyHost(dialog);
@@ -146,7 +156,8 @@ function createDialogController() {
   function focusDialog(dialog) {
     const items = getFocusableElements(dialog);
     items.forEach((item) => ensureVisibleForFocus(item));
-    const target = items[0] || dialog;
+    const preferred = dialog.querySelector('[autofocus]');
+    const target = (preferred && items.includes(preferred)) ? preferred : (items[0] || dialog);
     if (target === dialog && !dialog.hasAttribute('tabindex')) {
       dialog.setAttribute('tabindex', '-1');
     }
@@ -172,6 +183,54 @@ function createDialogController() {
     safeFocus(trigger);
   }
 
+  function finalizeClose(target, shouldRestoreFocusOverride) {
+    const record = activeRecord && activeRecord.element === target ? activeRecord : null;
+    if (!record) return false;
+
+    const shouldRestoreFocus = typeof shouldRestoreFocusOverride === 'boolean'
+      ? shouldRestoreFocusOverride
+      : record.restoreFocusOnClose;
+
+    if (record.applyDialogSemantics) {
+      target.removeAttribute('role');
+      target.removeAttribute('aria-modal');
+      if (record.prevAriaLabel === null) {
+        target.removeAttribute('aria-label');
+      } else {
+        target.setAttribute('aria-label', record.prevAriaLabel);
+      }
+    }
+
+    restoreInert(record.inertState);
+    activeRecord = null;
+
+    if (record.onClose) {
+      record.onClose(target);
+    }
+    if (shouldRestoreFocus) {
+      restoreTriggerFocus(record.trigger);
+    }
+    return true;
+  }
+
+  function bindNativeClose(dialog) {
+    if (nativeCloseHandlers.has(dialog)) return;
+    const onNativeCancel = (event) => {
+      const fsEl = document.fullscreenElement;
+      if (fsEl && (fsEl === dialog || dialog.contains(fsEl))) {
+        event.preventDefault();
+      }
+    };
+    const onNativeClose = () => {
+      if (activeRecord && activeRecord.element === dialog) {
+        finalizeClose(dialog);
+      }
+    };
+    dialog.addEventListener('cancel', onNativeCancel);
+    dialog.addEventListener('close', onNativeClose);
+    nativeCloseHandlers.set(dialog, onNativeClose);
+  }
+
   function handleKeydown(event) {
     if (!activeRecord) return;
     const { element } = activeRecord;
@@ -179,6 +238,7 @@ function createDialogController() {
     if (event.key === 'Escape') {
       const fsEl = document.fullscreenElement;
       if (fsEl && (fsEl === element || element.contains(fsEl))) {
+        event.preventDefault();
         if (typeof document.exitFullscreen === 'function') {
           document.exitFullscreen().catch(() => {});
         }
@@ -263,6 +323,7 @@ function createDialogController() {
       close(activeRecord.element, { restoreFocus: false });
     }
 
+    const isNativeDialog = isNativeDialogElement(dialog);
     const activeClass = options.activeClass || 'active';
     const trigger = options.trigger || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     const closeOnBackdrop = options.closeOnBackdrop !== false;
@@ -271,7 +332,8 @@ function createDialogController() {
       bindBackdropClose(dialog);
     }
 
-    if (options.applyDialogSemantics) {
+    const prevAriaLabel = dialog.getAttribute('aria-label');
+    if (options.applyDialogSemantics && !isNativeDialog) {
       dialog.setAttribute('role', 'dialog');
       dialog.setAttribute('aria-modal', 'true');
       if (options.ariaLabel) {
@@ -279,19 +341,29 @@ function createDialogController() {
       }
     }
 
-    dialog.removeAttribute('hidden');
-    dialog.classList.add(activeClass);
-    void dialog.offsetWidth;
+    if (isNativeDialog) {
+      bindNativeClose(dialog);
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else {
+      dialog.removeAttribute('hidden');
+      dialog.classList.add(activeClass);
+      void dialog.offsetWidth;
+    }
 
     const inertState = applyInert(dialog, options.inertExtra || []);
 
     activeRecord = {
       element: dialog,
+      isNativeDialog,
       activeClass,
       trigger,
       closeOnBackdrop,
-      applyDialogSemantics: Boolean(options.applyDialogSemantics),
+      applyDialogSemantics: Boolean(options.applyDialogSemantics && !isNativeDialog),
+      prevAriaLabel,
       inertState,
+      restoreFocusOnClose: true,
       onClose: typeof options.onClose === 'function' ? options.onClose : null
     };
 
@@ -318,26 +390,24 @@ function createDialogController() {
       }
     }
 
-    target.classList.remove(activeClass);
-
-    if (record) {
-      if (record.applyDialogSemantics) {
-        target.removeAttribute('role');
-        target.removeAttribute('aria-modal');
-        target.removeAttribute('aria-label');
+    if (record && record.isNativeDialog) {
+      record.restoreFocusOnClose = shouldRestoreFocus;
+      if (target.open) {
+        target.close();
       }
-      restoreInert(record.inertState);
-      activeRecord = null;
-      if (record.onClose) {
-        record.onClose(target);
-      }
-      if (shouldRestoreFocus) {
-        restoreTriggerFocus(record.trigger);
+      if (activeRecord && activeRecord.element === target) {
+        finalizeClose(target, shouldRestoreFocus);
       }
       return true;
     }
 
-    return false;
+    if (isNativeDialogElement(target) && target.open) {
+      target.close();
+    } else {
+      target.classList.remove(activeClass);
+    }
+
+    return finalizeClose(target, shouldRestoreFocus);
   }
 
   function isOpen(dialog) {
@@ -368,8 +438,9 @@ export function closeDialog(dialog, options) {
 }
 
 export function initAccessibleDialogs() {
-  const knownSelectors = '#deepzoomModal, #ticketModal, #audioguideModal, [role="dialog"]';
+  const knownSelectors = '#ticketModal, .ticket-modal-backdrop, [role="dialog"]';
   document.querySelectorAll(knownSelectors).forEach((dialog) => {
+    if (dialog.tagName === 'DIALOG') return;
     if (!dialog.hasAttribute('role')) {
       dialog.setAttribute('role', 'dialog');
     }

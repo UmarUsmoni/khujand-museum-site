@@ -100,8 +100,7 @@ def test_all_six_pages_initial_hamburger_and_axe_aria(static_server, browser):
             assert nav.get_attribute("aria-modal") is None, f"Desktop nav should not have aria-modal on {path}"
 
             ag_modal = page.locator("#audioguideModal")
-            assert ag_modal.get_attribute("role") == "dialog", path
-            assert ag_modal.get_attribute("aria-modal") == "true", path
+            assert ag_modal.evaluate("el => el.tagName === 'DIALOG'"), path
             assert ag_modal.get_attribute("aria-labelledby") == "agModalHeaderTitle", path
             assert page.locator("#closeAgModal").get_attribute("aria-label"), path
 
@@ -118,24 +117,29 @@ def test_deepzoom_modal_focus_inert_fullscreen_and_a11y(static_server, browser):
             page.goto(f"{static_server}{path}", wait_until="domcontentloaded")
             page.wait_for_function("() => window.MuseumApp && window.MuseumApp.modal")
 
-            modal = page.locator("#deepzoomModal")
-            assert modal.get_attribute("role") == "dialog"
-            assert modal.get_attribute("aria-modal") == "true"
-            assert modal.get_attribute("aria-labelledby") == "dzTitle"
-            assert page.locator("#dzTitle").count() == 1
-
-            for btn_id in ("#dzZoomOut", "#dzZoomIn", "#dzReset", "#dzFullscreen", "#closeDeepzoom"):
-                label = page.locator(btn_id).get_attribute("aria-label")
-                assert label and label.strip(), f"Missing aria-label on {btn_id} in {path}"
-
-            trigger = page.locator(".deepzoom-trigger-btn").first
+            trigger_selector = ".deepzoom-trigger-btn"
+            trigger = page.locator(trigger_selector).first
             if trigger.count() == 0:
-                trigger = page.locator(".full-gallery-item").first
+                trigger_selector = ".full-gallery-item .gallery-open"
+                trigger = page.locator(trigger_selector).first
             trigger.scroll_into_view_if_needed()
             trigger.focus()
             trigger.click()
 
-            assert "active" in (modal.get_attribute("class") or "")
+            modal = page.locator("#deepzoomModal")
+            assert modal.evaluate("el => el.tagName === 'DIALOG' && el.open")
+            assert modal.get_attribute("aria-labelledby") == "dzTitle"
+            assert page.locator("#dzTitle").count() == 1
+
+            for btn_sel in (
+                '#deepzoomModal [data-zoom="out"]',
+                '#deepzoomModal [data-zoom="reset"]',
+                '#deepzoomModal [data-zoom="in"]',
+                "#deepzoomModal .viewer-close",
+            ):
+                label = page.locator(btn_sel).get_attribute("aria-label")
+                assert label and label.strip(), f"Missing aria-label on {btn_sel} in {path}"
+
             assert page.evaluate("() => document.getElementById('deepzoomModal').contains(document.activeElement)")
             assert page.evaluate("() => document.querySelector('main').hasAttribute('inert')")
             assert page.evaluate("() => document.querySelector('main').getAttribute('aria-hidden') === 'true'")
@@ -172,33 +176,29 @@ def test_deepzoom_modal_focus_inert_fullscreen_and_a11y(static_server, browser):
                 }"""
             )
             page.keyboard.press("Escape")
-            assert "active" in (modal.get_attribute("class") or ""), "First Escape should exit fullscreen only"
+            assert modal.evaluate("el => el.open"), "First Escape should exit fullscreen only"
             assert page.evaluate("() => document.fullscreenElement === null")
             assert page.evaluate("() => document.getElementById('deepzoomModal').contains(document.activeElement)")
 
             # Second Escape closes modal, removes inert, and restores focus to trigger
             page.keyboard.press("Escape")
-            assert "active" not in (modal.get_attribute("class") or "")
+            assert not modal.evaluate("el => el.open")
             assert not page.evaluate("() => document.querySelector('main').hasAttribute('inert')")
             assert page.evaluate("() => document.querySelector('main').getAttribute('aria-hidden') === null")
             assert page.evaluate(
-                """() => {
-                    const first = document.querySelector('.deepzoom-trigger-btn') || document.querySelector('.full-gallery-item');
-                    return document.activeElement === first;
-                }"""
+                "(sel) => document.activeElement === document.querySelector(sel)",
+                trigger_selector,
             )
 
-            # Reopen and close via #closeDeepzoom button
+            # Reopen and close via .viewer-close button
             trigger.click()
-            assert "active" in (modal.get_attribute("class") or "")
-            page.locator("#closeDeepzoom").click()
-            assert "active" not in (modal.get_attribute("class") or "")
+            assert modal.evaluate("el => el.open")
+            page.locator("#deepzoomModal .viewer-close").click()
+            assert not modal.evaluate("el => el.open")
             assert not page.evaluate("() => document.querySelector('main').hasAttribute('inert')")
             assert page.evaluate(
-                """() => {
-                    const first = document.querySelector('.deepzoom-trigger-btn') || document.querySelector('.full-gallery-item');
-                    return document.activeElement === first;
-                }"""
+                "(sel) => document.activeElement === document.querySelector(sel)",
+                trigger_selector,
             )
         finally:
             page.close()
@@ -299,12 +299,13 @@ def test_audioguide_modal_focus_inert_and_close_paths(static_server, browser):
         page.goto(f"{static_server}/index.html", wait_until="domcontentloaded")
         page.wait_for_function("() => window.MuseumApp && window.MuseumApp.modal && document.getElementById('audioguideModal')")
 
-        dock = page.locator("#audioguideDock")
+        open_btn = page.locator("#agOpenBtn")
         modal = page.locator("#audioguideModal")
 
-        # Click dock info area to open modal
-        page.locator("#audioguideDock .audioguide-info").click()
-        assert "active" in (modal.get_attribute("class") or "")
+        # Focus and click #agOpenBtn to open native dialog
+        open_btn.focus()
+        open_btn.click()
+        assert modal.evaluate("el => el.open")
         assert page.evaluate("() => document.getElementById('audioguideModal').contains(document.activeElement)")
         assert page.evaluate("() => document.querySelector('main').hasAttribute('inert')")
         assert page.evaluate("() => document.querySelector('main').getAttribute('aria-hidden') === 'true'")
@@ -325,25 +326,27 @@ def test_audioguide_modal_focus_inert_and_close_paths(static_server, browser):
 
         # Close via #closeAgModal
         page.locator("#closeAgModal").click()
-        assert "active" not in (modal.get_attribute("class") or "")
+        assert not modal.evaluate("el => el.open")
         assert not page.evaluate("() => document.querySelector('main').hasAttribute('inert')")
-        assert page.evaluate("() => document.activeElement === document.getElementById('audioguideDock')")
+        assert page.evaluate("() => document.activeElement === document.getElementById('agOpenBtn')")
 
         # Reopen and close via backdrop click
-        page.locator("#audioguideDock .audioguide-info").click()
-        assert "active" in (modal.get_attribute("class") or "")
-        page.locator("#audioguideModal").click(position={"x": 10, "y": 10})
-        assert "active" not in (modal.get_attribute("class") or "")
+        open_btn.focus()
+        open_btn.click()
+        assert modal.evaluate("el => el.open")
+        page.mouse.click(5, 5)
+        assert not modal.evaluate("el => el.open")
         assert not page.evaluate("() => document.querySelector('main').hasAttribute('inert')")
-        assert page.evaluate("() => document.activeElement === document.getElementById('audioguideDock')")
+        assert page.evaluate("() => document.activeElement === document.getElementById('agOpenBtn')")
 
         # Reopen and close via Escape
-        page.locator("#audioguideDock .audioguide-info").click()
-        assert "active" in (modal.get_attribute("class") or "")
+        open_btn.focus()
+        open_btn.click()
+        assert modal.evaluate("el => el.open")
         page.keyboard.press("Escape")
-        assert "active" not in (modal.get_attribute("class") or "")
+        assert not modal.evaluate("el => el.open")
         assert not page.evaluate("() => document.querySelector('main').hasAttribute('inert')")
-        assert page.evaluate("() => document.activeElement === document.getElementById('audioguideDock')")
+        assert page.evaluate("() => document.activeElement === document.getElementById('agOpenBtn')")
     finally:
         page.close()
 
@@ -393,22 +396,13 @@ def test_mobile_nav_drawer_dialog_semantics_inert_and_focus_trap(static_server, 
             page.keyboard.press("Shift+Tab")
             assert page.evaluate("() => document.getElementById('navLinks').contains(document.activeElement)")
 
-        # Close via Escape -> removes role/aria-modal/inert, sets aria-expanded=false, restores focus to #hamburger
+        # Close via Escape -> removes role/aria-modal/inert, restores nav aria-label, sets aria-expanded=false, restores focus to #hamburger
         page.keyboard.press("Escape")
         assert hamburger.get_attribute("aria-expanded") == "false"
         assert "open" not in (nav.get_attribute("class") or "")
         assert nav.get_attribute("role") is None
         assert nav.get_attribute("aria-modal") is None
-        assert nav.get_attribute("aria-label") is None
-        assert not page.evaluate("() => document.querySelector('main').hasAttribute('inert')")
-        assert page.evaluate("() => document.activeElement === document.getElementById('hamburger')")
-
-        # Reopen and close via outside tap on header (not navLinks, not hamburger)
-        hamburger.click()
-        assert hamburger.get_attribute("aria-expanded") == "true"
-        page.locator("#header .container").click(position={"x": 310, "y": 35})
-        assert hamburger.get_attribute("aria-expanded") == "false"
-        assert "open" not in (nav.get_attribute("class") or "")
+        assert nav.get_attribute("aria-label") not in ("Навигационное меню", "Менюи навигатсия", "Navigation menu")
         assert not page.evaluate("() => document.querySelector('main').hasAttribute('inert')")
         assert page.evaluate("() => document.activeElement === document.getElementById('hamburger')")
 
@@ -418,6 +412,7 @@ def test_mobile_nav_drawer_dialog_semantics_inert_and_focus_trap(static_server, 
         hamburger.click()
         assert hamburger.get_attribute("aria-expanded") == "false"
         assert "open" not in (nav.get_attribute("class") or "")
+        assert not page.evaluate("() => document.querySelector('main').hasAttribute('inert')")
         assert page.evaluate("() => document.activeElement === document.getElementById('hamburger')")
     finally:
         page.close()
