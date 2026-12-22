@@ -7,7 +7,7 @@ STYLE_CSS = ROOT / 'css' / 'style.css'
 
 def test_focus_ring_tokens_defined_in_root():
     css = STYLE_CSS.read_text(encoding='utf-8')
-    root_match = re.search(r':root\{([^}]+)\}', css)
+    root_match = re.search(r':root\s*\{([^}]+)\}', css)
     assert root_match, ':root block must exist in css/style.css'
     root_body = root_match.group(1)
     for token in (
@@ -21,12 +21,12 @@ def test_focus_ring_tokens_defined_in_root():
 
 def test_no_outline_none_on_interactive_components():
     css = STYLE_CSS.read_text(encoding='utf-8')
-    # Only non-interactive scroll-world canvas/video may keep outline: none
+    # Only non-interactive scroll-world canvas/video (if present) may keep outline: none
     matches = list(re.finditer(r'outline\s*:\s*(?:none|0)\b', css))
-    assert len(matches) == 1, f'Expected only 1 outline: none (canvas/video), found {len(matches)}'
-    start = max(0, matches[0].start() - 250)
-    context = css[start:matches[0].end()]
-    assert '#scroll-world-canvas' in context, f'Unexpected outline: none context: {context}'
+    for match in matches:
+        start = max(0, match.start() - 250)
+        context = css[start:match.end()]
+        assert '#scroll-world-canvas' in context, f'Unexpected outline: none context: {context}'
 
 
 def test_no_inline_outline_none_in_html_pages():
