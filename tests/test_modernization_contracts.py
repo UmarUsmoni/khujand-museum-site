@@ -6,39 +6,20 @@ import subprocess
 ROOT = Path(__file__).parents[1]
 
 
-def _extract_shell_entries(service_worker_source: str) -> list[str]:
-    match = re.search(r"const\s+SHELL\s*=\s*\[(.*?)\];", service_worker_source, re.S)
-    assert match, "SHELL array not found in sw.js"
-    return re.findall(r"['\"]([^'\"]+)['\"]", match.group(1))
-
-
 def test_pwa_assets_and_minimal_shell_precache_contract():
     manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
     assert manifest['display'] == 'standalone'
     service_worker = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    shell_entries = _extract_shell_entries(service_worker)
-
-    # Core shell pages and data manifest must be precached
-    for path in ('/', '/index.html', '/pages/contacts.html', '/manifest.json', '/data/official-exhibits.json'):
-        assert path in shell_entries
-
-    # Regression guard: SHELL must not contain duplicate URLs (which abort cache.addAll)
-    assert len(shell_entries) == len(set(shell_entries)), (
-        f"Duplicate URLs in SHELL: {[u for u in shell_entries if shell_entries.count(u) > 1]}"
-    )
-
-    # Regression guard: SHELL must exclude large audio MP3s and official exhibit JPEGs
-    assert not any(entry.endswith('.mp3') for entry in shell_entries), (
-        f"MP3 files must not be precached in SHELL: {[u for u in shell_entries if u.endswith('.mp3')]}"
-    )
-    assert not any(entry.startswith('/images/official/museum-') for entry in shell_entries), (
-        "Official exhibit JPEGs must be cached on demand rather than precached in SHELL"
-    )
-
-    # Defensive deduplication, split caches, active audio cache preservation, and HTTP 200 guard
-    assert 'new Set(SHELL)' in service_worker
-    assert 'museum-audio-v1' in service_worker
-    assert 'response.status !== 200' in service_worker or 'response.status === 200' in service_worker
+    pages = json.loads(re.search(r'const PAGES = (\[.*?\]);', service_worker).group(1).replace("'", '"'))
+    assert len(pages) == len(set(pages)) == 6  # one duplicate makes cache.addAll reject the whole install
+    for page in pages:
+        assert (ROOT / (f'{page[1:]}.html' if page != '/' else 'index.html')).exists()
+    # voice tracks are streamed in ranges, so the worker must leave them alone
+    assert 'voices' in re.search(r'const MEDIA = (.*);', service_worker).group(1)
+    assert all((ROOT / 'voices' / f'{name}.mp3').exists() for name in ('rus', 'taj', 'eng'))
+    # Defensive deduplication and HTTP 200 guard
+    assert 'new Set(PAGES)' in service_worker
+    assert 'response.status !== 200' in service_worker
 
 
 def test_service_worker_registration_deferred_to_load():
@@ -48,7 +29,7 @@ def test_service_worker_registration_deferred_to_load():
 
 
 def test_service_worker_install_activate_and_media_runtime_caching():
-    """Execute sw.js in a Service Worker harness to verify activation, cache preservation, and 206 handling."""
+    """Execute sw.js in a Service Worker harness to verify activation, cache cleanup, range/206 handling, and offline fallback."""
     sw_path = str((ROOT / 'sw.js').resolve())
     harness = f"""
 const fs = require('fs');
@@ -56,22 +37,11 @@ const vm = require('vm');
 
 const store = new Map();
 store.set('khujand-museum-v1', new Map([['/stale', {{ status: 200 }}]]));
-store.set('museum-audio-v1', new Map([['/voices/rus.mp3', {{ status: 200 }}]]));
 
 function makeCache(name) {{
   if (!store.has(name)) store.set(name, new Map());
   const bucket = store.get(name);
   return {{
-    async addAll(urls) {{
-      const seen = new Set();
-      for (const u of urls) {{
-        if (seen.has(u)) throw new TypeError('Duplicate request in cache.addAll: ' + u);
-        seen.add(u);
-      }}
-      for (const u of urls) {{
-        bucket.set(u, {{ status: 200, url: 'https://example.test' + u }});
-      }}
-    }},
     async put(req, res) {{
       if (res.status === 206) throw new TypeError('Partial response (status code 206) is unsupported');
       const key = typeof req === 'string' ? req : new URL(req.url).pathname;
@@ -100,6 +70,18 @@ const caches = {{
   }},
 }};
 
+class MockResponse {{
+  constructor(body, init = {{}}) {{
+    this.body = body;
+    this.status = init.status ?? 200;
+    this.ok = this.status >= 200 && this.status < 300;
+    this.headers = init.headers || {{}};
+  }}
+  async blob() {{ return this.body; }}
+  clone() {{ return new MockResponse(this.body, {{ status: this.status, headers: this.headers }}); }}
+  static error() {{ return {{ type: 'error', status: 0 }}; }}
+}}
+
 const listeners = {{}};
 let skippedWaiting = false;
 let claimedClients = false;
@@ -110,7 +92,7 @@ const sandbox = {{
   Set,
   Promise,
   caches,
-  Response: {{ error: () => ({{ type: 'error', status: 0 }}) }},
+  Response: MockResponse,
   fetch: async (req) => {{
     if (typeof nextFetchResponse === 'function') return nextFetchResponse(req);
     return nextFetchResponse;
@@ -126,64 +108,103 @@ sandbox.globalThis = sandbox;
 vm.runInNewContext(fs.readFileSync({json.dumps(sw_path)}, 'utf8'), sandbox);
 
 (async () => {{
-  // 1. Install
+  // 1. Install caches all 6 unique pages into the shell cache
+  nextFetchResponse = (path) => Promise.resolve(new MockResponse('<html>' + path + '</html>', {{ status: 200 }}));
   let installPromise;
   listeners.install({{ waitUntil(p) {{ installPromise = p; }} }});
   await installPromise;
   if (!skippedWaiting) throw new Error('skipWaiting not called');
 
-  // 2. Activate
+  // 2. Activate removes stale caches and claims clients
   let activatePromise;
   listeners.activate({{ waitUntil(p) {{ activatePromise = p; }} }});
   await activatePromise;
   if (!claimedClients) throw new Error('clients.claim not called');
   if (store.has('khujand-museum-v1')) throw new Error('Stale shell cache was not deleted');
-  if (!store.has('museum-audio-v1')) throw new Error('Active museum-audio-v1 cache was deleted');
 
   const shellCacheName = [...store.keys()].find(k => k.includes('shell'));
   if (!shellCacheName) throw new Error('Shell cache not created');
-  if (!store.get(shellCacheName).has('/index.html')) throw new Error('/index.html missing from shell cache');
+  if (!store.get(shellCacheName).has('/')) throw new Error('/ missing from shell cache');
 
-  // 3. Fetch 206 partial audio response must NOT fail or cache
-  nextFetchResponse = {{
-    status: 206,
-    ok: true,
-    clone() {{ return {{ ...this }}; }},
-  }};
-  let fetchPromise;
+  // 3. Audio /voices/*.mp3 and Range requests must bypass the worker
+  let responded = false;
   listeners.fetch({{
-    request: {{ method: 'GET', url: 'https://example.test/voices/eng.mp3', destination: 'audio', mode: 'no-cors' }},
+    request: {{
+      method: 'GET',
+      url: 'https://example.test/voices/eng.mp3',
+      headers: {{ has: () => false }},
+      mode: 'no-cors',
+    }},
+    respondWith() {{ responded = true; }},
+    waitUntil() {{}},
+  }});
+  if (responded) throw new Error('Voice media request should bypass service worker');
+
+  listeners.fetch({{
+    request: {{
+      method: 'GET',
+      url: 'https://example.test/images/official/museum-1.jpg',
+      headers: {{ has: (name) => name.toLowerCase() === 'range' }},
+      mode: 'no-cors',
+    }},
+    respondWith() {{ responded = true; }},
+    waitUntil() {{}},
+  }});
+  if (responded) throw new Error('Range request should bypass service worker');
+
+  // 4. Fetch 206 partial response must NOT be cached by remember()
+  nextFetchResponse = new MockResponse('partial', {{ status: 206 }});
+  let fetchPromise;
+  const pendingWaitUntils = [];
+  listeners.fetch({{
+    request: {{
+      method: 'GET',
+      url: 'https://example.test/images/official/museum-partial.jpg',
+      headers: {{ has: () => false }},
+      mode: 'no-cors',
+    }},
     respondWith(p) {{ fetchPromise = p; }},
+    waitUntil(p) {{ pendingWaitUntils.push(p); }},
   }});
   const partialRes = await fetchPromise;
+  await Promise.all(pendingWaitUntils);
   if (partialRes.status !== 206) throw new Error('Expected 206 passthrough');
 
-  // 4. Fetch 200 image response must cache in runtime media cache
-  nextFetchResponse = {{
-    status: 200,
-    ok: true,
-    clone() {{ return {{ status: 200, ok: true }}; }},
-  }};
+  // 5. Fetch 200 image response must cache in runtime assets cache
+  nextFetchResponse = new MockResponse('img-bytes', {{ status: 200 }});
+  pendingWaitUntils.length = 0;
   listeners.fetch({{
-    request: {{ method: 'GET', url: 'https://example.test/images/official/museum-1.jpg', destination: 'image', mode: 'no-cors' }},
+    request: {{
+      method: 'GET',
+      url: 'https://example.test/images/official/museum-1-800.webp',
+      headers: {{ has: () => false }},
+      mode: 'no-cors',
+    }},
     respondWith(p) {{ fetchPromise = p; }},
+    waitUntil(p) {{ pendingWaitUntils.push(p); }},
   }});
   await fetchPromise;
-  await new Promise(r => setTimeout(r, 20));
-  const mediaCacheName = [...store.keys()].find(k => k.includes('media'));
-  if (!mediaCacheName || !store.get(mediaCacheName).has('/images/official/museum-1.jpg')) {{
-    throw new Error('On-demand 200 image was not stored in media cache');
+  await Promise.all(pendingWaitUntils);
+  const assetsCacheName = [...store.keys()].find(k => k.includes('assets'));
+  if (!assetsCacheName || !store.get(assetsCacheName).has('/images/official/museum-1-800.webp')) {{
+    throw new Error('On-demand 200 image was not stored in assets cache');
   }}
 
-  // 5. Offline navigation fallback returns cached /index.html
+  // 6. Offline navigation fallback returns cached /
   nextFetchResponse = () => Promise.reject(new Error('offline'));
   listeners.fetch({{
-    request: {{ method: 'GET', url: 'https://example.test/pages/nonexistent.html', destination: 'document', mode: 'navigate' }},
+    request: {{
+      method: 'GET',
+      url: 'https://example.test/pages/nonexistent.html',
+      headers: {{ has: () => false }},
+      mode: 'navigate',
+    }},
     respondWith(p) {{ fetchPromise = p; }},
+    waitUntil() {{}},
   }});
   const offlineRes = await fetchPromise;
-  if (!offlineRes || offlineRes.url !== 'https://example.test/index.html') {{
-    throw new Error('Offline navigation did not fall back to /index.html');
+  if (!offlineRes || offlineRes.body !== '<html>/</html>') {{
+    throw new Error('Offline navigation did not fall back to cached /');
   }}
 
   console.log('SW_HARNESS_OK');

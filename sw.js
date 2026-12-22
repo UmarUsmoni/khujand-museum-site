@@ -1,75 +1,87 @@
-const SHELL_CACHE = 'khujand-museum-shell-v2';
-const MEDIA_CACHE = 'khujand-museum-media-v1';
-const AUDIO_CACHE = 'museum-audio-v1';
-const PRESERVED_CACHES = new Set([SHELL_CACHE, MEDIA_CACHE, AUDIO_CACHE]);
-const MAX_MEDIA_ENTRIES = 40;
+/**
+ * Offline support.
+ * Pages: network first, cached copy when offline. CSS/JS/JSON: cached copy at once, refreshed in the background.
+ * Images and fonts: cache first with a size limit. Audio and video are never touched: they are large and
+ * players request them in ranges, which the Cache API cannot store.
+ */
+const VERSION = 'v4';
+const SHELL = `khujand-shell-${VERSION}`;
+const ASSETS = `khujand-assets-${VERSION}`;
+const ASSET_LIMIT = 150;
 
-const SHELL = [
-  '/', '/index.html', '/css/style.css', '/js/main.js', '/js/animations.js', '/js/app-enhancements.js',
-  '/js/modules/i18n.js', '/js/modules/audio-guide.js', '/js/modules/modal.js', '/js/modules/tickets.js',
-  '/js/modules/map.js', '/js/modules/analytics.js', '/js/modules/official-exhibits.js',
-  '/pages/expositions.html', '/pages/history.html', '/pages/events.html',
-  '/pages/gallery.html', '/pages/contacts.html', '/manifest.json',
-  '/data/i18n/ru.json', '/data/i18n/tj.json', '/data/i18n/en.json',
-  '/data/official-exhibits.json'
-];
+const PAGES = ['/', '/pages/expositions', '/pages/history', '/pages/events', '/pages/gallery', '/pages/contacts'];
+const MEDIA = /^\/(voices|audio|videos)\//;
+const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
-const MEDIA_PATH_RE = /\.(mp3|wav|ogg|m4a|jpe?g|png|webp|gif|svg|avif)$/i;
-const VIDEO_PATH_RE = /\.(mp4|webm|mov)$/i;
-
-function isMediaRequest(request, url) {
-  return request.destination === 'image' || request.destination === 'audio' || MEDIA_PATH_RE.test(url.pathname);
+/** One cache key per page: /index.html, / and /?lang=en are the same document. */
+function pageKey(url) {
+  const path = url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+  return path === '/index' ? '/' : path;
 }
 
-function isVideoRequest(request, url) {
-  return request.destination === 'video' || VIDEO_PATH_RE.test(url.pathname);
-}
-
-async function trimCache(cacheName, maxEntries) {
-  const cache = await caches.open(cacheName);
-  const keys = await cache.keys();
-  if (keys.length <= maxEntries) return;
-  const excess = keys.slice(0, keys.length - maxEntries);
-  await Promise.all(excess.map(req => cache.delete(req)));
+/** A redirected response cannot answer a navigation, so keep a clean copy. */
+async function storePage(key, response) {
+  const copy = new Response(await response.blob(), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  await (await caches.open(SHELL)).put(key, copy);
 }
 
 self.addEventListener('install', event => {
-  const uniqueShell = [...new Set(SHELL)];
-  event.waitUntil(
-    caches.open(SHELL_CACHE)
-      .then(cache => cache.addAll(uniqueShell))
-      .then(() => self.skipWaiting())
-  );
+  const uniquePages = [...new Set(PAGES)];
+  event.waitUntil(Promise.allSettled(uniquePages.map(async path => {
+    const response = await fetch(path, { cache: 'no-cache' });
+    if (response.ok) await storePage(path, response);
+  })).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(key => !PRESERVED_CACHES.has(key)).map(key => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(key => key !== SHELL && key !== ASSETS).map(key => caches.delete(key))))
+    .then(() => self.clients.claim()));
 });
 
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-      if (response.status !== 200) return response;
-      const url = new URL(event.request.url);
-      if (url.origin !== self.location.origin || isVideoRequest(event.request, url)) return response;
+async function servePage(request, url) {
+  const key = pageKey(url);
+  try {
+    const response = await fetch(request);
+    if (response.ok) storePage(key, response.clone()).catch(() => {});
+    return response;
+  } catch (offline) {
+    return (await caches.match(key)) || (await caches.match('/')) || Response.error();
+  }
+}
 
-      const copy = response.clone();
-      if (isMediaRequest(event.request, url)) {
-        caches.open(MEDIA_CACHE)
-          .then(cache => cache.put(event.request, copy))
-          .then(() => trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES))
-          .catch(() => {});
-      } else {
-        caches.open(SHELL_CACHE)
-          .then(cache => cache.put(event.request, copy))
-          .catch(() => {});
-      }
-      return response;
-    }).catch(() => event.request.mode === 'navigate' ? caches.match('/index.html') : Response.error()))
-  );
+async function remember(request, response) {
+  if (response.status !== 200) return; // no errors, partial or opaque responses
+  const cache = await caches.open(ASSETS);
+  await cache.put(request, response);
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - ASSET_LIMIT)).map(key => cache.delete(key)));
+}
+
+async function serveAsset(event, refresh) {
+  const cached = await caches.match(event.request);
+  if (cached && !refresh) return cached;
+  const network = fetch(event.request).then(response => {
+    event.waitUntil(remember(event.request, response.clone()).catch(() => {}));
+    return response;
+  });
+  if (!cached) return network;
+  event.waitUntil(network.catch(() => {}));
+  return cached;
+}
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || request.headers.has('range')) return;
+  if (FONT_HOSTS.includes(url.hostname)) {
+    event.respondWith(serveAsset(event, url.hostname === 'fonts.googleapis.com'));
+    return;
+  }
+  if (url.origin !== self.location.origin || MEDIA.test(url.pathname) || url.pathname.startsWith('/api/')) return;
+  if (request.mode === 'navigate') {
+    event.respondWith(servePage(request, url));
+    return;
+  }
+  event.respondWith(serveAsset(event, /\.(css|js|json)$/.test(url.pathname)));
 });
