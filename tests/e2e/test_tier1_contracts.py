@@ -23,6 +23,20 @@ from tests.e2e.dom_utils import (
 )
 
 
+def read_dictionaries():
+    """Translations live in data/i18n/{ru,tj,en}.json: {lang: {key: text}}."""
+    return {lang: json.loads(read_file_text(f"data/i18n/{lang}.json")) for lang in ("ru", "tj", "en")}
+
+
+def sitemap_target(url):
+    """File behind a sitemap URL; vercel.json has cleanUrls, so /pages/history is served from pages/history.html."""
+    path = re.sub(r'^https?://[^/]+/?', '', url.strip())
+    if not path:
+        return PROJECT_ROOT / "index.html"
+    target = PROJECT_ROOT / path
+    return target if target.exists() else target.with_name(target.name + ".html")
+
+
 class TestTier1Contracts(unittest.TestCase):
     """Tier 1: Functional & Contract test cases."""
 
@@ -189,10 +203,10 @@ class TestTier1Contracts(unittest.TestCase):
                     self.assertEqual(len(tour_links), 0, f"Found virtual-tour link in {p.name} <footer>")
 
     def test_t1_f20_main_js_dictionaries_contain_no_tour_keys(self):
-        """F4: js/main.js translation dictionaries must not contain 'nav.tour' or 'tour.banner_' keys."""
-        content = read_file_text("js/main.js")
-        self.assertNotIn('"nav.tour"', content, "'nav.tour' key must be removed from js/main.js")
-        self.assertNotIn('"tour.banner_', content, "'tour.banner_*' keys must be removed from js/main.js")
+        """F4: translation dictionaries must not contain 'nav.tour' or 'tour.banner_' keys."""
+        for lang, words in read_dictionaries().items():
+            self.assertNotIn("nav.tour", words, f"'nav.tour' key must be removed from {lang}.json")
+            self.assertFalse([k for k in words if k.startswith("tour.banner_")], f"'tour.banner_*' keys must be removed from {lang}.json")
 
     # -------------------------------------------------------------------------
     # Feature 5: Sitemap Validation (M2)
@@ -225,18 +239,13 @@ class TestTier1Contracts(unittest.TestCase):
         self.assertGreater(len(loc_elements), 0, "sitemap.xml must define at least one <loc>")
         for loc in loc_elements:
             url = (loc.text or "").strip()
-            # Extract path from URL e.g. https://khujand-museum.tj/pages/history.html -> pages/history.html
-            match = re.search(r'https?://[^/]+/(.*)$', url)
-            rel_path = match.group(1) if match else url.lstrip('/')
-            if not rel_path or rel_path == "":
-                rel_path = "index.html"
-            local_target = PROJECT_ROOT / rel_path
+            local_target = sitemap_target(url)
             self.assertTrue(local_target.exists(), f"Sitemap URL {url} resolves to non-existent file {local_target}")
 
     def test_t1_f25_sitemap_xml_contains_all_canonical_routes(self):
         """F5: sitemap.xml contains all 6 canonical site routes."""
         content = read_file_text("sitemap.xml")
-        expected_pages = ["expositions.html", "history.html", "events.html", "gallery.html", "contacts.html"]
+        expected_pages = ["/pages/expositions<", "/pages/history<", "/pages/events<", "/pages/gallery<", "/pages/contacts<"]
         for p in expected_pages:
             self.assertIn(p, content, f"sitemap.xml must include {p}")
 
@@ -303,17 +312,16 @@ class TestTier1Contracts(unittest.TestCase):
         self.assertIn("applyLanguage", js_text, "js/main.js must define applyLanguage function")
 
     def test_t1_f34_main_js_top_contacts_keys_lack_flat_emojis(self):
-        """F7: js/main.js Russian dictionary top.address, top.phone, top.hours do not include flat emojis."""
-        js_text = read_file_text("js/main.js")
-        # Matches e.g. "top.phone": "📞 +992..."
-        self.assertNotRegex(js_text, r'"top\.phone"\s*:\s*"[📞]', "top.phone translation string must not include flat emoji")
-        self.assertNotRegex(js_text, r'"top\.address"\s*:\s*"[📍]', "top.address translation string must not include flat emoji")
+        """F7: top.address and top.phone do not include flat emojis in any language."""
+        for lang, words in read_dictionaries().items():
+            self.assertNotIn("📞", words["top.phone"], f"{lang}: top.phone must not include flat emoji")
+            self.assertNotIn("📍", words["top.address"], f"{lang}: top.address must not include flat emoji")
 
     def test_t1_f35_multilingual_dictionaries_avoid_raw_emojis(self):
-        """F7: Multilingual dictionaries in js/main.js do not embed raw emojis in nav keys."""
-        js_text = read_file_text("js/main.js")
-        self.assertNotRegex(js_text, r'"nav\.home"\s*:\s*"[🏛️🏰]', "nav.home must not embed flat emojis")
-        self.assertNotRegex(js_text, r'"nav\.tickets"\s*:\s*"[🎫]', "nav.tickets must not embed flat emojis")
+        """F7: Multilingual dictionaries do not embed raw emojis in nav keys."""
+        for lang, words in read_dictionaries().items():
+            self.assertNotRegex(words["nav.home"], r'[🏛🏰]', f"{lang}: nav.home must not embed flat emojis")
+            self.assertNotIn("🎫", words["nav.tickets"], f"{lang}: nav.tickets must not embed flat emojis")
 
     # -------------------------------------------------------------------------
     # Feature 8: 4-Epoch WebGL Scroll-World (M4)
@@ -383,12 +391,12 @@ class TestTier1Contracts(unittest.TestCase):
         self.assertTrue(video_path.exists(), "videos/flythrough-epochs.mp4 must exist")
         self.assertGreater(video_path.stat().st_size, 1024 * 1024, "flythrough video must be valid size > 1MB")
 
-    def test_t1_f45_scroll_world_declares_procedural_mesh_triangles_budget(self):
-        """F9: js/scroll-world.js defines procedural mesh generation within low polygon budget."""
-        if file_exists("js/scroll-world.js"):
-            sw_text = read_file_text("js/scroll-world.js")
-            has_geometry = ("buffergeometry" in sw_text.lower() or "boxgeometry" in sw_text.lower() or "mesh" in sw_text.lower())
-            self.assertTrue(has_geometry, "js/scroll-world.js must define procedural geometries")
+    def test_t1_f45_scroll_world_stage_is_pinned_by_css(self):
+        """F9: the stage is pinned with position: sticky, and nothing on the way up breaks sticky."""
+        css_text = read_file_text("css/style.css")
+        self.assertRegex(css_text, r'\.sw-stage\s*\{[^}]*position:\s*sticky', ".sw-stage must be sticky")
+        body_rule = re.search(r'^body\s*\{([^}]*)\}', css_text, re.M).group(1)
+        self.assertNotRegex(body_rule, r'overflow(-x)?:\s*hidden', "overflow: hidden on body breaks position: sticky")
 
     # -------------------------------------------------------------------------
     # Feature 10: 60 FPS WebGL Performance Optimization (M4)
