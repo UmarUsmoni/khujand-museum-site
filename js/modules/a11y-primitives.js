@@ -137,8 +137,9 @@ export function bindRovingGroup(container, options = {}) {
   }
 
   const inferredAttr =
-    options.stateAttr ||
-    (initialItems[0].getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-selected');
+    options.stateAttr !== undefined
+      ? options.stateAttr
+      : (initialItems[0].getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-selected');
   const isRadioGroup =
     container.getAttribute('role') === 'radiogroup' || inferredAttr === 'aria-checked';
 

@@ -1,17 +1,15 @@
-import { initI18n } from './modules/i18n.js';
-import { initAccessibleDialogs } from './modules/modal.js';
-import { initAudioGuide } from './modules/audio-guide.js';
-import { initTicketValidation } from './modules/tickets.js';
-import { initMuseumMap } from './modules/map.js';
-import { track } from './modules/analytics.js';
-import { initOfficialExhibits } from './modules/official-exhibits.js';
+import { onLocale } from './modules/i18n.js?v=4.0';
+import { initAccessibleDialogs } from './modules/modal.js?v=4.0';
+import { initAudioGuide } from './modules/audio-guide.js?v=4.0';
+import { initMuseumMap } from './modules/map.js?v=4.0';
+import { track } from './modules/analytics.js?v=4.0';
 import {
   initA11yPrimitives,
   announceStatus,
   syncPressedGroup,
   bindDisclosure,
   bindRovingGroup
-} from './modules/a11y-primitives.js';
+} from './modules/a11y-primitives.js?v=4.0';
 
 window.MuseumApp = { track };
 window.MuseumA11y = {
@@ -21,22 +19,17 @@ window.MuseumA11y = {
   bindDisclosure,
   bindRovingGroup
 };
-document.addEventListener('DOMContentLoaded', () => {
+
+const start = () => {
   initA11yPrimitives();
-  initI18n();
   initAccessibleDialogs();
   initAudioGuide();
-  initTicketValidation();
   initMuseumMap();
-  initOfficialExhibits();
-  const nav = document.querySelector('.nav-links');
-  if (nav && !nav.querySelector('.mobile-lang-switch')) {
-    const switcher = document.createElement('div');
-    switcher.className = 'mobile-lang-switch';
-    switcher.setAttribute('aria-label', 'Язык сайта');
-    switcher.innerHTML = ['ru', 'tj', 'en'].map(lang => `<button type="button" data-mobile-lang="${lang}">${lang.toUpperCase()}</button>`).join('');
-    switcher.addEventListener('click', event => { const lang = event.target.closest('[data-mobile-lang]')?.dataset.mobileLang; if (lang) document.querySelector(`.lang-switch a[data-lang="${lang}"]`)?.click(); });
-    nav.appendChild(switcher);
-  }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
-});
+  onLocale(event => track('language', { lang: event.detail.lang }));
+};
+if (document.readyState === 'complete') start();
+else window.addEventListener('DOMContentLoaded', start);
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline mode is unavailable:', error)));
+}

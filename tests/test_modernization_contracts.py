@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import re
 
 ROOT = Path(__file__).parents[1]
 
@@ -8,8 +9,13 @@ def test_pwa_assets_and_audio_cache_entries_exist():
     manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
     assert manifest['display'] == 'standalone'
     service_worker = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    for path in ('/index.html', '/pages/contacts.html', '/voices/rus.mp3', '/voices/taj.mp3', '/voices/eng.mp3'):
-        assert path in service_worker
+    pages = json.loads(re.search(r'const PAGES = (\[.*?\]);', service_worker).group(1).replace("'", '"'))
+    assert len(pages) == len(set(pages)) == 6  # one duplicate makes cache.addAll reject the whole install
+    for page in pages:
+        assert (ROOT / (f'{page[1:]}.html' if page != '/' else 'index.html')).exists()
+    # voice tracks are streamed in ranges, so the worker must leave them alone
+    assert 'voices' in re.search(r'const MEDIA = (.*);', service_worker).group(1)
+    assert all((ROOT / 'voices' / f'{name}.mp3').exists() for name in ('rus', 'taj', 'eng'))
 
 
 def test_modular_entrypoint_and_locales_are_present():
