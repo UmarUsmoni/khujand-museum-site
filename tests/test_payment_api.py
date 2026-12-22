@@ -17,18 +17,22 @@ import hmac
 import hashlib
 import unittest
 import subprocess
-from datetime import datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
-def get_valid_future_date() -> str:
-    """Return a valid upcoming non-Monday YYYY-MM-DD date within the 90-day booking window."""
-    target = datetime.now() + timedelta(days=3)
-    while target.weekday() == 0:  # Skip Mondays to avoid last-Monday sanitation day
-        target += timedelta(days=1)
-    return target.strftime("%Y-%m-%d")
+def next_open_day(days=10):
+    """A date inside the 90-day booking window that is not the closed last Monday of a month."""
+    day = date.today() + timedelta(days=days)
+    while day.weekday() == 0 and (day + timedelta(days=7)).month != day.month:
+        day += timedelta(days=1)
+    return day.isoformat()
+
+
+BOOKING_DATE = next_open_day()
+get_valid_future_date = next_open_day
 
 # Shared JavaScript runner to invoke Vercel serverless functions in Node.js
 NODE_RUNNER_SCRIPT = r"""
@@ -150,7 +154,7 @@ class TestCheckoutPricingAndCalculation(unittest.TestCase):
 
     def setUp(self):
         self.default_order = {
-            "date": get_valid_future_date(),
+            "date": BOOKING_DATE,
             "slot": "11:00 - 13:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "addons": {"audio": False, "photo": False},
@@ -229,7 +233,7 @@ class TestCheckoutValidationAndNegativeCases(unittest.TestCase):
 
     def setUp(self):
         self.base_order = {
-            "date": get_valid_future_date(),
+            "date": BOOKING_DATE,
             "slot": "11:00 - 13:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Фарогат Исмоилова", "email": "farogat@example.tj", "phone": "+992925556677"},
@@ -322,7 +326,7 @@ class TestSandboxCardProcessingAndGatewayEmulation(unittest.TestCase):
 
     def setUp(self):
         self.base_order = {
-            "date": get_valid_future_date(),
+            "date": BOOKING_DATE,
             "slot": "11:00 - 13:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Комрон Солиев", "email": "komron@example.tj", "phone": "+992927778899"},
@@ -422,7 +426,7 @@ class TestVerifyPaymentAPI(unittest.TestCase):
         """Settled PAID order created via checkout can be verified with its bookingNumber and signature."""
         # 1. Create order in explicit sandbox mode
         checkout_order = {
-            "date": get_valid_future_date(),
+            "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 2, "student": 0, "child": 0},
             "buyer": {"name": "Ситора Рахимова", "email": "sitora@example.tj", "phone": "+992923334455"},
@@ -451,7 +455,7 @@ class TestVerifyPaymentAPI(unittest.TestCase):
         """Valid bookingNumber with tampered signature must return HTTP 400 INVALID_SIGNATURE."""
         # 1. Create PAID order in explicit sandbox mode
         checkout_order = {
-            "date": get_valid_future_date(),
+            "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Хуршед", "email": "kh@example.tj", "phone": "+992921112233"}
@@ -589,7 +593,7 @@ class TestSendTicketAPI(unittest.TestCase):
             "bookingNumber": "KS-2026-9999",
             "email": "buyer@example.tj",
             "buyerName": "Шерзод Шарипов",
-            "date": "2026-10-25",
+            "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "amount": 10.0
         }
