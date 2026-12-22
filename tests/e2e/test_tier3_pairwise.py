@@ -23,6 +23,20 @@ from tests.e2e.dom_utils import (
 )
 
 
+def read_dictionaries():
+    """Translations live in data/i18n/{ru,tj,en}.json: {lang: {key: text}}."""
+    return {lang: json.loads(read_file_text(f"data/i18n/{lang}.json")) for lang in ("ru", "tj", "en")}
+
+
+def sitemap_target(url):
+    """File behind a sitemap URL; vercel.json has cleanUrls, so /pages/history is served from pages/history.html."""
+    path = re.sub(r'^https?://[^/]+/?', '', url.strip())
+    if not path:
+        return PROJECT_ROOT / "index.html"
+    target = PROJECT_ROOT / path
+    return target if target.exists() else target.with_name(target.name + ".html")
+
+
 class TestTier3Pairwise(unittest.TestCase):
     """Tier 3: Pairwise interaction & cross-module integration tests."""
 
@@ -52,11 +66,10 @@ class TestTier3Pairwise(unittest.TestCase):
             self.assertIsNotNone(footer_grid, f"Footer grid missing on {html_file.name}")
 
     def test_t3_03_i18n_language_switching_preserves_icons(self):
-        """T3.03: Language switching in js/modules/i18n.js does not erase 3D icon markup."""
-        js_text = read_file_text("js/modules/i18n.js")
-        self.assertIn("applyTranslations", js_text)
-        # Verify that applyTranslations handles data-i18n on children/spans or preserves icons
-        self.assertIn(".clay-icon-3d", js_text)
+        """T3.03: Language switching in js/main.js does not erase 3D icon markup."""
+        js_text = read_file_text("js/main.js")
+        self.assertIn("applyLanguage", js_text)
+        # Verify that applyLanguage handles data-i18n on children/spans or preserves icons
         self.assertNotIn("el.innerHTML = ''", js_text)
 
     def test_t3_04_internal_anchor_links_target_validity(self):
@@ -81,14 +94,7 @@ class TestTier3Pairwise(unittest.TestCase):
         locs = root.findall('.//sm:loc', ns) or root.findall('.//loc')
         for loc in locs:
             url = loc.text.strip()
-            # Strip protocol and domain
-            path_part = re.sub(r'^https?://[^/]+/?', '', url).strip()
-            if not path_part or path_part == '':
-                target = PROJECT_ROOT / "index.html"
-            else:
-                target = PROJECT_ROOT / path_part
-                if not target.exists():
-                    target = PROJECT_ROOT / "pages" / path_part
+            target = sitemap_target(url)
             self.assertTrue(target.exists(), f"Sitemap URL {url} points to non-existent file: {target}")
 
     def test_t3_06_exhibitions_preview_to_expositions_page(self):

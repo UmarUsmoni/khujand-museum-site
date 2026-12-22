@@ -23,6 +23,20 @@ from tests.e2e.dom_utils import (
 )
 
 
+def read_dictionaries():
+    """Translations live in data/i18n/{ru,tj,en}.json: {lang: {key: text}}."""
+    return {lang: json.loads(read_file_text(f"data/i18n/{lang}.json")) for lang in ("ru", "tj", "en")}
+
+
+def sitemap_target(url):
+    """File behind a sitemap URL; vercel.json has cleanUrls, so /pages/history is served from pages/history.html."""
+    path = re.sub(r'^https?://[^/]+/?', '', url.strip())
+    if not path:
+        return PROJECT_ROOT / "index.html"
+    target = PROJECT_ROOT / path
+    return target if target.exists() else target.with_name(target.name + ".html")
+
+
 class TestTier2BVA(unittest.TestCase):
     """Tier 2: Boundary Value Analysis and Edge Case tests."""
 
@@ -47,7 +61,14 @@ class TestTier2BVA(unittest.TestCase):
             doc = parse_html_file(str(html_file))
             for img in doc.find_all(tag="img"):
                 alt = img.get_attr("alt")
-                self.assertTrue(alt and alt.strip(), f"Empty or missing alt attribute on img in {html_file.name}: {img}")
+                self.assertIsNotNone(alt, f"Missing alt attribute on img in {html_file.name}: {img}")
+                if not alt.strip():
+                    # alt="" is right only for a decorative image that stands next to its text
+                    node = img.parent
+                    while node and not node.text.strip():
+                        node = node.parent
+                    near = bool(node) and node.tag not in ("body", "main", "html")
+                    self.assertTrue(near, f"Image without alt and without text next to it in {html_file.name}: {img}")
 
     def test_t2_f03_img_tags_specify_loading_lazy(self):
         """F1 BVA: Non-hero content images must declare loading='lazy' for performance."""
@@ -76,7 +97,7 @@ class TestTier2BVA(unittest.TestCase):
                 src = img.get_attr("src", "")
                 if src and not src.startswith("http") and not src.startswith("data:"):
                     # Resolve relative to HTML file directory
-                    resolved = (html_file.parent / src).resolve()
+                    resolved = (html_file.parent / src.split("?")[0]).resolve()
                     self.assertTrue(resolved.exists(), f"Broken image path in {html_file.name}: {src} -> {resolved}")
 
     # -------------------------------------------------------------------------
@@ -292,9 +313,10 @@ class TestTier2BVA(unittest.TestCase):
     # Feature 7: Decoupled i18n Icon Rendering (M3)
     # -------------------------------------------------------------------------
     def test_t2_f31_no_empty_translation_values(self):
-        """F7 BVA: js/main.js translation dictionary keys do not have empty string values."""
-        js_text = read_file_text("js/main.js")
-        self.assertNotRegex(js_text, r'"[a-zA-Z0-9_.]+"\s*:\s*""', "Found empty string translation value in main.js")
+        """F7 BVA: translation dictionaries have no empty values."""
+        for lang, words in read_dictionaries().items():
+            self.assertGreater(len(words), 300, f"{lang}.json looks incomplete")
+            self.assertEqual([k for k, v in words.items() if not v.strip()], [], f"Empty translations in {lang}.json")
 
     def test_t2_f32_translations_handle_special_characters(self):
         """F7 BVA: Translation values properly escape quotes and special characters."""
@@ -303,15 +325,13 @@ class TestTier2BVA(unittest.TestCase):
         self.assertNotIn('" : undefined', js_text)
 
     def test_t2_f33_multilingual_dictionary_key_parity(self):
-        """F7 BVA: Key sets for nav items and scroll-world exist across ru, tj, and en JSON dictionaries."""
-        import json
-        dicts = {
-            lang: json.loads(read_file_text(f"data/i18n/{lang}.json"))
-            for lang in ("ru", "tj", "en")
-        }
-        for key in ["nav.home", "nav.exhibitions", "nav.history", "nav.events", "nav.gallery", "nav.contacts", "scrollworld.badge", "scrollworld.title", "scrollworld.hint"]:
-            for lang, data in dicts.items():
-                self.assertIn(key, data, f"Translation key '{key}' must exist in data/i18n/{lang}.json")
+        """F7 BVA: ru, tj and en have the same keys, and every key used in HTML is translated."""
+        words = read_dictionaries()
+        self.assertEqual(set(words["ru"]), set(words["tj"]))
+        self.assertEqual(set(words["ru"]), set(words["en"]))
+        for html_file in get_all_html_files():
+            used = re.findall(r'data-i18n(?:-[a-z]+)?="([^"]+)"', html_file.read_text(encoding="utf-8"))
+            self.assertEqual(sorted(set(used) - set(words["ru"])), [], f"Untranslated keys in {html_file.name}")
 
     def test_t2_f34_language_switcher_exact_three_locales(self):
         """F7 BVA: .lang-switch container contains exactly 3 language buttons (RU, TJ, EN)."""
@@ -337,12 +357,13 @@ class TestTier2BVA(unittest.TestCase):
             has_scroll_bounds = ("400vh" in sw_text or "400vh" in css_text or "300vh" in sw_text or "300vh" in css_text or "pin" in sw_text)
             self.assertTrue(has_scroll_bounds, "Scroll-world pinning distance must be bounded")
 
-    def test_t2_f37_scroll_world_webgl_context_loss_handling(self):
-        """F8 BVA: js/scroll-world.js handles or mentions webglcontextlost event."""
-        if file_exists("js/scroll-world.js"):
-            sw_text = read_file_text("js/scroll-world.js")
-            has_context_handling = ("webglcontextlost" in sw_text or "webgl" in sw_text)
-            self.assertTrue(has_context_handling)
+    def test_t2_f37_scroll_world_works_without_video(self):
+        """F8 BVA: if the video cannot load, every epoch still has a picture."""
+        sw_text = read_file_text("js/scroll-world.js")
+        self.assertIn(".catch(", sw_text, "A failed video download must be handled")
+        doc = parse_html_file("index.html")
+        stills = [img for img in doc.find_all(tag="img") if img.has_class("sw-still")]
+        self.assertEqual(len(stills), 4, "Each epoch needs a still image")
 
     def test_t2_f38_scroll_world_window_resize_handler(self):
         """F8 BVA: js/scroll-world.js updates camera aspect on window resize."""
@@ -369,11 +390,13 @@ class TestTier2BVA(unittest.TestCase):
     # -------------------------------------------------------------------------
     # Feature 9: Zero-Video Procedural 3D World (M4)
     # -------------------------------------------------------------------------
-    def test_t2_f41_mesh_triangle_budget_upper_bound(self):
-        """F9 BVA: Procedural geometry declared triangle count stays <= 25,000."""
-        if file_exists("js/scroll-world.js"):
-            sw_text = read_file_text("js/scroll-world.js")
-            self.assertTrue("geometry" in sw_text.lower(), "Procedural geometry must be used")
+    def test_t2_f41_particle_budget_upper_bound(self):
+        """F9 BVA: particle counts stay small (<= 60 on phones, <= 150 on desktop)."""
+        sw_text = read_file_text("js/scroll-world.js")
+        match = re.search(r'count\s*=\s*compact\s*\?\s*(\d+)\s*:\s*(\d+)', sw_text)
+        self.assertIsNotNone(match, "Particle budget must be declared")
+        self.assertLessEqual(int(match.group(1)), 60)
+        self.assertLessEqual(int(match.group(2)), 150)
 
     def test_t2_f42_procedural_texture_dimensions_power_of_two(self):
         """F9 BVA: Procedural textures generated on canvas use power-of-two dimensions."""
@@ -532,10 +555,10 @@ class TestTier2BVA(unittest.TestCase):
         self.assertTrue(has_pointer_query)
 
     def test_t2_f64_tilt_reset_on_mouse_leave(self):
-        """F13 BVA: js/animations.js resets transform matrix on mouseleave."""
+        """F13 BVA: js/animations.js resets the transform when the pointer leaves."""
         if file_exists("js/animations.js"):
             anim_text = read_file_text("js/animations.js")
-            self.assertIn("mouseleave", anim_text)
+            self.assertRegex(anim_text, r"mouseleave|pointerleave")
 
     def test_t2_f65_cards_have_preserve_3d_property(self):
         """F13 BVA: Cards or container declare transform-style: preserve-3d."""

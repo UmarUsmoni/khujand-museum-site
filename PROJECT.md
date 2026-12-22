@@ -1,13 +1,14 @@
 # Project: Historical Museum of Sughd Region (Khujand Fortress) Website Modernization
 
 ## Architecture
-- **Platform**: High-performance static web application (HTML5, modern CSS3, vanilla ES6+, WebGL via Three.js r128, GSAP 3.12 ScrollTrigger).
+- **Platform**: High-performance static web application (HTML5, modern CSS3, vanilla ES6+, no runtime libraries).
 - **Directory Layout**:
   - `index.html`: Main landing page with Hero, About, 3D Scroll-World, Exhibitions, Highlights, Timeline, Gallery preview, Visit info, Map, CTA, Footer.
   - `pages/`: Sub-pages (`expositions.html`, `history.html`, `events.html`, `gallery.html`, `contacts.html`). Note: `pages/virtual-tour.html` removed in M2.
   - `css/style.css`: Primary stylesheet with design tokens, layout grids, cards, responsive breakpoints, and animations.
-  - `js/main.js`: Core client controller (i18n translation, audio player, QR ticket generator, gallery filters, modals).
-  - `js/scroll-world.js`: Standalone interactive 3D WebGL / GSAP Scroll-World module for the 4 historical epochs.
+  - `js/main.js`: Core client controller (i18n, audio guide, image viewer, gallery filters, events).
+  - `js/scroll-world.js`: Pinned epoch journey: scrubbed video, 2D-canvas particles and CSS 3D numerals for the 4 historical epochs.
+  - `js/booking.js`: Demo ticket form, sandbox cards and QR pass (contacts page only).
   - `js/animations.js`: Standalone professional animation module (3D tilt cards, specular glare, magnetic buttons, parallax).
   - `images/`: Local media assets hierarchy (`exhibits/`, `fortress/`, `highlights/`, `icons/`).
   - `scripts/auto_improve.py`: Zero-dependency Python 3.13 GAN-style auto-improvement engine for historical texts and 3D prompts.
@@ -65,8 +66,8 @@
 
 ### 3D Scroll-World Container (`index.html` ↔ `js/scroll-world.js`)
 - Container ID: `#scroll-world` inserted between `</section><!-- /about -->` and `<section class="exhibitions" id="exhibitions">`.
-- Canvas API: Three.js WebGLRenderer mounted inside `#scroll-world-canvas`.
-- GSAP ScrollTrigger timeline pins `#scroll-world` over a scroll distance of `400vh` transitioning through eras 1, 2, 3, and 4.
+- `#scroll-world-video` is scrubbed by scroll; `#scroll-world-canvas` draws perspective particles with the 2D API.
+- `.sw-stage` is pinned with `position: sticky` over a scroll distance of `400vh` (`300vh` on phones). No ancestor may have `overflow: hidden`.
 - Performance: When `#scroll-world` is outside viewport, `IntersectionObserver` halts `requestAnimationFrame`.
 
 ### 3D Icons (`images/icons/` & CSS ↔ HTML / `js/main.js`)
@@ -99,13 +100,13 @@
 - Interactive card inputs: Luhn algorithm check, 16-digit space formatting, MM/YY expiry check, CVC 3-digit mask.
 - Security badges: 256-bit SSL encryption, 3D-Secure badge, zero flat Unicode emojis.
 - Confirmation Modal `#ticketModal`: Status pill "ОПЛАЧЕНО", order code `KS-2026-XXXX`, SHA-256 signature, QR canvas, native `#downloadTicketPdfBtn` and `#downloadTicketPngBtn`.
-- i18n Dictionary: Complete parity across RU, TJ, EN in `js/main.js` and `data/i18n/`. Companion `<span>` for all `.clay-icon-3d` labels.
+- i18n Dictionary: Complete parity across RU, TJ, EN in `data/i18n/*.json`. Companion `<span>` for all `.clay-icon-3d` labels.
 
 ## Code Layout
 - HTML root: `d:/Mysite1/index.html`
 - Subpages: `d:/Mysite1/pages/`
 - Styles: `d:/Mysite1/css/style.css`
-- Scripts: `d:/Mysite1/js/main.js`, `d:/Mysite1/js/scroll-world.js`, `d:/Mysite1/js/animations.js`, `d:/Mysite1/js/modules/`, `d:/Mysite1/js/vendor/`
+- Scripts: `d:/Mysite1/js/main.js`, `d:/Mysite1/js/scroll-world.js`, `d:/Mysite1/js/animations.js`, `d:/Mysite1/js/booking.js`, `d:/Mysite1/js/modules/`
 - Serverless Functions: `d:/Mysite1/api/checkout.js`, `d:/Mysite1/api/verify-payment.js`, `d:/Mysite1/api/webhook.js`, `d:/Mysite1/api/send-ticket.js`
 - Environment Config: `d:/Mysite1/.env.example`, `d:/Mysite1/.env`
 - Images: `d:/Mysite1/images/{exhibits,fortress,highlights,icons}/`
