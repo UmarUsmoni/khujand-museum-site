@@ -17,19 +17,22 @@ import hmac
 import hashlib
 import unittest
 import subprocess
+from datetime import date, timedelta
 from pathlib import Path
-from datetime import datetime, timedelta
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 TEST_SIGNING_SECRET = "test_ticket_signing_secret_32_bytes_min_0123456789abcdef"
 
 
-def get_valid_future_date() -> str:
-    """Return a valid future non-Monday date (YYYY-MM-DD) within the 90-day booking horizon."""
-    target = datetime.now() + timedelta(days=2)
-    while target.weekday() == 0:  # Skip Mondays (avoid last Monday sanitation day)
-        target += timedelta(days=1)
-    return target.strftime("%Y-%m-%d")
+def next_open_day(days=10):
+    """A date inside the 90-day booking window that is not the closed last Monday of a month."""
+    day = date.today() + timedelta(days=days)
+    while day.weekday() == 0 and (day + timedelta(days=7)).month != day.month:
+        day += timedelta(days=1)
+    return day.isoformat()
+
+
+BOOKING_DATE = next_open_day()
 
 # Shared JavaScript runner to invoke Vercel serverless functions in Node.js
 NODE_RUNNER_SCRIPT = r"""
@@ -155,9 +158,8 @@ class TestCheckoutPricingAndCalculation(unittest.TestCase):
     """Test authoritative server-side pricing in /api/checkout.js."""
 
     def setUp(self):
-        self.valid_date = get_valid_future_date()
         self.default_order = {
-            "date": self.valid_date,
+            "date": BOOKING_DATE,
             "slot": "11:00 - 13:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "addons": {"audio": False, "photo": False},
@@ -235,9 +237,8 @@ class TestCheckoutValidationAndNegativeCases(unittest.TestCase):
     """Test boundary validation, negative values, and security defense in /api/checkout.js."""
 
     def setUp(self):
-        self.valid_date = get_valid_future_date()
         self.base_order = {
-            "date": self.valid_date,
+            "date": BOOKING_DATE,
             "slot": "11:00 - 13:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Фарогат Исмоилова", "email": "farogat@example.tj", "phone": "+992925556677"},
@@ -342,9 +343,8 @@ class TestSandboxCardProcessingAndGatewayEmulation(unittest.TestCase):
     """Test sandbox card emulation, decline triggers, and zero-key fallback."""
 
     def setUp(self):
-        self.valid_date = get_valid_future_date()
         self.base_order = {
-            "date": self.valid_date,
+            "date": BOOKING_DATE,
             "slot": "11:00 - 13:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Комрон Солиев", "email": "komron@example.tj", "phone": "+992927778899"},
@@ -442,10 +442,9 @@ class TestVerifyPaymentAPI(unittest.TestCase):
 
     def test_verify_payment_for_cached_order(self):
         """Order created via checkout can be verified with its bookingNumber and signature."""
-        valid_date = get_valid_future_date()
         # 1. Create order
         checkout_order = {
-            "date": valid_date,
+            "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 2, "student": 0, "child": 0},
             "buyer": {"name": "Ситора Рахимова", "email": "sitora@example.tj", "phone": "+992923334455"},
@@ -470,10 +469,9 @@ class TestVerifyPaymentAPI(unittest.TestCase):
 
     def test_verify_payment_tampered_signature_rejected(self):
         """Valid bookingNumber with tampered signature must return HTTP 400 INVALID_SIGNATURE."""
-        valid_date = get_valid_future_date()
         # 1. Create order
         checkout_order = {
-            "date": valid_date,
+            "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Хуршед", "email": "kh@example.tj", "phone": "+992921112233"}
@@ -510,7 +508,7 @@ class TestVerifyPaymentAPI(unittest.TestCase):
                 query={
                     "bookingNumber": "KS-2026-AUDIT1",
                     "amount": "500",
-                    "date": get_valid_future_date(),
+                    "date": BOOKING_DATE,
                     "signature": forged_sig
                 },
                 env_vars=env_override
@@ -521,7 +519,6 @@ class TestVerifyPaymentAPI(unittest.TestCase):
 
     def test_verify_payment_rejects_booking_only_signature_offline_and_cached(self):
         """Booking-number-only HMAC signature must be rejected with HTTP 400 INVALID_SIGNATURE."""
-        valid_date = get_valid_future_date()
         # Offline booking-only signature
         booking_only_sig = hmac.new(
             TEST_SIGNING_SECRET.encode("utf-8"),
@@ -534,7 +531,7 @@ class TestVerifyPaymentAPI(unittest.TestCase):
             query={
                 "bookingNumber": "KS-2026-OFFLINE1",
                 "amount": "15.00",
-                "date": valid_date,
+                "date": BOOKING_DATE,
                 "signature": booking_only_sig
             }
         )
@@ -544,7 +541,7 @@ class TestVerifyPaymentAPI(unittest.TestCase):
 
         # Cached order with booking-only signature
         checkout_order = {
-            "date": valid_date,
+            "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Хуршед", "email": "kh@example.tj", "phone": "+992921112233"}
@@ -568,10 +565,9 @@ class TestVerifyPaymentAPI(unittest.TestCase):
 
     def test_verify_payment_offline_requires_amount_and_date(self):
         """Offline verification with signature must reject missing amount or date with HTTP 400."""
-        valid_date = get_valid_future_date()
         sig = hmac.new(
             TEST_SIGNING_SECRET.encode("utf-8"),
-            f"KS-2026-OFFLINE2|10.00|{valid_date}".encode("utf-8"),
+            f"KS-2026-OFFLINE2|10.00|{BOOKING_DATE}".encode("utf-8"),
             hashlib.sha256
         ).hexdigest()[:16].upper()
 
@@ -579,7 +575,7 @@ class TestVerifyPaymentAPI(unittest.TestCase):
         status1, _, body1 = invoke_api(
             "verify-payment.js",
             method="GET",
-            query={"bookingNumber": "KS-2026-OFFLINE2", "date": valid_date, "signature": sig}
+            query={"bookingNumber": "KS-2026-OFFLINE2", "date": BOOKING_DATE, "signature": sig}
         )
         self.assertEqual(status1, 400)
         self.assertFalse(body1.get("valid"))
@@ -597,7 +593,7 @@ class TestVerifyPaymentAPI(unittest.TestCase):
         status3, _, body3 = invoke_api(
             "verify-payment.js",
             method="GET",
-            query={"bookingNumber": "KS-2026-OFFLINE2", "amount": "10.00", "date": valid_date, "signature": sig}
+            query={"bookingNumber": "KS-2026-OFFLINE2", "amount": "10.00", "date": BOOKING_DATE, "signature": sig}
         )
         self.assertEqual(status3, 200)
         self.assertTrue(body3.get("valid"))
@@ -607,7 +603,7 @@ class TestVerifyPaymentAPI(unittest.TestCase):
         status4, _, body4 = invoke_api(
             "verify-payment.js",
             method="GET",
-            query={"bookingNumber": "KS-2026-OFFLINE2", "amount": "50.00", "date": valid_date, "signature": sig}
+            query={"bookingNumber": "KS-2026-OFFLINE2", "amount": "50.00", "date": BOOKING_DATE, "signature": sig}
         )
         self.assertEqual(status4, 400)
         self.assertFalse(body4.get("valid"))
@@ -616,13 +612,13 @@ class TestVerifyPaymentAPI(unittest.TestCase):
         # Full 64-char hex digest (prefix match attempt) must be rejected
         full_hex = hmac.new(
             TEST_SIGNING_SECRET.encode("utf-8"),
-            f"KS-2026-OFFLINE2|10.00|{valid_date}".encode("utf-8"),
+            f"KS-2026-OFFLINE2|10.00|{BOOKING_DATE}".encode("utf-8"),
             hashlib.sha256
         ).hexdigest().upper()
         status5, _, body5 = invoke_api(
             "verify-payment.js",
             method="GET",
-            query={"bookingNumber": "KS-2026-OFFLINE2", "amount": "10.00", "date": valid_date, "signature": full_hex}
+            query={"bookingNumber": "KS-2026-OFFLINE2", "amount": "10.00", "date": BOOKING_DATE, "signature": full_hex}
         )
         self.assertEqual(status5, 400)
         self.assertFalse(body5.get("valid"))
@@ -745,7 +741,7 @@ class TestSendTicketAPI(unittest.TestCase):
             "bookingNumber": "KS-2026-9999",
             "email": "buyer@example.tj",
             "buyerName": "Шерзод Шарипов",
-            "date": "2026-10-25",
+            "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "amount": 10.0
         }

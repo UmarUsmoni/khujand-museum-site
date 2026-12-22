@@ -1,38 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://khujand-museum.com/</loc>
-    <lastmod>2026-10-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://khujand-museum.com/"/>
+    <xhtml:link rel="alternate" hreflang="tg" href="https://khujand-museum.com/?lang=tj"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://khujand-museum.com/?lang=en"/>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://khujand-museum.com/pages/expositions.html</loc>
-    <lastmod>2026-10-14</lastmod>
+    <loc>https://khujand-museum.com/pages/expositions</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://khujand-museum.com/pages/expositions"/>
+    <xhtml:link rel="alternate" hreflang="tg" href="https://khujand-museum.com/pages/expositions?lang=tj"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://khujand-museum.com/pages/expositions?lang=en"/>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://khujand-museum.com/pages/history.html</loc>
-    <lastmod>2026-10-14</lastmod>
+    <loc>https://khujand-museum.com/pages/history</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://khujand-museum.com/pages/history"/>
+    <xhtml:link rel="alternate" hreflang="tg" href="https://khujand-museum.com/pages/history?lang=tj"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://khujand-museum.com/pages/history?lang=en"/>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://khujand-museum.com/pages/events.html</loc>
-    <lastmod>2026-10-14</lastmod>
+    <loc>https://khujand-museum.com/pages/events</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://khujand-museum.com/pages/events"/>
+    <xhtml:link rel="alternate" hreflang="tg" href="https://khujand-museum.com/pages/events?lang=tj"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://khujand-museum.com/pages/events?lang=en"/>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://khujand-museum.com/pages/gallery.html</loc>
-    <lastmod>2026-10-14</lastmod>
+    <loc>https://khujand-museum.com/pages/gallery</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://khujand-museum.com/pages/gallery"/>
+    <xhtml:link rel="alternate" hreflang="tg" href="https://khujand-museum.com/pages/gallery?lang=tj"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://khujand-museum.com/pages/gallery?lang=en"/>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://khujand-museum.com/pages/contacts.html</loc>
-    <lastmod>2026-10-14</lastmod>
+    <loc>https://khujand-museum.com/pages/contacts</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://khujand-museum.com/pages/contacts"/>
+    <xhtml:link rel="alternate" hreflang="tg" href="https://khujand-museum.com/pages/contacts?lang=tj"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://khujand-museum.com/pages/contacts?lang=en"/>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>

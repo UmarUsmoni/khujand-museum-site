@@ -17,6 +17,7 @@ import hmac
 import hashlib
 import unittest
 import subprocess
+from datetime import date, timedelta
 from pathlib import Path
 from datetime import datetime, timedelta
 import calendar
@@ -25,12 +26,16 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 TEST_SIGNING_SECRET = "test_ticket_signing_secret_32_bytes_min_0123456789abcdef"
 
 
-def get_valid_future_date() -> str:
-    """Return a valid future non-Monday date (YYYY-MM-DD) within the 90-day booking horizon."""
-    target = datetime.now() + timedelta(days=2)
-    while target.weekday() == 0:
-        target += timedelta(days=1)
-    return target.strftime("%Y-%m-%d")
+def next_open_day(days=10):
+    """A date inside the 90-day booking window that is not the closed last Monday of a month."""
+    day = date.today() + timedelta(days=days)
+    while day.weekday() == 0 and (day + timedelta(days=7)).month != day.month:
+        day += timedelta(days=1)
+    return day.isoformat()
+
+
+BOOKING_DATE = next_open_day()
+
 
 NODE_RUNNER_SCRIPT = r"""
 const path = require('node:path');
@@ -530,7 +535,7 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
         status, _, body, code, _ = invoke_api(
             "verify-payment.js",
             method="GET",
-            query={"bookingNumber": "KS-2026-8888", "amount": "15.00", "date": get_valid_future_date(), "signature": "FORGED_SIGNATURE"}
+            query={"bookingNumber": "KS-2026-8888", "amount": "15.00", "date": BOOKING_DATE, "signature": "FORGED_SIGNATURE"}
         )
         self.assertEqual(code, 0)
         self.assertEqual(status, 400)
@@ -539,7 +544,7 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
     def test_absent_gateway_env_vars_with_signing_secret(self):
         """Checkout operates in sandbox mode when gateway keys are absent and TICKET_SIGNING_SECRET is configured."""
         payload = {
-            "date": get_valid_future_date(),
+            "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Бахтиёр", "email": "test@example.tj", "phone": "+992921234567"}
@@ -562,9 +567,8 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
 
     def test_unset_signing_secret_fails_closed(self):
         """Both checkout.js and verify-payment.js must fail closed with HTTP 500/503 when TICKET_SIGNING_SECRET is unset."""
-        valid_date = get_valid_future_date()
         payload = {
-            "date": valid_date,
+            "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Бахтиёр", "email": "test@example.tj", "phone": "+992921234567"}
@@ -587,7 +591,7 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
             v_status, _, v_body, v_code, _ = invoke_api(
                 "verify-payment.js",
                 method="GET",
-                query={"bookingNumber": "KS-2026-AUDIT1", "amount": "500", "date": valid_date, "signature": "ABCDEF0123456789"},
+                query={"bookingNumber": "KS-2026-AUDIT1", "amount": "500", "date": BOOKING_DATE, "signature": "ABCDEF0123456789"},
                 env_vars=env_override
             )
             self.assertEqual(v_code, 0)
@@ -596,7 +600,6 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
 
     def test_booking_only_signature_rejected_offline(self):
         """Booking-number-only HMAC signature must be rejected with HTTP 400 INVALID_SIGNATURE."""
-        valid_date = get_valid_future_date()
         booking_only_sig = hmac.new(
             TEST_SIGNING_SECRET.encode("utf-8"),
             b"KS-2026-BOOKING-ONLY",
@@ -608,7 +611,7 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
             query={
                 "bookingNumber": "KS-2026-BOOKING-ONLY",
                 "amount": "500.00",
-                "date": valid_date,
+                "date": BOOKING_DATE,
                 "signature": booking_only_sig
             }
         )
@@ -619,9 +622,8 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
 
     def test_custom_ticket_signing_secret_isolation(self):
         """A custom TICKET_SIGNING_SECRET generates signatures that cannot be verified under a different secret."""
-        valid_date = get_valid_future_date()
         payload = {
-            "date": valid_date,
+            "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Бахтиёр", "email": "test@example.tj", "phone": "+992921234567"}
@@ -639,7 +641,7 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
         v_status, _, v_body, _, _ = invoke_api(
             "verify-payment.js",
             method="GET",
-            query={"bookingNumber": "KS-2026-99999_uncached", "amount": "5.00", "date": valid_date, "signature": sig},
+            query={"bookingNumber": "KS-2026-99999_uncached", "amount": "5.00", "date": BOOKING_DATE, "signature": sig},
             env_vars={"TICKET_SIGNING_SECRET": "different_secret_key_0123456789abcdef0123"}
         )
         self.assertEqual(v_status, 400)

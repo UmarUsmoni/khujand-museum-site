@@ -47,7 +47,7 @@ The test architecture organizes all verification into four orthogonal tiers, ext
 │                        TIER 4: WORKLOAD & STRESS                       │
 │  - Static Code Payload Budget (HTML + CSS + JS <= 350 KB)              │
 │  - Offline Kiosk Media Storage Budget (images/ <= 15 MB)               │
-│  - Procedural WebGL Budget (Mesh Triangles <= 25,000)                  │
+│  - Scroll-World Particle Budget (<= 60 phones, <= 150 desktop)         │
 │  - 60 FPS GPU Compositor Rules (Only transform / opacity animated)     │
 │  - Webhook Replay Attack Protection (>300s timestamp expired)          │
 │  - Zero-Key Sandbox Fallback & Secret Key Leak Guard                   │
