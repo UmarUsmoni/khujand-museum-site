@@ -1,10 +1,15 @@
 import { onLocale } from './modules/i18n.js?v=4.0';
-import { initAccessibleDialogs } from './modules/modal.js?v=4.0';
+import { initAccessibleDialogs, modalController, openDialog, closeDialog } from './modules/modal.js?v=4.0';
 import { initAudioGuide } from './modules/audio-guide.js?v=4.0';
 import { initMuseumMap } from './modules/map.js?v=4.0';
 import { track } from './modules/analytics.js?v=4.0';
 
-window.MuseumApp = { track };
+window.MuseumApp = {
+  track,
+  modal: modalController,
+  openDialog,
+  closeDialog
+};
 
 const start = () => {
   initAccessibleDialogs();

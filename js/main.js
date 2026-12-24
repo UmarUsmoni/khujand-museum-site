@@ -154,21 +154,71 @@ function initHamburger() {
   const nav = document.getElementById('navLinks');
   if (!hamburger || !nav) return;
 
-  const setOpen = (open) => {
-    nav.classList.toggle('open', open);
-    hamburger.classList.toggle('active', open);
-    hamburger.setAttribute('aria-expanded', String(open));
-    document.documentElement.classList.toggle('menu-open', open);
+  const mobileQuery = window.matchMedia('(max-width: 1180px)');
+  const desktopQuery = window.matchMedia('(min-width: 1181px)');
+  const header = document.getElementById('header');
+  const navDialogLabels = {
+    ru: 'Навигационное меню',
+    tj: 'Менюи навигатсия',
+    tg: 'Менюи навигатсия',
+    en: 'Navigation menu'
   };
+  const getNavDialogLabel = () => {
+    const lang = normaliseLanguage(siteLanguage || document.documentElement.lang);
+    return navDialogLabels[lang] || navDialogLabels.ru;
+  };
+  const getModal = () => window.MuseumApp && window.MuseumApp.modal;
+
+  const syncClosedState = () => {
+    hamburger.classList.remove('active');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('menu-open');
+  };
+
+  const setOpen = (open, options = {}) => {
+    const modal = getModal();
+    if (open) {
+      if (modal) {
+        const logo = header ? header.querySelector('.logo') : null;
+        modal.open(nav, {
+          activeClass: 'open',
+          trigger: hamburger,
+          closeOnBackdrop: false,
+          applyDialogSemantics: mobileQuery.matches,
+          ariaLabel: getNavDialogLabel(),
+          inertExtra: logo ? [logo] : [],
+          onOpen: () => {
+            hamburger.classList.add('active');
+            hamburger.setAttribute('aria-expanded', 'true');
+            document.documentElement.classList.add('menu-open');
+          },
+          onClose: syncClosedState
+        });
+      } else {
+        nav.classList.add('open');
+        hamburger.classList.add('active');
+        hamburger.setAttribute('aria-expanded', 'true');
+        document.documentElement.classList.add('menu-open');
+      }
+    } else if (modal && modal.isOpen(nav)) {
+      modal.close(nav, { activeClass: 'open', restoreFocus: options.restoreFocus !== false });
+    } else {
+      nav.classList.remove('open');
+      syncClosedState();
+      if (options.restoreFocus) hamburger.focus();
+    }
+  };
+
   hamburger.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
-  nav.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && nav.classList.contains('open')) {
+  nav.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false, { restoreFocus: false }); });
+  document.addEventListener('click', (event) => {
+    if (nav.classList.contains('open') && !nav.contains(event.target) && !hamburger.contains(event.target)) {
       setOpen(false);
-      hamburger.focus();
     }
   });
-  window.matchMedia('(min-width: 1025px)').addEventListener('change', () => setOpen(false));
+  desktopQuery.addEventListener('change', (event) => {
+    if (event.matches && nav.classList.contains('open')) setOpen(false, { restoreFocus: false });
+  });
 }
 
 function initHeaderScroll() {
@@ -410,20 +460,21 @@ function initDeepZoom() {
     dialog = document.createElement('dialog');
     dialog.className = 'viewer';
     dialog.id = 'deepzoomModal';
+    dialog.setAttribute('aria-labelledby', 'dzTitle');
     dialog.innerHTML = `
       <div class="viewer-stage" id="deepzoomViewport">
         <img id="deepzoomImage" alt="" draggable="false">
         <button type="button" class="viewer-nav viewer-prev" aria-label="←">${ICONS.prev}</button>
         <button type="button" class="viewer-nav viewer-next" aria-label="→">${ICONS.next}</button>
         <div class="viewer-tools">
-          <button type="button" data-zoom="out" data-i18n-aria="dz.out">−</button>
-          <button type="button" data-zoom="reset" data-i18n-aria="dz.reset" id="dzZoomLevel">100%</button>
-          <button type="button" data-zoom="in" data-i18n-aria="dz.in">+</button>
+          <button type="button" data-zoom="out" aria-label="Отдалить" data-i18n-aria="dz.out">−</button>
+          <button type="button" data-zoom="reset" aria-label="Сбросить масштаб" data-i18n-aria="dz.reset" id="dzZoomLevel">100%</button>
+          <button type="button" data-zoom="in" aria-label="Приблизить" data-i18n-aria="dz.in">+</button>
         </div>
       </div>
       <div class="viewer-side">
-        <button type="button" class="viewer-close" data-i18n-aria="a11y.close" autofocus>${ICONS.close}</button>
-        <h3 class="viewer-title"></h3>
+        <button type="button" class="viewer-close" aria-label="Закрыть" data-i18n-aria="a11y.close" autofocus>${ICONS.close}</button>
+        <h3 class="viewer-title" id="dzTitle"></h3>
         <dl class="viewer-meta"></dl>
         <p class="viewer-text"></p>
         <p class="viewer-hint" data-i18n="dz.hint">Колесо мыши или кнопки меняют масштаб, увеличенный снимок можно двигать.</p>
@@ -438,14 +489,21 @@ function initDeepZoom() {
     caption = dialog.querySelector('.viewer-text');
     meta = dialog.querySelector('.viewer-meta');
 
-    dialog.querySelector('.viewer-close').addEventListener('click', () => dialog.close());
+    const closeViewer = () => {
+      if (window.MuseumApp && window.MuseumApp.modal) {
+        window.MuseumApp.modal.close(dialog);
+      } else {
+        dialog.close();
+      }
+    };
+    dialog.querySelector('.viewer-close').addEventListener('click', closeViewer);
     dialog.querySelector('.viewer-prev').addEventListener('click', () => step(-1));
     dialog.querySelector('.viewer-next').addEventListener('click', () => step(1));
     dialog.querySelector('.viewer-tools').addEventListener('click', (event) => {
       const action = event.target.dataset.zoom;
       if (action) setZoom(action === 'in' ? zoom + 0.5 : action === 'out' ? zoom - 0.5 : 1);
     });
-    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) closeViewer(); });
     dialog.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowLeft') step(-1);
       if (event.key === 'ArrowRight') step(1);
@@ -492,7 +550,11 @@ function initDeepZoom() {
   triggers.forEach((trigger) => trigger.addEventListener('click', () => {
     if (!dialog) build();
     show(trigger);
-    dialog.showModal();
+    if (window.MuseumApp && window.MuseumApp.modal) {
+      window.MuseumApp.modal.open(dialog, { trigger, closeOnBackdrop: true });
+    } else {
+      dialog.showModal();
+    }
   }));
 }
 
@@ -546,6 +608,7 @@ function initAudioGuideDock() {
   const dialog = document.createElement('dialog');
   dialog.id = 'audioguideModal';
   dialog.className = 'audioguide-box';
+  dialog.setAttribute('aria-labelledby', 'agModalHeaderTitle');
   dialog.innerHTML = `
     <div class="audioguide-box-header">
       <h3 id="agModalHeaderTitle"></h3>
@@ -673,11 +736,26 @@ function initAudioGuideDock() {
   guideAudio.addEventListener('pause', paintPlayState);
   guideAudio.addEventListener('ended', () => seek(0));
 
+  const openAgModal = (trigger) => {
+    if (window.MuseumApp && window.MuseumApp.modal) {
+      window.MuseumApp.modal.open(dialog, { trigger: trigger || $('agOpenBtn'), closeOnBackdrop: true });
+    } else {
+      dialog.showModal();
+    }
+  };
+  const closeAgModal = () => {
+    if (window.MuseumApp && window.MuseumApp.modal) {
+      window.MuseumApp.modal.close(dialog);
+    } else {
+      dialog.close();
+    }
+  };
+
   $('agPlayBtn').addEventListener('click', toggle);
   $('agModalPlayBtn').addEventListener('click', toggle);
-  $('agOpenBtn').addEventListener('click', () => dialog.showModal());
-  $('closeAgModal').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  $('agOpenBtn').addEventListener('click', () => openAgModal($('agOpenBtn')));
+  $('closeAgModal').addEventListener('click', closeAgModal);
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) closeAgModal(); });
   $('agSkipBack').addEventListener('click', () => { guideAudio.currentTime = Math.max(0, guideAudio.currentTime - 10); });
   $('agSkipForward').addEventListener('click', () => {
     if (guideAudio.duration) guideAudio.currentTime = Math.min(guideAudio.duration - 0.5, guideAudio.currentTime + 10);
@@ -699,15 +777,15 @@ function initAudioGuideDock() {
   });
 
   window.onMuseumLanguageChange = switchVoiceLanguage;
-  window.openAudioGuide = (chapter) => {
+  window.openAudioGuide = (chapter, trigger) => {
     if (typeof chapter === 'number') seek(chapters[chapter].startFrac);
-    dialog.showModal();
+    openAgModal(trigger || (document.activeElement instanceof HTMLElement ? document.activeElement : $('agOpenBtn')));
     play();
   };
   document.querySelectorAll('[data-open-audioguide]').forEach((control) => {
     control.addEventListener('click', (event) => {
       event.preventDefault();
-      window.openAudioGuide();
+      window.openAudioGuide(undefined, control);
     });
   });
 

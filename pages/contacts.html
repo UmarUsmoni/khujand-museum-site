@@ -466,11 +466,11 @@
 </div>
 <audio id="bgMusic" src="../audio/ambient.mp3" loop preload="none"></audio>
 <!-- Ticket pass (demo sample) -->
-<div class="ticket-modal-backdrop" id="ticketModal" aria-label="Электронный пропуск в музей" data-i18n-aria="modal.pass_title">
+<div class="ticket-modal-backdrop" id="ticketModal" role="dialog" aria-modal="true" aria-labelledby="ticketPassTitle">
 <div class="ticket-pass">
 <div class="ticket-pass-header">
 <button type="button" class="ticket-pass-close" id="closeTicketModal" aria-label="Закрыть" data-i18n-aria="a11y.close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-<h2 data-i18n="modal.pass_title">Электронный пропуск в музей</h2>
+<h2 id="ticketPassTitle" data-i18n="modal.pass_title">Электронный пропуск в музей</h2>
 <p data-i18n="modal.pass_sub">Исторический музей Согдийской области • Худжанд</p>
 <p class="ticket-pass-type-badge" data-i18n="modal.demo_badge">Учебный демо-образец</p>
 </div>

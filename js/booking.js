@@ -396,7 +396,7 @@
     return data;
   }
 
-  function showPass(result, amount, dateValue) {
+  function showPass(result, amount, dateValue, trigger) {
     const code = result.bookingCode || result.bookingNumber;
     const parts = [
       counts.adult && `${t('ticket.t_adult', 'Взрослый')} (${counts.adult})`,
@@ -410,7 +410,19 @@
     $('passCodeId').textContent = code;
     $('passSignature').textContent = result.signature ? `SIG: ${result.signature}` : '';
     drawDynamicQr($('ticketQrCanvas'), result.qrData || `DEMO|${code}|${amount.toFixed(2)}|${dateValue}|${result.signature || ''}`);
-    $('ticketModal').classList.add('active');
+    const modalEl = $('ticketModal');
+    if (window.MuseumApp && window.MuseumApp.modal) {
+      window.MuseumApp.modal.open(modalEl, {
+        trigger: trigger || submitButton,
+        activeClass: 'active',
+        closeOnBackdrop: true,
+        onOpen: () => document.documentElement.classList.add('menu-open'),
+        onClose: () => document.documentElement.classList.remove('menu-open')
+      });
+    } else {
+      modalEl.classList.add('active');
+      document.documentElement.classList.add('menu-open');
+    }
   }
 
   /** The API mails a receipt only when SMTP is configured on the server; otherwise it answers with a mock. */
@@ -461,6 +473,7 @@
       payload.cardCvc = card.cvc.value;
     }
 
+    const trigger = event.submitter || (document.activeElement instanceof HTMLElement ? document.activeElement : submitButton);
     submitButton.disabled = true;
     submitButton.classList.add('is-busy');
     try {
@@ -468,7 +481,7 @@
       if (result.declined) showFormAlert(t('ticket.err_declined', 'Тестовый платёж отклонён, как и задумано для этой карты.'));
       else if (result.failed) showFormAlert(t('ticket.err_order', 'Не удалось оформить образец. Проверьте данные и попробуйте ещё раз.'));
       else {
-        showPass(result, amount, dateValue);
+        showPass(result, amount, dateValue, trigger);
         sendReceipt(result, payload, amount);
       }
     } catch (error) {
@@ -483,7 +496,14 @@
 
   /* ================================================================ pass */
   const modal = $('ticketModal');
-  const closePass = () => modal.classList.remove('active');
+  const closePass = () => {
+    if (window.MuseumApp && window.MuseumApp.modal) {
+      window.MuseumApp.modal.close(modal, { activeClass: 'active' });
+    } else {
+      modal.classList.remove('active');
+      document.documentElement.classList.remove('menu-open');
+    }
+  };
   $('closeTicketModal').addEventListener('click', closePass);
   $('saveTicketBtn').addEventListener('click', closePass);
   modal.addEventListener('click', (event) => { if (event.target === modal) closePass(); });
