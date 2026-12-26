@@ -62,7 +62,8 @@ async function keep(addresses) {
 
 self.addEventListener('install', event => {
   const styles = new Set();
-  event.waitUntil(Promise.allSettled(PAGES.map(async path => {
+  const uniquePages = [...new Set(PAGES)];
+  event.waitUntil(Promise.allSettled(uniquePages.map(async path => {
     const response = await fetch(path, { cache: 'no-cache' });
     if (!response.ok) return;
     const html = await response.clone().text();

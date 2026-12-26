@@ -19,5 +19,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const worker = navigator.serviceWorker;
   // first visit, or a new version of the site: the new worker learns what this page consists of and can show it without a connection
   worker.addEventListener('controllerchange', () => worker.controller?.postMessage({ keep: performance.getEntriesByType('resource').map(entry => entry.name) }));
-  window.addEventListener('load', () => worker.register('/sw.js').catch(error => console.warn('Offline mode is unavailable:', error)));
+  const registerServiceWorker = () => navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline mode is unavailable:', error));
+  if (document.readyState === 'complete') registerServiceWorker();
+  else window.addEventListener('load', registerServiceWorker, { once: true });
 }
