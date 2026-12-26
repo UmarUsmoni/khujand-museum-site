@@ -6,6 +6,7 @@
 
 const crypto = require('crypto');
 const { saveOrderToCache } = require('./_order-cache');
+const secret = require('./_secret.js');
 
 // Standard ticket pricing in TJS (authoritative server-side pricing)
 const PRICING = {
@@ -15,9 +16,6 @@ const PRICING = {
   audio: 5.0,     // 5 TJS (Audio Guide)
   photo: 10.0     // 10 TJS (Photo Permit)
 };
-
-// Fallback secret for cryptographic HMAC-SHA256 signing
-const DEFAULT_SIGNING_SECRET = 'khujand-fortress-museum-secret-salt-2026';
 
 // Luhn algorithm check (Mod 10)
 function passesLuhn(cardNumber) {
@@ -322,6 +320,18 @@ module.exports = async function handler(req, res) {
     process.env.PAYMENT_MODE !== 'sandbox'
   );
 
+  // Tickets for real money are never issued without a signature that only this server can make
+  const signingSecret = secret('TICKET_SIGNING_SECRET');
+  if (hasLiveKeys && !signingSecret) {
+    return sendJson(res, 503, {
+      success: false,
+      error: {
+        code: 'SIGNING_NOT_CONFIGURED',
+        message: 'Payments are switched off: TICKET_SIGNING_SECRET is not set on the server.'
+      }
+    });
+  }
+
   // If card number is provided in checkout, apply strict validation
   if (rawCardNumber) {
     if (/[^\d\s\-]/.test(rawCardNumber)) {
@@ -408,12 +418,13 @@ module.exports = async function handler(req, res) {
   const orderId = `ord_${crypto.randomBytes(6).toString('hex')}`;
   const sessionToken = `s_tok_${crypto.randomBytes(12).toString('hex')}`;
 
-  // Cryptographic signature with HMAC-SHA256
-  const signingSecret = process.env.TICKET_SIGNING_SECRET || DEFAULT_SIGNING_SECRET;
+  // Cryptographic signature with HMAC-SHA256. The demo works without a key as well: its ticket then carries
+  // a random code, which nobody can compute and only the stored order confirms.
   const canonicalTicketString = `${bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}`;
-  const hmac = crypto.createHmac('sha256', signingSecret);
-  hmac.update(canonicalTicketString);
-  const signature = hmac.digest('hex').slice(0, 16).toUpperCase();
+  const signature = (signingSecret
+    ? crypto.createHmac('sha256', signingSecret).update(canonicalTicketString).digest('hex').slice(0, 16)
+    : crypto.randomBytes(8).toString('hex')
+  ).toUpperCase();
 
   // QR payloads
   const ticketQr = `${bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}|${signature}`;

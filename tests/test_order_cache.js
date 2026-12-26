@@ -299,12 +299,28 @@ test('non-fatal error handling on invalid cache dir and corrupt JSON files', asy
 test('end-to-end checkout -> verify-payment -> webhook -> offline fallback integration', async (t) => {
   const cacheDir = await makeTempCacheDir();
   const prevCacheDir = process.env.ORDER_CACHE_DIR;
+  const prevSigningSecret = process.env.TICKET_SIGNING_SECRET;
+  const prevWebhookSecret = process.env.WEBHOOK_SECRET;
+  const testSigningSecret = 'test-ticket-signing-secret-order-cache-e2e';
+  const testWebhookSecret = 'test-webhook-secret-order-cache-e2e';
   process.env.ORDER_CACHE_DIR = cacheDir;
+  process.env.TICKET_SIGNING_SECRET = testSigningSecret;
+  process.env.WEBHOOK_SECRET = testWebhookSecret;
   t.after(async () => {
     if (prevCacheDir === undefined) {
       delete process.env.ORDER_CACHE_DIR;
     } else {
       process.env.ORDER_CACHE_DIR = prevCacheDir;
+    }
+    if (prevSigningSecret === undefined) {
+      delete process.env.TICKET_SIGNING_SECRET;
+    } else {
+      process.env.TICKET_SIGNING_SECRET = prevSigningSecret;
+    }
+    if (prevWebhookSecret === undefined) {
+      delete process.env.WEBHOOK_SECRET;
+    } else {
+      process.env.WEBHOOK_SECRET = prevWebhookSecret;
     }
     await fsp.rm(cacheDir, { recursive: true, force: true });
   });
@@ -361,8 +377,7 @@ test('end-to-end checkout -> verify-payment -> webhook -> offline fallback integ
     amount: 13
   };
   const rawWebhookBody = JSON.stringify(webhookPayload);
-  const webhookSecret = process.env.WEBHOOK_SECRET || 'whsec_khujand_museum_mock_webhook_key_9981';
-  const webhookSig = crypto.createHmac('sha256', webhookSecret).update(rawWebhookBody).digest('hex');
+  const webhookSig = crypto.createHmac('sha256', testWebhookSecret).update(rawWebhookBody).digest('hex');
 
   const webhookRes = createMockRes();
   await webhookHandler(

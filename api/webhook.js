@@ -6,9 +6,7 @@
 
 const crypto = require('crypto');
 const { updateOrderStatusInCache } = require('./_order-cache');
-
-// Default fallback secret for webhook signature verification
-const DEFAULT_WEBHOOK_SECRET = 'whsec_khujand_museum_mock_webhook_key_9981';
+const secret = require('./_secret.js');
 
 // Tolerance for replay attacks: 300 seconds (5 minutes)
 const REPLAY_TOLERANCE_MS = 300 * 1000;
@@ -43,6 +41,16 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 405, {
       received: false,
       error: 'Only POST method is allowed for webhook notifications.'
+    });
+  }
+
+  // Without a key nobody can prove that a message comes from the payment service, so none is accepted
+  const webhookSecret = secret('WEBHOOK_SECRET');
+  if (!webhookSecret) {
+    return sendJson(res, 503, {
+      received: false,
+      code: 'WEBHOOK_NOT_CONFIGURED',
+      error: 'Notifications are switched off: WEBHOOK_SECRET is not set on the server.'
     });
   }
 
@@ -124,7 +132,6 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const webhookSecret = process.env.WEBHOOK_SECRET || DEFAULT_WEBHOOK_SECRET;
   let expectedSig = '';
 
     // If Stripe signature scheme (timestamped)
