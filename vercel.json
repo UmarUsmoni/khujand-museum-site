@@ -29,7 +29,7 @@
       ]
     },
     {
-      "source": "/(css|js)/(.*)",
+      "source": "/(css|js|data)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -63,10 +63,11 @@ def test_scroll_world_lifecycle_and_disposal():
     assert "1.0" in text and "1.75" in text, "DPR clamping values (1.0 mobile, 1.75 desktop) missing"
     assert "ctx.setTransform(dpr" in text, "Canvas must be scaled by the clamped DPR"
 
-    # 4. Disposal: listeners, observers and the video blob are released
+    # 4. Disposal: listeners and observers are released
     assert "window.disposeScrollWorld" in text, "Missing public window.disposeScrollWorld API"
     dispose = text[text.index("function dispose()"):]
-    assert "URL.revokeObjectURL" in dispose, "Video blob is never released"
+    voyage = (PROJECT_ROOT / "js" / "world" / "voyage.js").read_text(encoding="utf-8")
+    assert "WEBGL_lose_context" in voyage and "off.abort()" in voyage, "The model never gives its memory back"
     assert dispose.count(".disconnect()") >= 2, "Observers are not disconnected"
     added = set(re.findall(r"window\.addEventListener\('(\w+)'", text))
     removed = set(re.findall(r"window\.removeEventListener\('(\w+)'", dispose))

@@ -1,343 +1,153 @@
 /**
- * Epoch journey: a pinned stage where scrolling flies the camera through four ages of the fortress.
+ * The maquette of the home page: four ages of the fortress on one place.
  *
- * The stage is pinned by CSS (position: sticky inside a 400vh+ section), so there is no scroll library.
- * Layers, back to front: still images -> scrubbed fly-through video -> perspective particles -> year
- * numerals moving along the Z axis -> text and navigation.
- * Without JS, or with prefers-reduced-motion, the section is a plain list of four illustrated cards.
+ * With WebGL 2 the living 3D model takes over (js/pages/home.js and js/world/*). Where that is impossible (old
+ * graphics, data saver, a lost connection) this file tells the same story alone: pictures of the four cities, drawn
+ * one over the other on a flat canvas while the page scrolls. Without JavaScript the pictures stand in the page.
  */
 (function () {
   'use strict';
 
   const section = document.getElementById('scroll-world');
-  if (!section) return;
+  const root = document.getElementById('voyage');
+  if (!section || !root) return;
 
-  const stage = section.querySelector('.sw-stage');
-  const videoEl = document.getElementById('scroll-world-video');
-  const canvas = document.getElementById('scroll-world-canvas');
-  const progressFill = document.getElementById('scroll-world-progress-fill');
-  const tabs = Array.from(section.querySelectorAll('.scroll-world-tab'));
-  const texts = Array.from(section.querySelectorAll('.sw-text'));
-  const stills = Array.from(section.querySelectorAll('.sw-still'));
-  const years = Array.from(section.querySelectorAll('.sw-year'));
-
-  // from/to: share of the scroll where the epoch is "current"; t0/t1: the same span in the video (seconds).
-  // Between epochs the camera covers the transition footage quickly.
+  const stage = root.querySelector('.sw-stage');
   const EPOCHS = [
-    { id: 'sogdiana', from: 0.00, to: 0.20, t0: 0.05, t1: 1.95, anchor: 0.06, dust: [226, 194, 146], density: 0.55, rise: 0 },
-    { id: 'alexandria', from: 0.28, to: 0.46, t0: 2.60, t1: 3.75, anchor: 0.37, dust: [214, 232, 240], density: 0.35, rise: 0 },
-    { id: 'timur', from: 0.54, to: 0.73, t0: 4.35, t1: 6.35, anchor: 0.64, dust: [255, 138, 56], density: 1.00, rise: 0.22 },
-    { id: 'modern', from: 0.81, to: 1.00, t0: 7.00, t1: 8.90, anchor: 0.94, dust: [255, 244, 214], density: 0.25, rise: 0 }
+    { id: 'sogdiana', still: 'era0' },
+    { id: 'alexandria', still: 'era1' },
+    { id: 'timur', still: 'era2' },
+    { id: 'modern', still: 'era3' }
   ];
-
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  const mix = (a, b, k) => a + (b - a) * k;
-  const EASINGS = {
-    'power2.inOut': (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2)
-  };
+  let stop = () => {}; // puts away whatever runs at the moment
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const isCompact = () => window.innerWidth <= 820 || !finePointer;
+  /* ------------------------------------------------------------------ the flat story */
 
-  let live = false;
-  let visible = false;
-  let frame = 0;
-  let lastTime = 0;
-  let progress = 0;             // eased 0..1
-  let currentVideoProgress = 0; // eased position in the video, seconds
-  let activeIndex = -1;
-  let videoReady = false;
-  let videoRequested = false;
-  let videoUrl = '';
-  let pointerX = 0, pointerY = 0, easedX = 0, easedY = 0;
-  let glide = null;             // running "go to epoch" scroll
-
-  /* ------------------------------------------------------------- mapping */
-
-  function rawProgress() {
-    const travel = section.offsetHeight - stage.offsetHeight;
-    return travel > 0 ? clamp(-section.getBoundingClientRect().top / travel, 0, 1) : 0;
-  }
-
-  function videoTimeAt(p) {
-    for (let i = 0; i < EPOCHS.length; i++) {
-      const e = EPOCHS[i];
-      if (p <= e.to) {
-        if (p >= e.from) return mix(e.t0, e.t1, (p - e.from) / (e.to - e.from));
-        const prev = EPOCHS[i - 1];
-        return mix(prev.t1, e.t0, (p - prev.to) / (e.from - prev.to));
-      }
+  function flatStory() {
+    const html = document.documentElement;
+    html.classList.add('no-3d');
+    if (html.classList.contains('is-opening')) { // a link wanted to open the model: its epoch on the page takes over
+      html.classList.remove('is-opening', 'is-exploring');
+      document.getElementById('explorer').hidden = true;
+      document.getElementById(`era-${stage.dataset.epoch}`).scrollIntoView();
     }
-    return EPOCHS[EPOCHS.length - 1].t1;
-  }
+    // a canvas that has tried WebGL cannot be drawn on any more: take a fresh one
+    const old = document.getElementById('scroll-world-canvas');
+    const canvas = old.cloneNode(false);
+    old.replaceWith(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return () => {};
 
-  // -1..0 while the epoch approaches, 0 while it is current, 0..1 while it leaves
-  function phase(i, p) {
-    const e = EPOCHS[i];
-    if (p < e.from) return i === 0 ? 0 : clamp((p - e.from) / (e.from - EPOCHS[i - 1].to), -1, 0);
-    if (p > e.to) return i === EPOCHS.length - 1 ? 0 : clamp((p - e.to) / (EPOCHS[i + 1].from - e.to), 0, 1);
-    return 0;
-  }
-
-  /* --------------------------------------------------------------- video */
-
-  function loadVideo() {
-    if (videoRequested || !videoEl) return;
-    const net = navigator.connection || {};
-    if (net.saveData || /(^|-)2g$/.test(net.effectiveType || '')) return; // the stills carry the scene
-    videoRequested = true;
-    const src = isCompact() ? (videoEl.dataset.srcMobile || videoEl.dataset.src) : videoEl.dataset.src;
-
-    // The whole file is held in memory: seeking is instant and does not depend on Range support.
-    fetch(src)
-      .then((response) => {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.blob();
-      })
-      .then((blob) => new Promise((resolve, reject) => {
-        videoUrl = URL.createObjectURL(blob);
-        videoEl.addEventListener('loadeddata', resolve, { once: true });
-        videoEl.addEventListener('error', () => reject(videoEl.error), { once: true });
-        videoEl.src = videoUrl;
-        videoEl.load();
-      }))
-      .then(() => {
-        // iOS paints seeked frames only after the element has played once
-        const primed = videoEl.play();
-        return primed ? primed.then(() => videoEl.pause(), () => {}) : undefined;
-      })
-      .then(() => {
-        videoReady = true;
-        videoEl.addEventListener('seeked', () => section.classList.add('has-video'), { once: true });
-        videoEl.currentTime = Math.max(0.001, currentVideoProgress);
-      })
-      .catch((error) => {
-        console.warn('Epoch video is unavailable, showing still images:', error);
-      });
-  }
-
-  function syncVideo() {
-    if (!videoReady || videoEl.seeking) return; // one seek at a time, the newest target wins
-    if (Math.abs(videoEl.currentTime - currentVideoProgress) > 0.02) {
-      videoEl.currentTime = currentVideoProgress;
-    }
-  }
-
-  /* ----------------------------------------------------------- particles */
-
-  const ctx = canvas ? canvas.getContext('2d') : null;
-  let width = 0, height = 0, particles = [];
-
-  function resize() {
-    if (!ctx) return;
-    const compact = isCompact();
-    const dpr = compact ? Math.min(window.devicePixelRatio || 1, 1.0) : Math.min(window.devicePixelRatio || 1, 1.75);
-    width = stage.clientWidth;
-    height = stage.clientHeight;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = compact ? 36 : 90;
-    if (particles.length !== count) {
-      particles = Array.from({ length: count }, () => ({
-        x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random(), size: 0.6 + Math.random() * 1.4
-      }));
-    }
-  }
-
-  function drawParticles(delta, speed) {
-    if (!ctx) return;
-    ctx.clearRect(0, 0, width, height);
-
-    // blend colour, density and lift between neighbouring epochs
-    let r = 0, g = 0, b = 0, density = 0, rise = 0, total = 0;
-    EPOCHS.forEach((e, i) => {
-      const w = 1 - Math.abs(phase(i, progress));
-      r += e.dust[0] * w; g += e.dust[1] * w; b += e.dust[2] * w;
-      density += e.density * w; rise += e.rise * w; total += w;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pictures = EPOCHS.map((epoch) => {
+      const picture = new Image();
+      picture.decoding = 'async';
+      picture.onload = () => wake();
+      picture.onerror = () => { picture.onerror = null; picture.src = `images/model/${epoch.still}.webp`; };
+      return picture;
     });
-    total = total || 1;
-    ctx.fillStyle = 'rgb(' + Math.round(r / total) + ',' + Math.round(g / total) + ',' + Math.round(b / total) + ')';
-
-    const forward = (0.03 + speed * 1.6) * delta;
-    for (const dot of particles) {
-      dot.z -= forward;
-      dot.y -= (rise / total) * delta;
-      if (dot.z <= 0.06) dot.z += 0.94;
-      if (dot.z > 1) dot.z -= 0.94;
-      if (dot.y < -1.1) dot.y += 2.2;
-      const scale = 1 / dot.z;
-      const x = width / 2 + (dot.x * width * 0.5 - easedX * 30) * scale;
-      const y = height / 2 + (dot.y * height * 0.5 - easedY * 20) * scale;
-      if (x < -20 || x > width + 20 || y < -20 || y > height + 20) continue;
-      ctx.globalAlpha = clamp((1 - dot.z) * 0.85, 0, 0.8) * (density / total);
-      const radius = Math.min(dot.size * scale * 0.8, 7);
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, 6.2832);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  /* -------------------------------------------------------------- render */
-
-  function setActive(index) {
-    if (index === activeIndex) return;
-    activeIndex = index;
-    section.dataset.epoch = EPOCHS[index].id;
-    tabs.forEach((tab, i) => {
-      tab.classList.toggle('active', i === index);
-      if (i === index) tab.setAttribute('aria-current', 'step');
-      else tab.removeAttribute('aria-current');
-    });
-  }
-
-  function render() {
-    let nearest = 0;
-    EPOCHS.forEach((e, i) => {
-      const ph = phase(i, progress);
-      const away = Math.abs(ph);
-      if (away < Math.abs(phase(nearest, progress))) nearest = i;
-
-      const inside = clamp((progress - e.from) / (e.to - e.from), 0, 1) - 0.5;
-      const near = clamp(1 - away * 2.2, 0, 1); // text is gone before the middle of a transition
-
-      texts[i].style.opacity = near.toFixed(3);
-      texts[i].style.transform = 'perspective(1200px) translate3d(0,' + (-ph * 70).toFixed(1) + 'px,' + (ph * 160).toFixed(0) + 'px)';
-      texts[i].style.visibility = near > 0 ? 'visible' : 'hidden';
-
-      stills[i].style.opacity = (1 - away).toFixed(3);
-      stills[i].style.transform = 'scale(' + (1.05 + inside * 0.06 + Math.max(0, ph) * 0.12).toFixed(4) + ')';
-
-      // the numerals come from the horizon, hang in the scene, then pass the camera
-      const depth = ph < 0 ? ph * 1500 : ph * 720;
-      years[i].style.opacity = (ph < 0 ? clamp(1 + ph * 1.15, 0, 1) : clamp(1 - ph * 1.5, 0, 1)).toFixed(3);
-      years[i].style.transform = 'translate3d(' + (easedX * 26).toFixed(1) + 'px,' + (easedY * 16).toFixed(1) + 'px,' +
-        (depth + inside * 130).toFixed(1) + 'px)';
-    });
-    setActive(nearest);
-
-    if (progressFill) progressFill.style.transform = 'scaleX(' + progress.toFixed(4) + ')';
-    videoEl.style.transform = 'scale(1.04) translate3d(' + (-easedX * 12).toFixed(1) + 'px,' + (-easedY * 8).toFixed(1) + 'px,0)';
-  }
-
-  function tick(now) {
-    frame = requestAnimationFrame(tick);
-    const rawDelta = (now - lastTime) / 1000;
-    const delta = Math.min(rawDelta, 0.1); // after a background tab, continue instead of jumping
-    lastTime = now;
-
-    if (glide) stepGlide(now);
-
-    const target = rawProgress();
-    const before = progress;
-    progress = Math.abs(target - progress) < 0.0002 ? target : mix(progress, target, 1 - Math.exp(-delta * 9));
-    currentVideoProgress = videoTimeAt(progress);
-    easedX = mix(easedX, pointerX, 1 - Math.exp(-delta * 4));
-    easedY = mix(easedY, pointerY, 1 - Math.exp(-delta * 4));
-
-    render();
-    syncVideo();
-    drawParticles(delta, delta > 0 ? (progress - before) / delta : 0);
-  }
-
-  function start() {
-    if (frame || !live) return;
-    lastTime = performance.now();
-    progress = rawProgress(); // entering from an anchor link must not replay the whole flight
-    frame = requestAnimationFrame(tick);
-  }
-
-  function pause() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-  }
-
-  /* ---------------------------------------------------------- navigation */
-
-  function goTo(index) {
-    const travel = section.offsetHeight - stage.offsetHeight;
-    const top = section.getBoundingClientRect().top + window.scrollY + travel * EPOCHS[index].anchor;
-    const distance = Math.abs(top - window.scrollY);
-    glide = {
-      from: window.scrollY,
-      to: top,
-      start: performance.now(),
-      duration: clamp(distance / Math.max(window.innerHeight, 1) * 620, 700, 2200)
+    const load = (k) => {
+      if (pictures[k] && !pictures[k].src) pictures[k].src = `images/model/${EPOCHS[k].still}.avif`;
     };
-    start();
-  }
+    const marks = [
+      ...['hero', 'about'].map((name) => [name, 3]),
+      ...EPOCHS.map((_, k) => [`era${k}`, k]),
+      ['gate', 3]
+    ].map(([name, k]) => ({ el: root.querySelector(`[data-voy="${name}"]`), k })).filter((mark) => mark.el);
 
-  function stepGlide(now) {
-    const k = clamp((now - glide.start) / glide.duration, 0, 1);
-    window.scrollTo({ top: mix(glide.from, glide.to, EASINGS['power2.inOut'](k)), behavior: 'instant' });
-    if (k === 1) glide = null;
-  }
+    let width = 0, height = 0, frame = 0, last = 0, at = 3, visible = false;
 
-  const cancelGlide = () => { glide = null; };
-  const onTab = (event) => goTo(Number(event.currentTarget.dataset.era));
-  const onPointer = (event) => {
-    pointerX = (event.clientX / window.innerWidth) * 2 - 1;
-    pointerY = (event.clientY / window.innerHeight) * 2 - 1;
-  };
+    const resize = () => {
+      const isCompact = window.innerWidth <= 820;
+      const dpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.0 : 1.75);
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      wake();
+    };
+    // which city belongs to the present place of the page: 0..3, in between while one gives way to the next
+    const wanted = () => {
+      const middle = height * 0.6;
+      let found = 3;
+      for (const { el, k } of marks) {
+        const top = el.getBoundingClientRect().top;
+        if (top < middle) found = k;
+      }
+      return found;
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+      const upright = width < height, tablet = width > 760; // the same places as in home.css, .hold .still
+      pictures.forEach((picture, k) => {
+        const strength = clamp(1 - Math.abs(at - k), 0, 1);
+        if (!strength || !picture.naturalWidth) return;
+        const scale = (upright ? (width * (tablet ? 1.22 : 1.68)) / picture.naturalWidth : Math.max((width * 0.74) / picture.naturalWidth, (height * 0.74) / picture.naturalHeight)) * (1 + (1 - strength) * 0.06);
+        const w = picture.naturalWidth * scale, h = picture.naturalHeight * scale;
+        ctx.globalAlpha = strength;
+        ctx.drawImage(picture, upright ? (width - w) / 2 : width * 0.98 - w, upright ? height * (tablet ? 0.30 : 0.23) : height - h, w, h);
+      });
+      ctx.globalAlpha = 1;
+    };
+    const step = (now) => {
+      frame = 0;
+      const rawDelta = (now - (last || now)) / 1000;
+      const delta = Math.min(rawDelta, 0.1); // a tab that slept must not make the picture jump
+      last = now;
+      const goal = wanted(), nearby = Math.round(at);
+      [goal, goal + 1, goal - 1].forEach(load); // the city itself first, then its neighbours in time
+      if (reducedMotion.matches || Math.abs(goal - at) > 1.2) at = goal;
+      else at += (goal - at) * (1 - Math.exp(-delta * 7));
+      if (Math.abs(goal - at) < 0.004) at = goal;
+      draw();
+      stage.dataset.epoch = EPOCHS[nearby].id;
+      if (at !== goal && visible) frame = requestAnimationFrame(step);
+    };
+    function wake() { if (visible && !frame && !document.hidden) { last = 0; frame = requestAnimationFrame(step); } }
 
-  /* ----------------------------------------------------------- lifecycle */
+    const seen = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
+      if (visible) wake(); else { cancelAnimationFrame(frame); frame = 0; }
+    });
+    seen.observe(root);
+    const sized = new ResizeObserver(resize);
+    sized.observe(stage);
+    window.addEventListener('scroll', wake, { passive: true });
+    window.addEventListener('resize', wake, { passive: true });
+    document.addEventListener('visibilitychange', wake);
 
-  const visibility = new IntersectionObserver((entries) => {
-    visible = entries[entries.length - 1].isIntersecting;
-    if (visible) start(); else pause();
-  });
-  const approach = new IntersectionObserver((entries) => {
-    if (entries.some((entry) => entry.isIntersecting)) {
-      approach.disconnect();
-      stills.forEach((img) => { img.loading = 'eager'; });
-      loadVideo();
+    return dispose;
+
+    function dispose() {
+      cancelAnimationFrame(frame);
+      seen.disconnect();
+      sized.disconnect();
+      window.removeEventListener('scroll', wake);
+      window.removeEventListener('resize', wake);
+      document.removeEventListener('visibilitychange', wake);
     }
-  }, { rootMargin: '120% 0px' });
-
-  function enable() {
-    if (live) return;
-    live = true;
-    section.classList.add('is-live');
-    resize();
-    render();
-    tabs.forEach((tab) => tab.addEventListener('click', onTab));
-    window.addEventListener('resize', resize, { passive: true });
-    window.addEventListener('wheel', cancelGlide, { passive: true });
-    window.addEventListener('touchstart', cancelGlide, { passive: true });
-    window.addEventListener('keydown', cancelGlide, { passive: true });
-    if (finePointer) stage.addEventListener('pointermove', onPointer, { passive: true });
-    visibility.observe(section);
-    approach.observe(section);
   }
 
-  function dispose() {
-    if (!live) return;
-    live = false;
-    glide = null;
-    pause();
-    visibility.disconnect();
-    approach.disconnect();
-    tabs.forEach((tab) => tab.removeEventListener('click', onTab));
-    window.removeEventListener('resize', resize);
-    window.removeEventListener('wheel', cancelGlide);
-    window.removeEventListener('touchstart', cancelGlide);
-    window.removeEventListener('keydown', cancelGlide);
-    stage.removeEventListener('pointermove', onPointer);
-    section.classList.remove('is-live', 'has-video');
-    [].concat(texts, stills, years).forEach((node) => node.removeAttribute('style'));
-    videoEl.removeAttribute('src');
-    videoEl.load();
-    if (videoUrl) URL.revokeObjectURL(videoUrl);
-    videoUrl = '';
-    videoReady = videoRequested = false;
-    activeIndex = -1;
-  }
-  window.disposeScrollWorld = dispose;
+  /* ------------------------------------------------------------------ the living model */
 
-  const onReducedMotionChange = () => (reducedMotion.matches ? dispose() : enable());
-  if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', onReducedMotionChange);
-  else if (reducedMotion.addListener) reducedMotion.addListener(onReducedMotionChange);
-  if (!reducedMotion.matches) enable();
+  // Whether getContext('webgl2') really works is seen by the engine itself: it throws, and the pictures take over.
+  // A trial context here would cost up to a second on a cold start.
+  const hasWebGL2 = () => typeof window.WebGL2RenderingContext === 'function';
+
+  const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+  const flat = () => { stop(); stop = flatStory(); };
+
+  if (saveData || !hasWebGL2()) flat();
+  else {
+    import('./painted.js?v=5.0')
+      .then((first) => first.painted)
+      .then(() => import('./pages/home.js?v=5.0'))
+      .then((page) => page.start({ root, stage, onfail: flat }))
+      .then((dispose) => { stop = dispose || stop; })
+      .catch((error) => { console.warn('The 3D model cannot start, pictures take its place:', error); flat(); });
+  }
+
+  window.disposeScrollWorld = () => { stop(); stop = () => {}; };
 })();
