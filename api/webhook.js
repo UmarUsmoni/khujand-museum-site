@@ -15,6 +15,77 @@ const DEFAULT_WEBHOOK_SECRET = 'whsec_khujand_museum_mock_webhook_key_9981';
 // Tolerance for replay attacks: 300 seconds (5 minutes)
 const REPLAY_TOLERANCE_MS = 300 * 1000;
 
+// Keep processed webhook keys for at least the full replay window (±300s)
+const REPLAY_CACHE_TTL_MS = REPLAY_TOLERANCE_MS * 2;
+const REPLAY_CACHE_FILE = path.join(os.tmpdir(), 'khujand_museum_webhook_events.json');
+const processedEventsMemory = new Map();
+
+// Parse a numeric epoch timestamp (seconds or milliseconds) into milliseconds
+function parseTimestampMs(raw) {
+  const str = String(raw ?? '').trim();
+  if (!/^\d+$/.test(str)) return null;
+  const parsed = Number(str);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) return null;
+  return parsed < 10000000000 ? parsed * 1000 : parsed;
+}
+
+// Load active (non-expired) replay cache entries from disk and memory
+function loadProcessedEvents(now) {
+  const active = {};
+
+  for (const [key, expiresAt] of processedEventsMemory.entries()) {
+    if (typeof expiresAt === 'number' && expiresAt > now) {
+      active[key] = expiresAt;
+    } else {
+      processedEventsMemory.delete(key);
+    }
+  }
+
+  try {
+    if (fs.existsSync(REPLAY_CACHE_FILE)) {
+      const diskEntries = JSON.parse(fs.readFileSync(REPLAY_CACHE_FILE, 'utf8'));
+      if (diskEntries && typeof diskEntries === 'object') {
+        for (const [key, expiresAt] of Object.entries(diskEntries)) {
+          if (typeof expiresAt === 'number' && expiresAt > now) {
+            if (!active[key] || expiresAt > active[key]) {
+              active[key] = expiresAt;
+              processedEventsMemory.set(key, expiresAt);
+            }
+          }
+        }
+      }
+    }
+  } catch (_) {
+    // Ignore replay cache read errors and rely on in-memory map
+  }
+
+  return active;
+}
+
+// Check if any replay key has already been processed; otherwise record all keys
+function checkAndRecordReplayKeys(keys, now) {
+  const active = loadProcessedEvents(now);
+  for (const key of keys) {
+    if (active[key] && active[key] > now) {
+      return true;
+    }
+  }
+
+  const expiresAt = now + REPLAY_CACHE_TTL_MS;
+  for (const key of keys) {
+    active[key] = expiresAt;
+    processedEventsMemory.set(key, expiresAt);
+  }
+
+  try {
+    fs.writeFileSync(REPLAY_CACHE_FILE, JSON.stringify(active, null, 2), 'utf8');
+  } catch (_) {
+    // Ignore replay cache write errors; in-memory map still tracks entries
+  }
+
+  return false;
+}
+
 // Helper to update cached order status upon webhook receipt
 function updateOrderStatusInCache(orderIdOrBooking, status) {
   if (!orderIdOrBooking) return;
@@ -102,40 +173,44 @@ module.exports = async function handler(req, res) {
 
   // If Stripe signature format: t=1234567890,v1=abc...
   if (receivedSignature.includes('t=') && receivedSignature.includes('v1=')) {
+    let parsedSig = '';
     const parts = receivedSignature.split(',');
     for (const part of parts) {
-      const [key, val] = part.split('=');
-      if (key && key.trim() === 't') {
-        const parsedT = parseInt(val.trim(), 10);
-        if (!isNaN(parsedT)) {
-          timestampMs = parsedT < 10000000000 ? parsedT * 1000 : parsedT;
-        }
-      }
-      if (key && key.trim() === 'v1') {
-        receivedSignature = val.trim();
+      const eqIdx = part.indexOf('=');
+      if (eqIdx === -1) continue;
+      const key = part.slice(0, eqIdx).trim();
+      const val = part.slice(eqIdx + 1).trim();
+      if (key === 't') {
+        timestampMs = parseTimestampMs(val);
+      } else if (key === 'v1') {
+        parsedSig = val;
       }
     }
+    receivedSignature = parsedSig;
   } else if (timestampHeader) {
-    const parsedT = parseInt(String(timestampHeader).trim(), 10);
-    if (!isNaN(parsedT)) {
-      timestampMs = parsedT < 10000000000 ? parsedT * 1000 : parsedT;
-    }
+    timestampMs = parseTimestampMs(timestampHeader);
   }
 
-  // 4. Verify timestamp for replay attack prevention (300 seconds tolerance)
-  if (timestampMs !== null) {
-    const now = Date.now();
-    const diff = Math.abs(now - timestampMs);
-    if (diff > REPLAY_TOLERANCE_MS) {
-      return sendJson(res, 400, {
-        received: false,
-        code: 'TIMESTAMP_EXPIRED',
-        error: 'Payload timestamp expired. Replay tolerance exceeded.'
-      });
-    }
+  // 4. Require a valid timestamp and verify replay tolerance (300 seconds)
+  if (timestampMs === null) {
+    return sendJson(res, 400, {
+      received: false,
+      code: 'MISSING_TIMESTAMP',
+      error: 'Webhook timestamp header is required.'
+    });
   }
 
-  // 5. Verify mandatory HMAC-SHA256 signature
+  const now = Date.now();
+  const diff = Math.abs(now - timestampMs);
+  if (diff > REPLAY_TOLERANCE_MS) {
+    return sendJson(res, 400, {
+      received: false,
+      code: 'TIMESTAMP_EXPIRED',
+      error: 'Payload timestamp expired. Replay tolerance exceeded.'
+    });
+  }
+
+  // 5. Verify mandatory timestamp-bound HMAC-SHA256 signature
   if (!receivedSignature) {
     return sendJson(res, 400, {
       received: false,
@@ -145,41 +220,20 @@ module.exports = async function handler(req, res) {
   }
 
   const webhookSecret = process.env.WEBHOOK_SECRET || DEFAULT_WEBHOOK_SECRET;
-  let expectedSig = '';
+  const timestampSec = Math.floor(timestampMs / 1000);
+  const hmacWithTime = crypto.createHmac('sha256', webhookSecret)
+    .update(`${timestampSec}.${rawBody}`)
+    .digest('hex');
 
-    // If Stripe signature scheme (timestamped)
-    if (timestampMs !== null) {
-      const timestampSec = Math.floor(timestampMs / 1000);
-      const hmacWithTime = crypto.createHmac('sha256', webhookSecret)
-        .update(`${timestampSec}.${rawBody}`)
-        .digest('hex');
-      const hmacPlain = crypto.createHmac('sha256', webhookSecret)
-        .update(rawBody)
-        .digest('hex');
+  if (!timingSafeCompare(receivedSignature, hmacWithTime)) {
+    return sendJson(res, 400, {
+      received: false,
+      code: 'INVALID_SIGNATURE',
+      error: 'Invalid webhook signature.'
+    });
+  }
 
-      if (!timingSafeCompare(receivedSignature, hmacWithTime) &&
-          !timingSafeCompare(receivedSignature, hmacPlain)) {
-        return sendJson(res, 400, {
-          received: false,
-          code: 'INVALID_SIGNATURE',
-          error: 'Invalid webhook signature.'
-        });
-      }
-    } else {
-      expectedSig = crypto.createHmac('sha256', webhookSecret)
-        .update(rawBody)
-        .digest('hex');
-
-      if (!timingSafeCompare(receivedSignature, expectedSig)) {
-        return sendJson(res, 400, {
-          received: false,
-          code: 'INVALID_SIGNATURE',
-          error: 'Invalid webhook signature.'
-        });
-      }
-    }
-
-  // 6. Parse JSON payload and update order state
+  // 6. Parse JSON payload, deduplicate within replay window, and update order state
   let parsedPayload = {};
   try {
     parsedPayload = rawBody ? JSON.parse(rawBody) : {};
@@ -192,6 +246,23 @@ module.exports = async function handler(req, res) {
                       parsedPayload.bookingNumber ||
                       (parsedPayload.data && parsedPayload.data.bookingCode) ||
                       null;
+
+  const eventId = parsedPayload.id || parsedPayload.eventId || null;
+  const replayKeys = [`sig:${timestampSec}:${receivedSignature.toLowerCase()}`];
+  if (eventId !== null && String(eventId).trim() !== '') {
+    replayKeys.push(`event:${String(eventId).trim()}`);
+  }
+
+  if (checkAndRecordReplayKeys(replayKeys, now)) {
+    return sendJson(res, 200, {
+      received: true,
+      status: 'DUPLICATE',
+      duplicate: true,
+      orderId: orderId,
+      bookingCode: bookingCode,
+      idempotent: true
+    });
+  }
 
   if (orderId) updateOrderStatusInCache(orderId, 'PAID');
   if (bookingCode) updateOrderStatusInCache(bookingCode, 'PAID');

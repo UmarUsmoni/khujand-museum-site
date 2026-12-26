@@ -497,22 +497,26 @@ class TestWebhookAPI(unittest.TestCase):
 
     SECRET = "whsec_khujand_museum_mock_webhook_key_9981"
 
-    def compute_signature(self, payload_dict: dict, secret: str = SECRET) -> str:
+    def compute_signature(self, payload_dict: dict, timestamp: int, secret: str = SECRET) -> str:
         raw_body = json.dumps(payload_dict, separators=(',', ':'))
-        return hmac.new(secret.encode("utf-8"), raw_body.encode("utf-8"), hashlib.sha256).hexdigest()
+        timestamp_ms = timestamp * 1000 if timestamp < 10000000000 else timestamp
+        timestamp_sec = timestamp_ms // 1000
+        signed_payload = f"{timestamp_sec}.{raw_body}"
+        return hmac.new(secret.encode("utf-8"), signed_payload.encode("utf-8"), hashlib.sha256).hexdigest()
 
     def test_webhook_valid_hmac_signature_approved(self):
-        """Valid HMAC-SHA256 signature returns HTTP 200 with received: true."""
+        """Valid timestamp-bound HMAC-SHA256 signature returns HTTP 200 with received: true."""
         event_payload = {
             "event": "payment.succeeded",
             "orderId": "ord_test_webhook_123",
             "bookingCode": "KS-2026-7788",
             "amount": 10
         }
-        sig = self.compute_signature(event_payload)
+        ts = int(time.time() * 1000)
+        sig = self.compute_signature(event_payload, ts)
         headers = {
             "x-webhook-signature": sig,
-            "x-webhook-timestamp": str(int(time.time() * 1000))
+            "x-webhook-timestamp": str(ts)
         }
         status, _, body = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
         self.assertEqual(status, 200)
@@ -531,11 +535,65 @@ class TestWebhookAPI(unittest.TestCase):
         self.assertFalse(body.get("received"))
         self.assertEqual(body.get("code"), "INVALID_SIGNATURE")
 
+    def test_webhook_missing_timestamp_rejected(self):
+        """Omitting timestamp header returns HTTP 400 MISSING_TIMESTAMP."""
+        event_payload = {"event": "payment.succeeded", "orderId": "ord_missing_ts"}
+        raw_body = json.dumps(event_payload, separators=(',', ':'))
+        plain_sig = hmac.new(self.SECRET.encode("utf-8"), raw_body.encode("utf-8"), hashlib.sha256).hexdigest()
+        headers = {
+            "x-webhook-signature": plain_sig
+        }
+        status, _, body = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
+        self.assertEqual(status, 400)
+        self.assertFalse(body.get("received"))
+        self.assertEqual(body.get("code"), "MISSING_TIMESTAMP")
+
+    def test_webhook_non_numeric_timestamp_rejected(self):
+        """Non-numeric timestamp header returns HTTP 400 MISSING_TIMESTAMP."""
+        event_payload = {"event": "payment.succeeded", "orderId": "ord_bad_ts"}
+        ts = int(time.time() * 1000)
+        sig = self.compute_signature(event_payload, ts)
+        headers = {
+            "x-webhook-signature": sig,
+            "x-webhook-timestamp": "not-a-timestamp"
+        }
+        status, _, body = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
+        self.assertEqual(status, 400)
+        self.assertFalse(body.get("received"))
+        self.assertEqual(body.get("code"), "MISSING_TIMESTAMP")
+
+    def test_webhook_plain_body_hmac_with_fresh_timestamp_rejected(self):
+        """Unbound plain-body HMAC paired with a fresh timestamp returns HTTP 400 INVALID_SIGNATURE."""
+        event_payload = {"event": "payment.succeeded", "orderId": "ord_plain_hmac_bypass"}
+        raw_body = json.dumps(event_payload, separators=(',', ':'))
+        plain_sig = hmac.new(self.SECRET.encode("utf-8"), raw_body.encode("utf-8"), hashlib.sha256).hexdigest()
+        headers = {
+            "x-webhook-signature": plain_sig,
+            "x-webhook-timestamp": str(int(time.time() * 1000))
+        }
+        status, _, body = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
+        self.assertEqual(status, 400)
+        self.assertFalse(body.get("received"))
+        self.assertEqual(body.get("code"), "INVALID_SIGNATURE")
+
+    def test_webhook_stripe_signature_format_accepted(self):
+        """Stripe-style t=<sec>,v1=<hmac> header is accepted when valid."""
+        event_payload = {"event": "payment.succeeded", "orderId": "ord_stripe_sig_123"}
+        ts_sec = int(time.time())
+        sig = self.compute_signature(event_payload, ts_sec)
+        headers = {
+            "stripe-signature": f"t={ts_sec},v1={sig}"
+        }
+        status, _, body = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
+        self.assertEqual(status, 200)
+        self.assertTrue(body.get("received"))
+        self.assertEqual(body.get("status"), "PROCESSED")
+
     def test_webhook_replay_attack_protection_beyond_300s(self):
         """Payload timestamp older than 300 seconds is rejected with TIMESTAMP_EXPIRED."""
         event_payload = {"event": "payment.succeeded", "orderId": "ord_replay"}
-        sig = self.compute_signature(event_payload)
         expired_timestamp = int((time.time() - 360) * 1000)  # 360 seconds ago (>300s)
+        sig = self.compute_signature(event_payload, expired_timestamp)
         headers = {
             "x-webhook-signature": sig,
             "x-webhook-timestamp": str(expired_timestamp)
@@ -547,8 +605,8 @@ class TestWebhookAPI(unittest.TestCase):
     def test_webhook_replay_tolerance_within_300s_accepted(self):
         """Payload timestamp within 300 seconds (e.g. 60s ago) is accepted."""
         event_payload = {"event": "payment.succeeded", "orderId": "ord_valid_time"}
-        sig = self.compute_signature(event_payload)
         recent_timestamp = int((time.time() - 60) * 1000)  # 60s ago
+        sig = self.compute_signature(event_payload, recent_timestamp)
         headers = {
             "x-webhook-signature": sig,
             "x-webhook-timestamp": str(recent_timestamp)
@@ -558,18 +616,70 @@ class TestWebhookAPI(unittest.TestCase):
         self.assertTrue(body.get("received"))
 
     def test_webhook_idempotency_duplicate_calls(self):
-        """Re-submitting the same webhook event is idempotent and acknowledges receipt."""
+        """Re-submitting the same webhook event is idempotent and short-circuits duplicate processing."""
         event_payload = {"event": "payment.succeeded", "orderId": "ord_idempotent_999"}
-        sig = self.compute_signature(event_payload)
+        ts = int(time.time() * 1000)
+        sig = self.compute_signature(event_payload, ts)
         headers = {
             "x-webhook-signature": sig,
-            "x-webhook-timestamp": str(int(time.time() * 1000))
+            "x-webhook-timestamp": str(ts)
         }
         status1, _, body1 = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
         status2, _, body2 = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
         self.assertEqual(status1, 200)
         self.assertEqual(status2, 200)
         self.assertTrue(body2.get("idempotent"))
+        self.assertTrue(body2.get("duplicate"))
+
+    def test_webhook_within_window_replay_does_not_revert_refunded_order(self):
+        """Replaying a valid webhook within 300s must not revert a REFUNDED order back to PAID."""
+        import tempfile
+        cache_path = Path(tempfile.gettempdir()) / "khujand_museum_orders.json"
+        order_id = f"ord_refund_replay_{int(time.time() * 1000)}"
+        orders = {}
+        if cache_path.exists():
+            try:
+                orders = json.loads(cache_path.read_text(encoding="utf-8"))
+            except Exception:
+                orders = {}
+        orders[order_id] = {"orderId": order_id, "status": "PENDING"}
+        cache_path.write_text(json.dumps(orders, indent=2), encoding="utf-8")
+
+        try:
+            event_payload = {"event": "payment.succeeded", "orderId": order_id}
+            ts = int(time.time() * 1000)
+            sig = self.compute_signature(event_payload, ts)
+            headers = {
+                "x-webhook-signature": sig,
+                "x-webhook-timestamp": str(ts)
+            }
+
+            # First valid delivery transitions PENDING -> PAID
+            status1, _, body1 = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
+            self.assertEqual(status1, 200)
+            self.assertEqual(body1.get("status"), "PROCESSED")
+
+            # Order is later refunded
+            orders = json.loads(cache_path.read_text(encoding="utf-8"))
+            self.assertEqual(orders[order_id]["status"], "PAID")
+            orders[order_id]["status"] = "REFUNDED"
+            cache_path.write_text(json.dumps(orders, indent=2), encoding="utf-8")
+
+            # Replaying the exact same valid webhook within 300s must short-circuit and preserve REFUNDED
+            status2, _, body2 = invoke_api("webhook.js", method="POST", body=event_payload, headers=headers)
+            self.assertEqual(status2, 200)
+            self.assertTrue(body2.get("duplicate"))
+            orders_after = json.loads(cache_path.read_text(encoding="utf-8"))
+            self.assertEqual(orders_after[order_id]["status"], "REFUNDED")
+        finally:
+            if cache_path.exists():
+                try:
+                    cleanup_orders = json.loads(cache_path.read_text(encoding="utf-8"))
+                    if order_id in cleanup_orders:
+                        del cleanup_orders[order_id]
+                        cache_path.write_text(json.dumps(cleanup_orders, indent=2), encoding="utf-8")
+                except Exception:
+                    pass
 
     def test_webhook_disallowed_method_rejected(self):
         """GET /api/webhook.js returns HTTP 405 Method Not Allowed."""

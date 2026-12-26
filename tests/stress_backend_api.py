@@ -443,20 +443,24 @@ class TestWebhookAdversarial(unittest.TestCase):
 
     SECRET = "whsec_khujand_museum_mock_webhook_key_9981"
 
-    def compute_sig(self, payload_dict, secret=SECRET):
+    def compute_sig(self, payload_dict, timestamp, secret=SECRET):
         raw = json.dumps(payload_dict, separators=(',', ':'))
-        return hmac.new(secret.encode('utf-8'), raw.encode('utf-8'), hashlib.sha256).hexdigest()
+        timestamp_ms = timestamp * 1000 if timestamp < 10000000000 else timestamp
+        timestamp_sec = timestamp_ms // 1000
+        signed = f"{timestamp_sec}.{raw}"
+        return hmac.new(secret.encode('utf-8'), signed.encode('utf-8'), hashlib.sha256).hexdigest()
 
     def test_forged_altered_body_with_original_signature(self):
         """Altered body with original signature must return HTTP 400 INVALID_SIGNATURE."""
         legit_payload = {"event": "payment.succeeded", "orderId": "ord_100", "amount": 10}
-        sig = self.compute_sig(legit_payload)
+        ts = int(time.time() * 1000)
+        sig = self.compute_sig(legit_payload, ts)
 
         # Attacker tampers with body
         tampered_payload = {"event": "payment.succeeded", "orderId": "ord_100", "amount": 1000}
         headers = {
             "x-webhook-signature": sig,
-            "x-webhook-timestamp": str(int(time.time() * 1000))
+            "x-webhook-timestamp": str(ts)
         }
         status, _, body, code, _ = invoke_api("webhook.js", method="POST", body=tampered_payload, headers=headers)
         self.assertEqual(code, 0)
@@ -478,10 +482,11 @@ class TestWebhookAdversarial(unittest.TestCase):
     def test_expired_timestamp_past_350s(self):
         """Timestamp >300s into past must return HTTP 400 TIMESTAMP_EXPIRED."""
         payload = {"event": "payment.succeeded", "orderId": "ord_past"}
-        sig = self.compute_sig(payload)
+        ts = int((time.time() - 350) * 1000)
+        sig = self.compute_sig(payload, ts)
         headers = {
             "x-webhook-signature": sig,
-            "x-webhook-timestamp": str(int((time.time() - 350) * 1000))
+            "x-webhook-timestamp": str(ts)
         }
         status, _, body, code, _ = invoke_api("webhook.js", method="POST", body=payload, headers=headers)
         self.assertEqual(code, 0)
@@ -491,15 +496,43 @@ class TestWebhookAdversarial(unittest.TestCase):
     def test_future_timestamp_ahead_350s(self):
         """Timestamp >300s into future must return HTTP 400 TIMESTAMP_EXPIRED."""
         payload = {"event": "payment.succeeded", "orderId": "ord_future"}
-        sig = self.compute_sig(payload)
+        ts = int((time.time() + 350) * 1000)
+        sig = self.compute_sig(payload, ts)
         headers = {
             "x-webhook-signature": sig,
-            "x-webhook-timestamp": str(int((time.time() + 350) * 1000))
+            "x-webhook-timestamp": str(ts)
         }
         status, _, body, code, _ = invoke_api("webhook.js", method="POST", body=payload, headers=headers)
         self.assertEqual(code, 0)
         self.assertEqual(status, 400)
         self.assertEqual(body.get("code"), "TIMESTAMP_EXPIRED")
+
+    def test_omitted_timestamp_header_rejected(self):
+        """Omitting timestamp header with plain-body HMAC must return HTTP 400 MISSING_TIMESTAMP."""
+        payload = {"event": "payment.succeeded", "orderId": "ord_omit_ts"}
+        raw = json.dumps(payload, separators=(',', ':'))
+        plain_sig = hmac.new(self.SECRET.encode('utf-8'), raw.encode('utf-8'), hashlib.sha256).hexdigest()
+        headers = {
+            "x-webhook-signature": plain_sig
+        }
+        status, _, body, code, _ = invoke_api("webhook.js", method="POST", body=payload, headers=headers)
+        self.assertEqual(code, 0)
+        self.assertEqual(status, 400)
+        self.assertEqual(body.get("code"), "MISSING_TIMESTAMP")
+
+    def test_plain_body_hmac_with_fresh_timestamp_rejected(self):
+        """Plain-body HMAC paired with a fresh timestamp must return HTTP 400 INVALID_SIGNATURE."""
+        payload = {"event": "payment.succeeded", "orderId": "ord_unbound_hmac"}
+        raw = json.dumps(payload, separators=(',', ':'))
+        plain_sig = hmac.new(self.SECRET.encode('utf-8'), raw.encode('utf-8'), hashlib.sha256).hexdigest()
+        headers = {
+            "x-webhook-signature": plain_sig,
+            "x-webhook-timestamp": str(int(time.time() * 1000))
+        }
+        status, _, body, code, _ = invoke_api("webhook.js", method="POST", body=payload, headers=headers)
+        self.assertEqual(code, 0)
+        self.assertEqual(status, 400)
+        self.assertEqual(body.get("code"), "INVALID_SIGNATURE")
 
     def test_missing_signature_header_audit(self):
         """CRITICAL VULNERABILITY AUDIT: Webhook called with NO signature header at all."""
