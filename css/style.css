@@ -180,11 +180,13 @@ dialog[open] { animation: open .32s var(--ease); }
 .viewer-prev { left: 0; }
 .viewer-next { right: 0; }
 .viewer-tools, .viewer-count { position: absolute; bottom: 0; background: var(--ganch); color: var(--ink); }
-.viewer-tools { left: 0; display: flex; }
+.viewer-tools { left: 0; display: flex; flex-wrap: wrap; max-width: 100%; }
+.deepzoom-pan-group { display: inline-flex; border-left: 1px solid rgb(4 37 43 / .18); }
 .viewer-count { right: 0; padding: 0 16px; line-height: 48px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .viewer-count:empty, .viewer-note:empty { display: none; }
 .viewer-tools button { min-width: 52px; height: 48px; font-weight: 600; text-align: center; }
-.viewer-tools button:hover { background: var(--gold); }
+.viewer-tools button:disabled { opacity: .35; cursor: not-allowed; }
+.viewer-tools button:not(:disabled):hover { background: var(--gold); }
 .viewer-side { position: relative; padding: 88px 30px 30px; background: var(--ganch); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
 .viewer-stage { grid-area: 1 / 1; } .viewer-side { grid-area: 1 / 2; }
 .viewer > .viewer-close { grid-area: 1 / 2; place-self: start end; z-index: 1; width: 64px; height: 64px; } /* beside the text, which scrolls */
@@ -272,6 +274,9 @@ dialog[open] { animation: open .32s var(--ease); }
   .viewer-side { max-height: 38vh; max-height: 38dvh; padding: 16px 78px 18px 20px; }
   .viewer-side, .viewer > .viewer-close { grid-area: 2 / 1; }
   .viewer-title { font-size: 25px; }
+  .viewer-tools button { min-width: 42px; height: 42px; }
+  .viewer-count { line-height: 42px; }
+  .deepzoom-pan-group { border-left: 0; }
   .viewer-hint { display: none; }
 }
 @media (max-width: 560px) {

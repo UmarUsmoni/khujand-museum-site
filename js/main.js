@@ -454,16 +454,29 @@ function initDeepZoom() {
 
   let dialog = null, image, viewport, level, title, caption, meta, note, count;
   let zoom = 1, panX = 0, panY = 0, current = -1;
+  let panButtons = [];
+  const PAN_STEP = 60;
   const pointers = new Map();
   let pinch = 0, swipeX = 0;
 
   const keep = (value, size) => { const room = size * (zoom - 1) / 2; return Math.max(-room, Math.min(room, value)); }; // an enlarged picture cannot be pushed out of sight
+  const updatePanButtonsState = () => {
+    const canPan = zoom > 1;
+    panButtons.forEach((btn) => { btn.disabled = !canPan; });
+  };
   const paint = () => {
     panX = keep(panX, image.clientWidth);
     panY = keep(panY, image.clientHeight);
     image.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
     level.textContent = `${Math.round(zoom * 100)}%`;
     viewport.classList.toggle('is-zoomed', zoom > 1);
+    updatePanButtonsState();
+  };
+  const panBy = (dx, dy) => {
+    if (zoom <= 1) return;
+    panX += dx;
+    panY += dy;
+    paint();
   };
   const setZoom = (value) => {
     zoom = Math.min(4, Math.max(1, value));
@@ -518,6 +531,12 @@ function initDeepZoom() {
           <button type="button" data-zoom="out" aria-label="Отдалить" data-i18n-aria="dz.out">−</button>
           <button type="button" data-zoom="reset" aria-label="Сбросить масштаб" data-i18n-aria="dz.reset" id="dzZoomLevel">100%</button>
           <button type="button" data-zoom="in" aria-label="Приблизить" data-i18n-aria="dz.in">+</button>
+          <div class="deepzoom-pan-group" role="group" data-i18n-aria="dz.panGroup" aria-label="Управление панорамированием">
+            <button type="button" class="deepzoom-pan-btn" id="dzPanUp" data-pan-dir="up" data-i18n-aria="dz.panUp" data-i18n-title="dz.panUp" aria-label="Сдвинуть вверх" title="Сдвинуть вверх" disabled>↑</button>
+            <button type="button" class="deepzoom-pan-btn" id="dzPanDown" data-pan-dir="down" data-i18n-aria="dz.panDown" data-i18n-title="dz.panDown" aria-label="Сдвинуть вниз" title="Сдвинуть вниз" disabled>↓</button>
+            <button type="button" class="deepzoom-pan-btn" id="dzPanLeft" data-pan-dir="left" data-i18n-aria="dz.panLeft" data-i18n-title="dz.panLeft" aria-label="Сдвинуть влево" title="Сдвинуть влево" disabled>←</button>
+            <button type="button" class="deepzoom-pan-btn" id="dzPanRight" data-pan-dir="right" data-i18n-aria="dz.panRight" data-i18n-title="dz.panRight" aria-label="Сдвинуть вправо" title="Сдвинуть вправо" disabled>→</button>
+          </div>
         </div>
       </div>
       <button type="button" class="viewer-close" aria-label="Закрыть" data-i18n-aria="a11y.close" autofocus>${ICONS.close}</button>
@@ -526,7 +545,7 @@ function initDeepZoom() {
         <p class="viewer-note"></p>
         <dl class="viewer-meta"></dl>
         <p class="viewer-text"></p>
-        <p class="viewer-hint" data-i18n="dz.hint">Колесо мыши или кнопки меняют масштаб, увеличенный снимок можно двигать.</p>
+        <p class="viewer-hint" data-i18n="dz.hint">Колесо мыши или кнопки меняют масштаб; увеличенный снимок можно двигать мышью, кнопками панорамирования или клавишами со стрелками.</p>
       </div>`;
     document.body.appendChild(dialog);
     const dict = dictionaries[siteLanguage] && dictionaries[siteLanguage].data;
@@ -539,18 +558,36 @@ function initDeepZoom() {
     meta = dialog.querySelector('.viewer-meta');
     note = dialog.querySelector('.viewer-note');
     count = dialog.querySelector('.viewer-count');
+    panButtons = Array.from(dialog.querySelectorAll('.deepzoom-pan-btn'));
 
     dialog.querySelector('.viewer-close').addEventListener('click', () => dialog.close());
     dialog.querySelector('.viewer-prev').addEventListener('click', () => step(-1));
     dialog.querySelector('.viewer-next').addEventListener('click', () => step(1));
     dialog.querySelector('.viewer-tools').addEventListener('click', (event) => {
-      const action = event.target.dataset.zoom;
-      if (action) setZoom(action === 'in' ? zoom + 0.5 : action === 'out' ? zoom - 0.5 : 1);
+      const button = event.target.closest('button');
+      if (!button) return;
+      const action = button.dataset.zoom;
+      if (action) {
+        setZoom(action === 'in' ? zoom + 0.5 : action === 'out' ? zoom - 0.5 : 1);
+        return;
+      }
+      const dir = button.dataset.panDir;
+      if (dir === 'up') panBy(0, PAN_STEP);
+      else if (dir === 'down') panBy(0, -PAN_STEP);
+      else if (dir === 'left') panBy(PAN_STEP, 0);
+      else if (dir === 'right') panBy(-PAN_STEP, 0);
     });
     dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft') step(-1);
-      if (event.key === 'ArrowRight') step(1);
+      if (zoom > 1) {
+        if (event.key === 'ArrowUp') { event.preventDefault(); panBy(0, PAN_STEP); return; }
+        if (event.key === 'ArrowDown') { event.preventDefault(); panBy(0, -PAN_STEP); return; }
+        if (event.key === 'ArrowLeft') { event.preventDefault(); panBy(PAN_STEP, 0); return; }
+        if (event.key === 'ArrowRight') { event.preventDefault(); panBy(-PAN_STEP, 0); return; }
+      } else {
+        if (event.key === 'ArrowLeft') step(-1);
+        if (event.key === 'ArrowRight') step(1);
+      }
       if (event.key === '+' || event.key === '=') setZoom(zoom + 0.5);
       if (event.key === '-') setZoom(zoom - 0.5);
     });
@@ -641,7 +678,7 @@ function initAudioGuideDock() {
   dock.className = 'audioguide-dock';
   dock.innerHTML = `
     <button type="button" class="audioguide-play-btn" id="agPlayBtn"></button>
-    <button type="button" class="audioguide-open" id="agOpenBtn">
+    <button type="button" class="audioguide-open" id="agOpenBtn" aria-haspopup="dialog" aria-controls="audioguideModal">
       <span class="audioguide-title"></span>
       <span class="audioguide-track" id="agTrackName"></span>
     </button>`;
