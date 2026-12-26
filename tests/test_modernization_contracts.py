@@ -78,6 +78,7 @@ class MockResponse {{
     this.headers = init.headers || {{}};
   }}
   async blob() {{ return this.body; }}
+  async text() {{ return String(this.body); }}
   clone() {{ return new MockResponse(this.body, {{ status: this.status, headers: this.headers }}); }}
   static error() {{ return {{ type: 'error', status: 0 }}; }}
 }}
@@ -91,6 +92,11 @@ const sandbox = {{
   URL,
   Set,
   Promise,
+  setTimeout: (fn, ms) => {{
+    const timer = setTimeout(fn, ms);
+    if (timer.unref) timer.unref();
+    return timer;
+  }},
   caches,
   Response: MockResponse,
   fetch: async (req) => {{
@@ -98,7 +104,11 @@ const sandbox = {{
     return nextFetchResponse;
   }},
   self: {{
-    location: {{ origin: 'https://example.test' }},
+    location: {{
+      origin: 'https://example.test',
+      href: 'https://example.test/sw.js',
+      toString() {{ return this.href; }},
+    }},
     addEventListener(type, fn) {{ listeners[type] = fn; }},
     skipWaiting: async () => {{ skippedWaiting = true; }},
     clients: {{ claim: async () => {{ claimedClients = true; }} }},

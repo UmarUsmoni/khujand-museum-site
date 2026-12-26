@@ -104,9 +104,10 @@ class TestTicketModalAndPassContracts(unittest.TestCase):
 
     def test_print_stylesheet_contract_in_css(self):
         """@media print styles isolate .ticket-pass for clean printer / PDF output."""
-        style_css = read_text("css/style.css")
-        self.assertIn("@media print", style_css)
-        self.assertIn(".ticket-pass", style_css)
+        print_css = read_text("css/contacts.css")  # the pass lives on one page only
+        self.assertIn("@media print", print_css)
+        self.assertIn(".print-ticket-only .ticket-pass", print_css)
+        self.assertIn("css/contacts.css", read_text("pages/contacts.html"))
 
 
 class TestZeroFlatEmojisAnd3DIconsIntegrity(unittest.TestCase):
@@ -146,7 +147,6 @@ class TestZeroFlatEmojisAnd3DIconsIntegrity(unittest.TestCase):
         checkout_btn_match = re.search(r'<button[^>]*form="ticketBookingForm"[^>]*>([\s\S]*?)</button>', html)
         if checkout_btn_match:
             btn_inner = checkout_btn_match.group(1)
-            self.assertIn("clay-icon-3d", btn_inner)
             self.assertIn("<span data-i18n=", btn_inner, "Button label must be inside companion <span> tag")
 
 

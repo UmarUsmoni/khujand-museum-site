@@ -1,0 +1,221 @@
+/* Gallery: a slide evening in the dark hall of the museum. Burnt orange walls, black granite, white slide mounts, a table of light.
+   .live = a show led by the scroll (set before the first paint, not in the calm version and not without scripts);
+   .lit = the hall is drawn by js/hall (WebGL); without it the same show runs with plain pictures in front of the still of the hall.
+   A narrow screen is (max-aspect-ratio: 9/10), (max-width: 480px), here and in js/pages/gallery.js. */
+.evening {
+  --wall: #8f3a14; --deep: #2b0d04; --gold: #ffb02e; --pale: #ffe9cf; --band: 0px;
+  /* the first slide on the screen: pw = its width, throw = how the projector lays letters on the wall (for a picture of 1000px), blur = the still with 20 pixels; the last two are written by notes/gallery-still.cjs */
+  --pw: min(124.4svh, 80vw);
+  --throw: matrix3d(1.01305,0.0257003,0,0.000177937,6.53883e-11,1.01076,0,0.000146376, 0, 0, 1, 0, 4.46713e-7,0.00000553924,0,1);
+  --blur: url(data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAwCdASoUAA8APikQhkIhoQwCAAwBQlAFYXr3YAAYyDeFsuPh2VAA/v6h32AtO4v/ylduVs7dv/qDP4mz8TZ8kOqbOlYoFIAAAA==);
+  position: relative; background: var(--deep) linear-gradient(#5a1f09, #2b0d04 90vh); background: var(--deep) linear-gradient(#5a1f09, #2b0d04 90svh); color: #fff; } /*vh*/@supports not (height: 1svh) { .evening { --pw: min(124.4vh, 80vw) } }
+/* until the still is there its colours are already on the wall, out of focus */
+.hall { position: sticky; top: 0; z-index: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: hidden; pointer-events: none; background: var(--deep) var(--blur) 50% 50% / calc(1.9 * var(--pw)) no-repeat; }
+.hall-still { position: absolute; left: 50%; top: 50%; width: calc(1.9 * var(--pw)); height: auto; max-width: none; transform: translate(-50%, -50%); }
+.hall::after { content: ""; position: absolute; inset: 0; background: radial-gradient(farthest-corner, transparent, rgb(20 5 0 / .04) 50%, rgb(20 5 0 / .16)); } /* the darker corners of the living picture */
+.hall canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s; }
+.lit .hall canvas { opacity: 1; }
+.evening:not(.live) .hall { position: absolute; left: 0; right: 0; margin: 0; }
+
+/* ===== 1. the name of the page is thrown on the wall ===== */
+.opening { position: relative; z-index: 1; height: 100vh; height: 100svh; }
+/* the heading lies where the projector throws it. --size: letters in shares of the picture's width, --em: length of the longest line, --up: how much higher than the middle, in the same shares */
+.opening h1 { --size: .138; --em: 6.8; --up: 0; position: absolute; left: 50%; top: 50vh; top: 50svh; width: calc(var(--em) * 1em); color: #fff6e2; font-size: calc(var(--pw) * var(--size)); line-height: .98; text-align: center; text-wrap: wrap; text-shadow: 0 0 .09em rgb(255 190 110 / .7), 0 0 .36em rgb(255 130 30 / .36); --mid: translate(-50%, calc(-50% - var(--up) * var(--pw))); transform: var(--mid); transform-origin: 0 0; }
+html[lang="tg"] .opening h1 { --size: .138; --em: 6.8; }
+html[lang="en"] .opening h1 { --size: .2025; --em: 4.1; --up: .0535; }
+@supports (transform: scale(tan(atan2(1vw, 1px)))) { .opening h1 { --k: tan(atan2(var(--pw), 1000px)); transform: scale(var(--k)) var(--throw) scale(calc(1 / var(--k))) var(--mid); } }
+.lit .opening h1 { color: transparent; text-shadow: none; transition: color .2s .4s, text-shadow .2s .4s; } /* the same letters are in the slide now */
+.opening h1::selection { color: var(--ink); }
+.opening-label { position: absolute; left: var(--side); bottom: 34px; width: min(430px, calc(100vw - 40px)); }
+.opening-label .lead { margin: 6px 0 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .opening h1 { animation: thrown .5s var(--ease); }
+  @keyframes thrown { from { filter: blur(.06em); } } /* readable from the first moment */
+}
+
+/* ===== 2. seven large pictures ===== */
+.show { position: relative; z-index: 1; }
+.show h2 { padding: 60px var(--side) 34px; font-size: clamp(34px, 5vw, 78px); color: var(--pale); }
+.reel figure { position: relative; }
+.shot img { width: 100%; }
+.shot figcaption { font-size: 20px; line-height: 1.2; color: var(--ink); }
+.shot figcaption strong { font-weight: 900; font-variation-settings: "FLAR" 100, "VOLM" 100; }
+.shot figcaption strong { display: block; }
+.shot-open { min-height: 44px; margin-top: 4px; font-size: 17px; } html:not(.js) .shot-open { display: none; }
+.remote { display: none; }
+/* the calm version: pictures of different sizes on the orange wall */
+.evening:not(.live) .reel { display: grid; grid-template-columns: repeat(12, 1fr); gap: 84px 28px; padding: 0 var(--side) 120px; }
+.evening:not(.live) .shot { grid-column: span 7; align-self: center; }
+.evening:not(.live) .shot-2, .evening:not(.live) .shot-3, .evening:not(.live) .shot-5 { grid-column: span 5; }
+.evening:not(.live) .shot-7 { grid-column: 1 / -1; }
+.evening:not(.live) { background: repeating-linear-gradient(90deg, transparent 0 238px, rgb(40 10 0 / .5) 238px 242px), repeating-linear-gradient(transparent 0 168px, rgb(40 10 0 / .5) 168px 171px), linear-gradient(100deg, #7d3010, #a04719 45%, #7a2e0f); }
+.evening:not(.live) .shot img { box-shadow: 0 0 90px rgb(255 140 50 / .42); }
+.evening:not(.live) .shot figcaption { position: absolute; left: 18px; bottom: -44px; padding: 12px 22px 6px; }
+
+.live .show { height: 420vh; height: 420svh; }
+.live .show-in { position: sticky; top: 0; height: 100vh; height: 100svh; cursor: zoom-in; }
+.live .show h2 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.live .shot { position: absolute; inset: 0; visibility: hidden; opacity: 0; transition: opacity .16s, visibility 0s .16s; }
+.live .shot.is-on { visibility: visible; opacity: 1; transition: opacity .22s .12s; }
+.live .shot figure { position: static; }
+.live .shot figcaption { position: absolute; left: var(--side); bottom: 40px; width: min(400px, 33vw); padding: 20px 26px 14px; cursor: auto; transform: translateY(16px); transition: transform .3s var(--ease); }
+.live .shot.is-on figcaption { transform: none; transition: transform .4s var(--ease) .12s; }
+.live .shot figcaption strong { font-size: clamp(24px, 2.3vw, 36px); line-height: 1.08; }
+/* without the graphics card the photograph itself hangs on the wall */
+.live .shot img { position: absolute; left: 50%; top: calc(var(--bar) + 36px); width: auto; max-width: 62vw; height: 62vh; height: 62svh; object-fit: contain; transform: translateX(-50%); }
+.live .shot:not(.is-on, .is-near) img, .live:not(.is-rolling) .mount img { display: none; } /* not loaded before their turn is near: on a slow line the letters and the hall come first */
+.lit .shot img { display: none; }
+.live .remote { position: absolute; left: 50%; bottom: 26px; display: flex; align-items: flex-end; gap: 12px; cursor: auto; transform: translateX(-34%); }
+.live .show-in:not(:has(.is-on)) .remote { visibility: hidden; } /* before the first picture and after the last one */
+.remote-btn { display: grid; place-items: center; flex: none; width: 52px; height: 58px; background: var(--ganch); color: var(--ink); box-shadow: 0 5px 0 var(--ganch-side); }
+.remote-btn:hover { background: var(--gold); }
+/* the magazine: slides stand side by side, the one in the gate is pulled up */
+.magazine { display: flex; align-items: flex-end; height: 86px; padding: 0 12px 10px; background: linear-gradient(transparent 34px, #1b0a05 34px, #3a1a0e 38px, #1b0a05); box-shadow: 0 10px 22px rgb(10 2 0 / .5); }
+.mount { flex: none; width: 66px; height: 54px; margin-right: -6px; padding: 7px 7px 8px; background: #fbf8ef; box-shadow: -2px 0 5px rgb(20 5 0 / .45), inset 0 0 0 1px #d9d2c2; transition: transform .28s var(--ease); }
+.mount img { width: 100%; height: 100%; object-fit: cover; background: #8a5a3a; filter: brightness(.72); }
+.mount:hover { transform: translateY(-10px); }
+.mount.is-on { z-index: 1; transform: translateY(-22px); }
+.mount.is-on img, .mount:hover img { filter: none; }
+.evening :focus-visible { outline-color: var(--gold); box-shadow: 0 0 0 3px var(--deep); }
+
+/* ===== 3. the table of light ===== */
+.full-gallery { position: relative; z-index: 2; scroll-margin-top: calc(-24px - var(--bar)); display: grid; grid-template-columns: 34% minmax(0, 1fr); min-height: 100vh; min-height: 100svh; }
+.desk-side { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100vh; height: 100svh; padding: calc(var(--bar) + 24px) 24px 24px var(--side); }
+.desk-wall { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; }
+.desk-pic { width: 100%; flex: 1; min-height: 0; object-fit: contain; filter: blur(.6px); }
+.lit .desk-pic { display: none; }
+.desk-name { margin: 0 0 18px; padding: 7px 14px 9px; background: var(--ganch); color: var(--ink); font-weight: 600; font-size: 19px; line-height: 1.2; box-shadow: 0 4px 0 var(--ganch-side); }
+.desk-name:empty, .lit .desk-name.is-late { visibility: hidden; }
+.gallery-bar { padding: 16px 18px 18px; background: #2b0d04; color: var(--pale); }
+.gallery-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 12px; }
+.gallery-head h2 { font-size: clamp(24px, 1.9vw, 32px); line-height: 1.05; }
+.gallery-count { font-size: 16px; }
+.gallery-count #galleryCount { font-weight: 900; font-size: 22px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.trays { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 8px; }
+/* a tray: a box with the edges of its slides on top */
+.gallery-tab { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 48px; padding: 14px 10px 6px; background: linear-gradient(transparent 11px, #6d2a10 11px); color: #fff; font-weight: 600; font-size: 16px; line-height: 1.15; transition: transform .25s var(--ease); }
+.gallery-tab i { position: absolute; left: 6px; top: 2px; width: calc(100% - 12px); max-width: calc(var(--n) * 4px); height: 10px; background: repeating-linear-gradient(90deg, #fbf8ef 0 2.6px, #b9a893 2.6px 3px, transparent 3px 4px); }
+.gallery-tab:hover { background: linear-gradient(transparent 11px, #8f3a14 11px); }
+.gallery-tab.active { background: linear-gradient(transparent 11px, #fffdf6 11px); color: var(--ink); transform: translateX(7px); }
+.gallery-tab.active i { filter: brightness(1.15) sepia(.4) saturate(2); }
+.gallery-tab[data-filter="all"] { grid-column: 1 / -1; }
+
+.table { position: relative; padding: calc(var(--bar) + 44px) calc(var(--side) + 6px) 60px 62px; background: repeating-linear-gradient(#1a1210 0 12px, #e9f5f2 12px 20px, #1a1210 20px 24px) 12px 0 / 7px 100% no-repeat, linear-gradient(90deg, #1a1210, #2c211d) 8px 0 / 30px 100% no-repeat,
+    radial-gradient(90% 60vh at 55% 45vh, #fff 0, #fffdf4 30%, transparent), linear-gradient(100deg, #cfe3df, #f2f8f1 22%, #f6f6ea 70%, #d6e6e0); background:
+    repeating-linear-gradient(#1a1210 0 12px, #e9f5f2 12px 20px, #1a1210 20px 24px) 12px 0 / 7px 100% no-repeat, linear-gradient(90deg, #1a1210, #2c211d) 8px 0 / 30px 100% no-repeat,
+    radial-gradient(90% 60svh at 55% 45svh, #fff 0, #fffdf4 30%, transparent), linear-gradient(100deg, #cfe3df, #f2f8f1 22%, #f6f6ea 70%, #d6e6e0);
+  color: var(--ink); box-shadow: 0 0 0 7px #1a1210, 0 0 0 9px #5b4a40, -30px 0 130px 20px rgb(255 226 170 / .34); }
+.full-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); grid-auto-flow: dense; gap: 9px 8px; }
+.full-gallery-grid.is-some { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.full-gallery-grid.is-few { grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 16px 14px; }
+.art-note { margin: -10px 0 18px; font-weight: 600; font-size: 19px; }
+.full-gallery-item { min-width: 0; }
+.full-gallery-item.is-big { grid-column: span 2; grid-row: span 2; }
+.gallery-open { --r: 0deg; --y: 0px; position: relative; display: flex; width: 100%; height: 100%; padding: 8px 8px 12px; background: #fbf8ef; transform: translateY(var(--y)) rotate(var(--r)); box-shadow: 0 1px 0 #fff inset, 0 0 0 1px #d5cdbb, 0 3px 5px rgb(40 30 20 / .42); transition: transform .28s var(--ease); }
+.gallery-open img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--c); }
+.is-big .gallery-open { padding: 14px 14px 20px; }
+.is-big img { aspect-ratio: auto; min-height: 0; }
+.full-gallery-item:nth-child(5n+1) .gallery-open { --r: -1.6deg; --y: 3px; }
+.full-gallery-item:nth-child(7n+3) .gallery-open { --r: 2.1deg; --y: -3px; }
+.full-gallery-item:nth-child(4n+2) .gallery-open { --r: .9deg; }
+.full-gallery-item:nth-child(9n+4) .gallery-open { --r: -2.8deg; --y: 5px; }
+.full-gallery-item:nth-child(11n+7) .gallery-open { --r: 3.2deg; }
+.full-gallery-item.is-big .gallery-open { --r: -.8deg; }
+.full-gallery-item.is-big:nth-child(even) .gallery-open { --r: 1deg; }
+.gallery-open:hover, .gallery-open:focus-visible { z-index: 2; }
+.table :focus-visible { outline-color: var(--pom); box-shadow: 0 0 0 4px #fff; }
+.gallery-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 8px 5px; background: #fbf8ef; font-weight: 600; font-size: 15px; line-height: 1.15; }
+.js .gallery-caption { display: none; } /* the picture says the same words to a screen reader; loupe and wall show them */
+html:not(.js) .gallery-open { flex-direction: column; } html:not(.js) .gallery-open img { height: auto; } html:not(.js) .gallery-caption { position: static; padding: 5px 0 0; hyphens: auto; overflow-wrap: anywhere; } html:not(.js) .is-big img { flex: 1; } html:not(.js) .trays { display: none; }
+/* illustrations lie in mounts of coloured card and say what they are */
+.is-art .gallery-open { padding-bottom: 27px; background: #8fd0cc; box-shadow: 0 0 0 1px #4f9a98, 0 3px 5px rgb(40 30 20 / .42); }
+.gallery-note { position: absolute; left: 0; right: 0; bottom: 3px; font-weight: 600; font-size: 15px; line-height: 20px; text-align: center; letter-spacing: -.01em; }
+/* the loupe on the table: a slide under it grows to its real size */
+.loupe { position: absolute; left: 0; top: 0; z-index: 5; width: var(--w, 264px); background: #fffdf6; box-shadow: 0 0 0 9px #17100d, 0 0 0 11px #6b5a4f, 0 22px 34px 6px rgb(30 14 6 / .5); pointer-events: none; transition: transform .26s var(--ease), width .26s var(--ease), opacity .2s; }
+.loupe::after { content: ""; position: absolute; left: 100%; bottom: 14%; width: 46px; height: 24px; margin-left: 9px; background: linear-gradient(#4a3a32, #17100d); }
+.loupe img { width: 100%; aspect-ratio: var(--a, 4 / 3); object-fit: cover; background: var(--c); }
+.loupe p { padding: 6px 12px 8px; color: var(--ink); font-weight: 600; font-size: 17px; line-height: 1.15; }
+.loupe small { display: block; font-weight: 400; font-size: 15px; }
+.table:has(:focus-visible) .loupe { box-shadow: 0 0 0 9px #17100d, 0 0 0 15px var(--pom), 0 22px 34px 6px rgb(30 14 6 / .5); } /* it covers the slide that has the focus */
+.ghost { position: absolute; left: 0; top: 0; z-index: 4; padding: 8px 8px 12px; background: #fbf8ef; box-shadow: 0 3px 8px rgb(40 30 20 / .4); pointer-events: none; }
+.ghost img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== 4. the shutters open, we go out: the real gate in the morning ===== */
+.daybreak { position: relative; z-index: 1; }
+.daybreak-in { position: relative; display: grid; align-items: center; min-height: 100vh; min-height: 100svh; padding: calc(var(--bar) + 40px) var(--side) 60px; }
+.daybreak-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; }
+.lit .daybreak-pic { display: none; }
+.daybreak .plate { width: min(540px, 40vw); padding: 34px 38px 36px; }
+.daybreak h2 { font-size: clamp(38px, 4.1vw, 72px); }
+.daybreak p { margin-top: 14px; font-size: 19px; }
+.daybreak-links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.daybreak-links .lnk { padding: 8px 0; }
+.live .daybreak { height: 285vh; height: 285svh; }
+.live .daybreak-in { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.lit .daybreak .plate { transition: opacity .3s, transform .5s var(--ease), visibility 0s; }
+.lit .daybreak:not(.is-day) .plate { visibility: hidden; opacity: 0; transform: translateX(-40px); transition: opacity .2s, transform .3s, visibility 0s .3s; }
+.lit .daybreak:not(.is-day):focus-within .plate { visibility: visible; opacity: 1; transform: none; }
+
+/* ===== 5. the common viewer as a projection in the dark hall ===== */
+.viewer { background: #2b0d04 radial-gradient(70% 60% at 38% 46%, #b04a18, #5a1f09 60%, #2b0d04); }
+.viewer-stage img { box-shadow: 0 0 130px 10px rgb(255 214 150 / .5); }
+.viewer-stage img:not([src*="/gallery/photo"]) { width: 90%; max-height: 90vh; max-height: 90dvh; }
+/* the small photographs stay slides: a white mount, the picture not larger than its 300 pixels can bear */
+.viewer-stage img[src*="/gallery/photo"] { box-sizing: border-box; width: min(84%, 560px); padding: clamp(18px, 4.4vw, 56px) clamp(18px, 4.4vw, 56px) clamp(30px, 6vw, 78px); background: linear-gradient(#fdfbf4, #f1ecdf); box-shadow: 0 0 0 1px #d5cdbb, 0 0 130px 10px rgb(255 214 150 / .5); }
+
+/* ===== 6. other screens ===== */
+@media (max-width: 1300px) { .live .remote { left: auto; right: 24px; bottom: 92px; transform: none; } }
+@media (max-width: 1200px) { .full-gallery-grid { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); } .desk-side { padding-right: 16px; } .gallery-tab { font-size: 15px; } .table { padding-left: 52px; padding-right: 20px; } .mount { width: 56px; height: 48px; padding: 6px 6px 7px; } }
+@media (min-width: 901px) and (max-height: 760px) { .gallery-head { margin-bottom: 6px; } .gallery-tab { min-height: 42px; padding-top: 12px; } .gallery-bar { padding: 10px 14px 12px; } .desk-name { margin-bottom: 10px; } .daybreak h2 { font-size: 40px; } .daybreak .plate { padding: 24px 30px 26px; } }
+
+/* narrow: pictures cut to the shape of the screen; at the table the wall stays above, the trays under it, the slides pass below */
+@media (max-aspect-ratio: 9/10), (max-width: 480px) {
+  .evening { --band: 37svh; --pw: min(60svh, 95vw);
+    --throw: matrix3d(1.00364,0.0137597,0,0.0000554986,-4.24641e-11,1.01199,0,0.0000950398, 0, 0, 1, 0, -4.46803e-7,-0.00000679141,0,1);
+    --blur: url(data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAABQBACdASoUACAAPikSh0KhoQoCAAwBQljALsvlezMAga9ek7t9HjUC9xUAAP78uewHW//lK7brLdhH/64D+oM/nAfu0Rk22SICZhq1izrvfxJNz+hXPd1vNefBWZzyaOAWUp6i+kAAAA==); } /*vh*/@supports not (height: 1svh) { .evening { --band: 37vh; --pw: min(60vh, 95vw) } }
+  .hall { background-position: 50% 40%; background-size: calc(1.5 * var(--pw)); }
+  .hall-still { top: 40%; width: calc(1.5 * var(--pw)); transform: translate(-50%, -40%); }
+  .opening h1 { top: 40vh; top: 40svh; }
+  html[lang="en"] .opening h1 { --size: .23; --up: 0; }
+  .opening-label { left: 20px; bottom: 26px; }
+  .evening:not(.live) .reel { display: block; }
+  .evening:not(.live) .shot { margin-bottom: 76px; }
+  .live .shot figcaption { left: 20px; bottom: 174px; width: auto; max-width: calc(100vw - 40px); padding: 13px 20px 6px; }
+  .live .shot img { top: calc(var(--bar) + 40px); max-width: 92vw; height: auto; max-height: 50vh; max-height: 50svh; width: 92vw; object-fit: cover; aspect-ratio: 1; }
+  .live .remote { left: 0; right: 0; bottom: 78px; justify-content: center; gap: 3px; }
+  .magazine { padding: 0 8px 10px 6px; height: 80px; } .mount { width: min(42px, 10.6vw); height: 46px; padding: 5px 4px 6px; margin-right: -5px; } .remote-btn { width: 44px; }
+  .full-gallery { display: block; z-index: auto; }
+  .desk-side, .gallery-bar { display: contents; }
+  .desk-wall { position: sticky; top: 0; z-index: 4; height: var(--band); padding: calc(var(--bar) + 16px) 20px 8px; align-items: center; pointer-events: none; }
+  .evening:not(.live) .desk-wall { background: var(--wall); }
+  .desk-name { margin: 0; max-width: 100%; font-size: 17px; }
+  .gallery-head { position: relative; z-index: 2; margin: 0; padding: 22px 20px 6px; background: var(--deep); color: var(--pale); }
+  .gallery-head h2 { font-size: 30px; }
+  .trays { position: sticky; top: var(--band); z-index: 5; display: flex; gap: 7px; padding: 6px 20px 9px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--deep); }
+  .gallery-tab { flex: none; min-height: 46px; padding: 14px 13px 6px; font-size: 16px; } .gallery-tab i { max-width: calc(var(--n) * 2.4px); } .gallery-tab.active { transform: none; }
+  .table { z-index: 2; padding: 22px 14px 40px; background: radial-gradient(120% 60vh at 50% 40vh, #fff 0, #fffdf4 30%, transparent), linear-gradient(100deg, #cfe3df, #f2f8f1 22%, #f6f6ea 70%, #d6e6e0); background: radial-gradient(120% 60svh at 50% 40svh, #fff 0, #fffdf4 30%, transparent), linear-gradient(100deg, #cfe3df, #f2f8f1 22%, #f6f6ea 70%, #d6e6e0); }
+  .is-out .table { visibility: hidden; } /* the last slides have gone under the trays, the hall is free again */
+  .is-band .hall { z-index: 3; clip-path: polygon(0 0, 100% 0, 100% var(--band), 0 var(--band), 0 var(--low, 100%), 100% var(--low, 100%), 100% 100%, 0 100%); } /* the wall above the trays, the floor below the end of the table */
+  .full-gallery-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 7px 6px; }
+  .full-gallery-grid.is-some, .full-gallery-grid.is-few { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 8px; }
+  .art-note { margin: 0 4px 14px; font-size: 17px; }
+  .gallery-open { padding: 5px 5px 8px; } .is-big .gallery-open { padding: 9px 9px 13px; }
+  .is-art .gallery-open { padding-bottom: 25px; }
+  .gallery-note { letter-spacing: -.03em; }
+  .loupe { --w: 178px; box-shadow: 0 0 0 7px #17100d, 0 16px 26px 4px rgb(30 14 6 / .5); } .loupe::after, .loupe p { display: none; }
+  .daybreak-in { align-items: end; padding: 100px 20px 80px; } .daybreak .plate { width: 100%; padding: 20px 22px 16px; }
+  .daybreak h2 { font-size: clamp(27px, 7.7vw, 60px); } .daybreak p { margin-top: 10px; font-size: 17px; } .daybreak-pic { height: 66%; object-position: 50% 100%; } /* the gate stays above the label */
+}
+/* a phone held sideways: header, label and magazine share one low screen */
+@media (max-height: 500px) and (min-aspect-ratio: 9/10) {
+  .opening-label { bottom: 14px; width: min(330px, 40vw); padding: 10px 16px 12px; } .opening-label .lead { margin: 2px 0 4px; font-size: 15px; line-height: 1.3; } .opening-label .breadcrumbs { display: none; }
+  .live .shot figcaption { bottom: 16px; width: auto; max-width: 34vw; padding: 9px 16px 2px; } .live .shot figcaption strong { font-size: 19px; }
+  .live .remote { right: 14px; bottom: 14px; gap: 6px; } .remote-btn { width: 44px; height: 46px; } .magazine { height: 58px; padding: 0 9px 7px; background: linear-gradient(transparent 22px, #1b0a05 22px, #3a1a0e 26px, #1b0a05); } .mount { width: 44px; height: 38px; padding: 4px 4px 5px; } .mount.is-on { transform: translateY(-12px); }
+  .desk-side { padding: calc(var(--bar) + 16px) 12px 10px 20px; } .desk-name { margin-bottom: 8px; padding: 4px 10px 6px; font-size: 16px; }
+  .gallery-bar { padding: 6px 10px 8px; } .gallery-head { margin: 0; } .gallery-head h2 { font-size: 19px; }
+  .trays { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; } .gallery-tab { flex: none; min-height: 44px; padding: 12px 10px 5px; } .gallery-tab.active { transform: none; }
+  .table { padding-top: calc(var(--bar) + 30px); } .full-gallery-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+  .daybreak-in { padding: calc(var(--bar) + 20px) 20px 14px; } .daybreak .plate { width: min(400px, 46vw); padding: 14px 20px 14px; } .daybreak h2 { font-size: 25px; } .daybreak p { margin-top: 6px; font-size: 15px; line-height: 1.35; } .daybreak .btn-big { min-height: 48px; padding: 0 20px 2px; font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .loupe { display: none; } }
+@media print { .hall, .remote, .daybreak-pic { display: none; } .evening { background: none; color: #000; } }

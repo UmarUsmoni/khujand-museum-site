@@ -1,0 +1,279 @@
+/* What is on: one length of silk from the cornice to the footer. The threads are drawn by js/pages/events.js on the window .loom;
+   here is the plain HTML above them and the same page in flat dyes, for the time before the silk and for the calm version (.is-flat).
+   .is-wide, .is-low (a phone held sideways) and .is-tall (upright) are three compositions; silkFit() in site/pages/events.cjs chooses. */
+:root { --rasp: #C90F45; --saff: #F6A300; --emer: #00694B; --coba: #1C3FAE; --blac: #160A12; --milk: #F8F3EA;
+  --hem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='288' height='26'%3E%3Cpath d='M0 26V16h3V11h3V15h3V9h3V13h3V16h3V14h3V13h3V21h3V16h3V17h3V15h3V8h3V7h3V9h3V7h3V11h3V13h3V19h3V10h3V10h3V13h3V15h3V14h3V18h3V16h3V23h3V23h3V10h3V13h3V12h3V11h3V12h3V17h3V13h3V13h3V9h3V9h3V9h3V9h3V7h3V9h3V10h3V9h3V11h3V6h3V8h3V10h3V7h3V10h3V16h3V16h3V10h3V13h3V13h3V14h3V13h3V13h3V13h3V12h3V12h3V17h3V16h3V16h3V20h3V22h3V19h3V18h3V7h3V6h3V7h3V12h3V3h3V6h3V8h3V7h3V7h3V6h3V9h3V6h3V14h3V10h3V18h3V10h3V19h3V15h3V24h3V18h3V19h3V13h3V19h3V21h3V24h3V21h3V21h3V19h3V26z'/%3E%3C/svg%3E"); /* ends of threads */ }
+body { background: var(--night); }
+.silk { position: relative; isolation: isolate; overflow-wrap: break-word; }
+.loom { position: sticky; top: 0; z-index: 0; height: 100vh; margin-bottom: -100vh; pointer-events: none; }
+.loom canvas { width: 100%; height: 100%; }
+.silk > section { position: relative; z-index: 1; }
+.silk > section::before { content: ""; position: absolute; z-index: -2; inset: 0; background: var(--ground); }
+.silk > section:not(.page-head)::after { content: ""; position: absolute; z-index: -2; left: 0; right: 0; bottom: 100%; height: 26px; background: var(--ground); -webkit-mask: var(--hem) 0 0 / auto 26px repeat-x; mask: var(--hem) 0 0 / auto 26px repeat-x; }
+.has-loom .silk > section::before, .has-loom .silk > section:not(.page-head)::after { opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+.silk .flat { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.silk h2 { font-size: clamp(42px, 5vw, 92px); }
+.silk :focus-visible { outline-color: currentColor; box-shadow: none; }
+
+/* ===== 1. The word ===== */
+.page-head { --ground: var(--rasp); display: grid; grid-template-rows: 1fr auto; min-height: max(620px, calc(100vh - 62px)); min-height: max(620px, calc(100svh - 62px)); padding: calc(var(--bar) + 34px) 0 92px; color: var(--milk); }
+.head-lead .breadcrumbs { margin-bottom: 7px; }
+.head-word { position: relative; min-height: 0; overflow-x: clip; margin: 0 0 26px; }
+.head-word h1 { position: absolute; left: 3.5vw; top: 0; font-size: 22vw; line-height: 1; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; }
+.js .head-word h1 { left: 0; pointer-events: none; }
+.head-word h1 span { position: absolute; left: 0; top: 0; transform-origin: 0 0; } /* one for every line, placed by silkFit() */
+.has-loom .head-word h1, .is-flat .head-word h1 { color: transparent; }
+.has-loom .head-word h1 { transition: color .35s; }
+.head-foot { display: grid; grid-template-columns: 1fr 2.3fr; gap: 24px 4vw; align-items: end; padding: 0 var(--side); }
+.head-foot .lead { max-width: 21em; font-size: clamp(19px, 1.6vw, 26px); line-height: 1.35; }
+.facts { display: grid; grid-template-columns: 1.35fr 1fr .9fr; gap: 14px 2.6vw; }
+.facts .is-blank { visibility: hidden; } /* keeps the place until the day is known */
+.facts a { display: block; text-decoration: none; }
+.facts span { display: block; font-size: 16px; }
+.facts strong { display: block; margin-top: 3px; font-size: 19px; line-height: 1.28; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .24em; }
+.facts [data-fact="call"] strong { white-space: nowrap; }
+.facts a:hover strong { text-decoration-thickness: 4px; }
+
+/* ===== 2. Now: a book of silk ===== */
+.events-now { --ground: var(--saff); color: var(--blac); padding: 90px var(--side) 80px; }
+.events-now h2 { max-width: 9em; }
+.book-stage { display: grid; place-items: center; }
+.event-when { font-weight: 600; font-size: 20px; }
+.event-past { display: none; }
+.events-now h3 { margin: 10px 0 18px; font-size: clamp(30px, 3vw, 54px); line-height: 1.04; }
+.event-text { max-width: 34em; }
+.event-press { margin-top: 8px; }
+.events-archive .event-press { display: none; } /* it is over: the dates stand beside the title */
+.event-source { margin: 14px 0 26px; font-size: 16px; }
+.silk :is(.breadcrumbs, .event-source, .cta-tel, .cta-do) a:not(.btn) { position: relative; display: inline-block; }
+.silk :is(.breadcrumbs, .event-source, .cta-tel, .cta-do) a:not(.btn)::after { content: ""; position: absolute; inset: calc(50% - 22px) -4px; } /* thin links are as high as a finger */
+
+/* ===== 3. The next cloth is not dyed yet ===== */
+.events-list { --ground: var(--milk); color: var(--blac); min-height: 108vh; min-height: 108svh; }
+.list-in { padding: calc(54vh + 52px) var(--side) 90px; padding: calc(54svh + 52px) var(--side) 90px; }
+.events-list h2 { font-size: clamp(40px, 4.4vw, 80px); }
+.empty-state { max-width: 32em; margin-top: 20px; }
+.empty-state p { margin: 10px 0 22px; }
+.shuttle { position: absolute; left: 0; top: 0; z-index: -1; display: none; }
+.has-loom .events-list:not(.has-events) .shuttle { display: block; }
+.events-list.has-events { min-height: 0; }
+.has-events .list-in { padding: 120px var(--side) 120px; }
+.has-events .shuttle { display: none; }
+#eventsUpcoming { display: flex; flex-wrap: wrap; gap: 34px 3vw; margin-top: 40px; }
+#eventsUpcoming .event-item { position: relative; isolation: isolate; flex: 1 1 300px; max-width: 520px; min-height: 480px; padding: 44px 34px 150px; background: var(--rasp); color: var(--milk); }
+#eventsUpcoming .event-item:nth-child(3n + 2) { background: var(--emer); margin-top: 46px; }
+#eventsUpcoming .event-item:nth-child(3n) { background: var(--coba); margin-top: 14px; }
+#eventsUpcoming .event-item:has(.length) { background: none; }
+.length { position: absolute; left: 0; top: 0; z-index: -1; max-width: none; }
+.event-date-block { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 16px; font-weight: 600; font-size: 20px; line-height: 1.25; }
+.event-date-block .day { flex-basis: 100%; font-weight: 900; font-size: clamp(110px, 10vw, 180px); line-height: .82; font-variation-settings: "FLAR" 100, "VOLM" 100; margin-bottom: 12px; }
+#eventsUpcoming .event-tag { margin-top: 26px; font-size: 17px; }
+#eventsUpcoming h3 { margin: 4px 0 12px; }
+
+/* ===== 4. The year ===== */
+.year { --ground: var(--milk); color: var(--blac); }
+.year-head { display: flex; align-items: center; justify-content: space-between; gap: 20px 40px; padding: 100px var(--side) 20px; }
+.year-head p { flex: 0 1 25em; }
+.ruler, .rod, .samples { display: none; }
+.holiday { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: min(62vw, 520px); margin-bottom: 8px; padding: 40px 66% 40px var(--side); background: var(--g); color: var(--milk); }
+.holiday.at-right { padding: 40px var(--side) 40px 66%; }
+.hol-sada, .hol-const { --g: var(--blac); }
+.hol-navruz, .hol-flag { --g: var(--milk); }
+.hol-museum { --g: var(--rasp); }
+.hol-unity { --g: var(--emer); }
+.hol-indep { --g: var(--coba); }
+.hol-mehrgon { --g: var(--saff); }
+.holiday.hol-navruz, .holiday.hol-flag, .holiday.hol-mehrgon { color: var(--blac); }
+.holiday h3 { font-size: clamp(30px, 3.3vw, 62px); line-height: 1.02; }
+.holiday-date { margin: 10px 0 14px; font-weight: 600; font-size: 21px; line-height: 1.25; }
+.holiday-text { max-width: 22em; font-size: 18px; line-height: 1.45; }
+.holiday-in { margin-top: 12px; font-weight: 600; }
+.holiday-next { display: none; margin-bottom: 16px; padding: 3px 12px 5px; background: var(--milk); color: var(--blac); font-weight: 600; line-height: 1.3; }
+.is-next .holiday-next { display: block; }
+.hol-navruz .holiday-next, .hol-flag .holiday-next, .hol-mehrgon .holiday-next { background: var(--blac); color: var(--milk); }
+
+.js.is-wide:not(.is-flat) .year { padding: 64px 0 40px; }
+.js:not(.is-flat) .year-head { margin-bottom: calc(100vh - var(--bar) - 130px); margin-bottom: calc(100svh - var(--bar) - 130px); position: sticky; top: calc(var(--bar) + 14px); z-index: 2; height: 116px; padding: 26px var(--side) 0; }
+.js:not(.is-flat) .year-head h2 { font-size: clamp(38px, 4vw, 74px); }
+.js:not(.is-flat) .year-run { height: 440vh; height: 440svh; margin-top: calc(var(--bar) + 14px - 100vh); margin-top: calc(var(--bar) + 14px - 100svh); }
+.js:not(.is-flat) .year-pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; }
+.js:not(.is-flat) .bolt { position: absolute; left: 0; width: 91vw; top: calc(var(--bar) + 180px); bottom: 142px; overflow: hidden; cursor: grab; }
+.js:not(.is-flat) .bolt { touch-action: pan-y; }
+.js:not(.is-flat) .bolt.is-held { cursor: grabbing; user-select: none; }
+.js:not(.is-flat) .holidays { position: absolute; inset: 0; will-change: transform; }
+.js:not(.is-flat) .holiday { position: absolute; left: calc(var(--i, 0) * 100%); top: 0; width: 100%; height: 100%; min-height: 0; margin: 0; }
+.js .hol-flag { justify-content: flex-end; }
+.has-loom .holiday { background: none; }
+.js:not(.is-flat) .ruler { display: block; position: absolute; left: 0; width: 91vw; top: calc(var(--bar) + 136px); height: 42px; }
+.js:not(.is-flat) .rod { display: block; position: absolute; left: calc(91vw + var(--r, 20px)); top: calc(var(--bar) + 164px); bottom: 126px; width: 18px; margin-left: -9px; z-index: -1; background: linear-gradient(90deg, #4a210d, #b06c34 38%, #7a3e1a 60%, #35160a); }
+.samples { gap: 0; }
+.js .samples { display: flex; }
+.js:not(.is-flat) .samples { position: absolute; left: var(--side); right: 300px; bottom: 20px; height: 104px; }
+.is-flat .samples { flex-wrap: wrap; gap: 8px; padding: 26px var(--side) 60px; }
+.is-flat .samples button { flex: 1 1 140px; }
+.samples button { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; padding: 0 5px; font-size: 15px; line-height: 1.2; }
+.samples canvas { width: 100%; height: 50px; margin-bottom: 6px; transition: transform .3s var(--ease); transform-origin: 50% 0; }
+.samples [aria-current="true"] canvas { transform: scaleY(1.16); }
+@media (hover: hover) { .samples button:hover canvas { transform: scaleY(1.16); } }
+.samples [aria-current="true"] { font-weight: 600; }
+.samples [aria-current="true"] span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+
+/* ===== 5. What has been: a pile of folded pieces ===== */
+.events-archive { --ground: var(--coba); padding: 110px var(--side) 120px; color: var(--milk); display: grid; grid-template-columns: 1fr 2.5fr; gap: 30px 4vw; }
+.events-archive h2 { font-size: clamp(40px, 4.4vw, 80px); }
+.folded { position: relative; isolation: isolate; width: calc(100% - 46px); margin-left: calc(mod(var(--n) * 29, 46) * 1px); color: var(--blac); transition: transform .3s var(--ease); }
+.folded + .folded { margin-top: 5px; }
+.folded:hover, .folded.is-open { transform: translateX(-14px); }
+.piece { position: absolute; left: 0; top: 0; z-index: -2; width: 100%; height: 100%; }
+.folded { display: grid; grid-template-columns: 250px 1fr; align-items: center; min-height: 74px; padding: 9px 12px 9px 19%; }
+.folded::before { content: ""; position: absolute; z-index: -1; left: calc(19% - 12px); right: 12px; top: 8px; bottom: 8px; background: var(--milk); }
+.folded .event-date-block { gap: 0 7px; align-items: baseline; padding-left: 14px; font-size: 16px; line-height: 1.2; }
+.folded .event-date-block .day { flex: none; margin: 0; font-size: 30px; line-height: 1; }
+.folded .event-tag { display: none; }
+.is-open .event-tag { display: block; grid-column: 1; grid-row: 2; align-self: start; padding: 4px 14px; font-size: 16px; }
+.folded .event-when { display: none; }
+.folded .event-past { display: block; padding-left: 14px; font-weight: 600; font-size: 16px; line-height: 1.25; }
+.folded h3 { font-size: 20px; line-height: 1.15; }
+.folded h3 button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 50px; padding: 4px 18px 5px 0; }
+.folded h3 button::after { content: ""; flex: none; width: 12px; height: 12px; margin-top: -6px; border: solid; border-width: 0 4px 4px 0; transform: rotate(45deg); transition: transform .3s var(--ease); }
+.folded.is-open h3 button::after { transform: rotate(225deg); margin-top: 6px; }
+.folded h3 button:hover { text-decoration: underline; text-underline-offset: .2em; }
+.fold { grid-column: 2; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
+.is-open .fold { grid-template-rows: 1fr; }
+.fold-in { overflow: hidden; min-height: 0; padding-right: 20px; font-size: 17px; }
+.fold-in > :last-child { margin-bottom: 14px; }
+.fold-in .event-source { margin: 8px 0 14px; }
+.fold-in .btn { display: none; }
+
+/* ===== 6. The end of the bolt ===== */
+.cta { --ground: var(--rasp); color: var(--milk); }
+.cta-in { display: grid; grid-template-columns: 1.1fr 1fr; gap: 30px 5vw; padding: 96px var(--side) 130px; }
+.cta h2 { font-size: clamp(44px, 5.8vw, 108px); }
+.cta-side > p:first-child { max-width: 28em; font-size: 20px; line-height: 1.4; }
+.cta-tel { margin: 14px 0 22px; font-weight: 900; font-size: clamp(31px, 3.6vw, 66px); line-height: 1.1; font-variation-settings: "FLAR" 100, "VOLM" 100; white-space: nowrap; }
+.cta-tel a { text-decoration: none; }
+.cta-tel a:hover { text-decoration: underline; text-decoration-thickness: .08em; }
+.cta-do { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 30px; }
+.fringe { height: 40vh; height: 40svh; }
+.is-flat .cta::before { background: linear-gradient(var(--rasp) 0 0) 0 0 / 100% calc(100% - 40vh) no-repeat; background: linear-gradient(var(--rasp) 0 0) 0 0 / 100% calc(100% - 40svh) no-repeat; }
+
+/* ===== Wide screens ===== */
+.js.is-wide:not(.is-flat) .year { scroll-margin-top: -210px; }
+.js.is-wide:not(.is-flat) .events-now { scroll-margin-top: calc(-34px - var(--bar)); }
+@media (min-width: 1700px) { .holiday-text, .event-text, .year-head p, .empty-state p { font-size: 21px; } .holiday-date, .event-when { font-size: 24px; } .facts strong { font-size: 22px; } .facts span, .holiday-in { font-size: 19px; } }
+@media (max-width: 1180px) { .events-archive { grid-template-columns: 1fr; } }
+@media (min-width: 761px) {
+  .js.is-wide:not(.is-flat) .events-now { display: grid; grid-template-columns: 61fr 39fr; height: 225vh; height: 225svh; padding: 0; }
+  .js.is-wide:not(.is-flat) .events-now h2 { grid-area: 1 / 1; align-self: start; position: sticky; top: calc(var(--bar) + 42px); z-index: 1; margin: 96px 0 calc(100vh - var(--bar) - 42px - .98em); margin: 96px 0 calc(100svh - var(--bar) - 42px - .98em); padding-left: var(--side); max-width: none; font-size: clamp(38px, 4.2vw, 80px); }
+  .js.is-wide:not(.is-flat) .book-run { grid-area: 1 / 1; }
+  .js.is-wide:not(.is-flat) .book-stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+  .js.is-wide:not(.is-flat) #eventsNow { grid-area: 1 / 2; align-self: start; position: sticky; top: 0; display: grid; align-items: center; min-height: 100vh; min-height: 100svh; padding: calc(var(--bar) + 20px) var(--side) 20px 0; }
+  .is-flat .events-now { display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px 5vw; }
+  .is-flat .events-now h2 { grid-column: 1 / -1; max-width: none; }
+}
+@media (max-width: 1280px) {
+  .js.is-wide:not(.is-flat) .samples { height: 62px; bottom: 28px; }
+  .js.is-wide:not(.is-flat) .samples button { position: relative; }
+  .js.is-wide:not(.is-flat) .samples span { position: absolute; left: 5px; top: 60px; white-space: nowrap; opacity: 0; } /* one name at a time: of the feast on the bolt or under the hand */
+  .js.is-wide:not(.is-flat) .samples:not(:has(button:hover)) [aria-current="true"] span, .js.is-wide:not(.is-flat) .samples button:hover span { opacity: 1; }
+  .js.is-wide:not(.is-flat) .bolt { bottom: 112px; }
+  .js.is-wide:not(.is-flat) .rod { bottom: 96px; }
+}
+
+/* ===== Upright screens: phone and tablet have a composition of their own; the bolt lies below, the thumb pulls the cloth out of it ===== */
+.is-tall .page-head { min-height: calc(100vh - 62px); min-height: calc(100svh - 62px); padding-top: calc(var(--bar) + 30px); padding-bottom: 54px; }
+.is-tall .head-word { min-height: 230px; margin-bottom: 18px; }
+.is-tall .head-foot { grid-template-columns: 1fr; gap: 20px; }
+.is-tall .head-foot .lead { font-size: 19px; }
+.is-tall .facts { grid-template-columns: 1fr; gap: 9px; }
+.is-tall .facts strong { font-size: 18px; margin: 0; }
+.is-tall .events-now { padding: 64px 0 84px; }
+.is-tall .events-now h2, .is-tall #eventsNow { padding: 0 var(--side); }
+.js.is-tall:not(.is-flat) .book-run { height: 200vh; height: 200svh; margin-top: -40px; }
+.js.is-tall:not(.is-flat) .book-stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.is-flat.is-tall .book-stage { padding: 26px 0; }
+.is-tall .list-in { padding-top: calc(46vh + 60px); padding-top: calc(46svh + 60px); padding-bottom: 80px; }
+.is-tall .events-list { min-height: 100vh; min-height: 100svh; }
+.is-tall .has-events .list-in { padding: 84px var(--side) 90px; }
+.is-tall #eventsUpcoming .event-item { min-height: 0; margin-top: 0; padding: 34px 26px 120px; }
+.is-tall .shuttle { width: 120px; height: 22px; }
+.is-tall .year-head { display: block; padding: 76px var(--side) 26px; }
+.is-tall .year-head p { max-width: 32em; margin-top: 12px; }
+.js.is-tall:not(.is-flat) .year-head { margin: 0; position: relative; top: auto; height: auto; padding: 76px var(--side) 26px; }
+.js.is-tall:not(.is-flat) .year-run { height: 500vh; height: 500svh; margin-top: 0; }
+.js.is-tall:not(.is-flat) .year-pin { min-height: 420px; }
+.js.is-tall:not(.is-flat) .bolt { left: 40px; width: auto; right: 0; top: var(--bar); bottom: 66px; }
+.js.is-tall:not(.is-flat) .ruler { left: 0; width: 40px; top: var(--bar); height: calc(100% - var(--bar) - 66px); clip-path: inset(0 0 74px); }
+.js.is-tall:not(.is-flat) .rod { left: 32px; right: -10px; width: auto; margin: -8px 0 0; top: calc(100% - 66px + var(--r, 10px)); bottom: auto; height: 16px; background: linear-gradient(#4a210d, #b06c34 38%, #7a3e1a 60%, #35160a); }
+.js.is-tall:not(.is-flat) .holiday { left: 0; top: calc(var(--i, 0) * 100%); }
+.js.is-tall .holiday, .is-tall .holiday.at-right { justify-content: flex-start; padding: 0 20px 0 22px; padding-top: calc((100vh - var(--bar) - 66px) * var(--art, .6) + 10px); padding-top: calc((100svh - var(--bar) - 66px) * var(--art, .6) + 10px); }
+.is-flat.is-tall .holiday, .is-flat.is-tall .holiday.at-right { min-height: 600px; padding: 350px 20px 20px; }
+.is-tall .holiday-next { margin-bottom: 8px; }
+.is-tall .holiday h3 { font-size: clamp(27px, 7.8vw, 52px); }
+.is-tall .holiday-date { margin: 6px 0; font-size: 18px; }
+.is-tall .holiday-text { font-size: 17px; line-height: 1.38; }
+.is-tall .holiday-in { margin-top: 5px; }
+.is-tall .hol-flag h3, .is-tall .hol-flag .holiday-text { max-width: 62%; }
+.js.is-tall:not(.is-flat) .samples { left: 4px; right: 4px; bottom: 82px; height: 48px; } /* pinned to the cloth, above the roll */
+.js.is-tall:not(.is-flat) .samples button { padding: 0 2px; }
+.js.is-tall:not(.is-flat) .samples span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.js.is-tall:not(.is-flat) .samples canvas { height: 42px; margin: 3px 0; box-shadow: 0 0 0 1.5px var(--milk), 0 3px 8px #0008; }
+.js.is-tall:not(.is-flat) .samples [aria-current="true"] canvas { transform: translateY(-6px) scaleY(1.14); box-shadow: 0 0 0 3px var(--milk), 0 5px 10px #000a; }
+.is-tall .events-archive { grid-template-columns: 1fr; gap: 24px; padding: 84px var(--side) 90px; }
+.is-tall .folded { width: calc(100% - 14px); margin-left: calc(mod(var(--n) * 9, 15) * 1px); grid-template-columns: 1fr; gap: 0; padding: 8px 8px 8px 46px; }
+.is-tall .folded:hover, .is-tall .folded.is-open { transform: translateX(-6px); }
+.is-tall .folded::before { left: 40px; right: 8px; top: 7px; bottom: 7px; }
+.is-tall .folded .event-date-block, .is-tall .folded .event-past { padding: 8px 12px 0; }
+.is-tall .folded .day { font-size: 24px; }
+.is-tall .folded h3 { font-size: 18px; }
+.is-tall .folded h3 button { min-height: 44px; padding: 2px 14px 8px 12px; }
+.is-tall .is-open .event-tag { grid-column: 1; grid-row: auto; padding: 0 12px 4px; }
+.is-tall .fold { grid-column: 1; }
+.is-tall .fold-in { padding: 0 14px 0 12px; }
+.is-tall .cta-in { grid-template-columns: 1fr; padding: 80px var(--side) 120px; }
+.is-tall .fringe { height: 34vh; height: 34svh; }
+
+/* ===== Low windows, a phone held sideways: the word fills the first screen, the book and the bolt take the whole height ===== */
+.is-low .page-head { min-height: 0; padding-top: calc(var(--bar) + 26px); }
+.is-low .head-word { height: calc(100vh - var(--bar) - 118px); height: calc(100svh - var(--bar) - 118px); min-height: 150px; }
+.is-low .head-foot { grid-template-columns: 1fr 1.25fr; align-items: start; }
+.is-low .facts { grid-template-columns: 1fr; }
+.js.is-low:not(.is-flat) .events-now { display: grid; grid-template: auto 1fr / 1.06fr 1fr; padding: 0 var(--side) 0 0; }
+.js.is-low:not(.is-flat) .events-now h2 { grid-area: 1 / 2; padding: 84px 0 22px; font-size: clamp(30px, 4.4vw, 60px); }
+.js.is-low:not(.is-flat) .book-run { grid-area: 1 / 1 / 3 / 2; height: 190vh; height: 190svh; }
+.js.is-low:not(.is-flat) .book-stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.js.is-low:not(.is-flat) #eventsNow { grid-area: 2 / 2; padding-bottom: 96px; }
+.is-low .events-list { min-height: 0; }
+.is-low .list-in { padding-top: calc(42vh + 60px); padding-top: calc(42svh + 60px); }
+.is-low .empty-state { max-width: 21em; }
+.js.is-low:not(.is-flat) .year-head { position: relative; top: auto; height: auto; margin: 0; padding: 84px var(--side) 26px; }
+.js.is-low:not(.is-flat) .year-run { height: 640vh; height: 640svh; margin-top: 0; }
+.js.is-low:not(.is-flat) .year-pin { min-height: 0; }
+.js.is-low:not(.is-flat) .ruler { top: calc(var(--bar) + 16px); height: 34px; }
+.js.is-low:not(.is-flat) .bolt { top: calc(var(--bar) + 50px); bottom: 60px; }
+.js.is-low:not(.is-flat) .rod { top: calc(var(--bar) + 42px); bottom: 52px; width: 14px; margin-left: -7px; }
+.js.is-low:not(.is-flat) .samples { right: 200px; bottom: 6px; height: 48px; }
+.js.is-low:not(.is-flat) .samples span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.js.is-low:not(.is-flat) .samples canvas { height: 38px; margin: 3px 0; }
+.js.is-low:not(.is-flat) .holiday { padding-top: 8px; padding-bottom: 8px; }
+.is-low .holiday h3 { font-size: clamp(22px, 2.9vw, 44px); }
+.is-low .holiday-date { margin: 4px 0 5px; font-size: 18px; }
+.is-low .holiday-text { font-size: 16px; line-height: 1.35; }
+.is-low .holiday-in { margin-top: 5px; font-size: 16px; }
+.is-low .holiday-next { margin-bottom: 8px; font-size: 16px; }
+
+@media (prefers-reduced-motion: reduce) { .samples canvas, .folded, .fold { transition: none; } }
+@media print { .loom, .samples, .ruler, .rod, .fringe { display: none; } .silk > section { color: #000 !important; } }
+
+/* ===== Without scripts nothing is woven: no room for pictures, and one column in a narrow window ===== */
+html:not(.js) .events-list { min-height: 0; }
+html:not(.js) .list-in { padding-top: 84px; }
+html:not(.js) :is(.fringe, .is-blank) { display: none; }
+@media (max-width: 760px) {
+  html:not(.js) .page-head { min-height: 0; }
+  html:not(.js) .head-word { min-height: 25vw; }
+  html:not(.js) :is(.head-foot, .facts, .cta-in, .events-archive) { grid-template-columns: 1fr; }
+  html:not(.js) .year-head { display: block; }
+  html:not(.js) :is(.holiday, .holiday.at-right) { min-height: 0; padding: 40px var(--side); }
+}
+@media (max-width: 345px) { .cta-tel { font-size: 28px; } }
