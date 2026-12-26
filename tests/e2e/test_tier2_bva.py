@@ -23,6 +23,20 @@ from tests.e2e.dom_utils import (
 )
 
 
+def read_dictionaries():
+    """Translations live in data/i18n/{ru,tj,en}.json: {lang: {key: text}}."""
+    return {lang: json.loads(read_file_text(f"data/i18n/{lang}.json")) for lang in ("ru", "tj", "en")}
+
+
+def sitemap_target(url):
+    """File behind a sitemap URL; vercel.json has cleanUrls, so /pages/history is served from pages/history.html."""
+    path = re.sub(r'^https?://[^/]+/?', '', url.strip())
+    if not path:
+        return PROJECT_ROOT / "index.html"
+    target = PROJECT_ROOT / path
+    return target if target.exists() else target.with_name(target.name + ".html")
+
+
 class TestTier2BVA(unittest.TestCase):
     """Tier 2: Boundary Value Analysis and Edge Case tests."""
 
@@ -47,7 +61,14 @@ class TestTier2BVA(unittest.TestCase):
             doc = parse_html_file(str(html_file))
             for img in doc.find_all(tag="img"):
                 alt = img.get_attr("alt")
-                self.assertTrue(alt and alt.strip(), f"Empty or missing alt attribute on img in {html_file.name}: {img}")
+                self.assertIsNotNone(alt, f"Missing alt attribute on img in {html_file.name}: {img}")
+                if not alt.strip():
+                    # alt="" is right only for a decorative image that stands next to its text
+                    node = img.parent
+                    while node and not node.text.strip():
+                        node = node.parent
+                    near = bool(node) and node.tag not in ("body", "main", "html")
+                    self.assertTrue(near, f"Image without alt and without text next to it in {html_file.name}: {img}")
 
     def test_t2_f03_img_tags_specify_loading_lazy(self):
         """F1 BVA: Non-hero content images must declare loading='lazy' for performance."""
@@ -76,7 +97,7 @@ class TestTier2BVA(unittest.TestCase):
                 src = img.get_attr("src", "")
                 if src and not src.startswith("http") and not src.startswith("data:"):
                     # Resolve relative to HTML file directory
-                    resolved = (html_file.parent / src).resolve()
+                    resolved = (html_file.parent / src.split("?")[0]).resolve()
                     self.assertTrue(resolved.exists(), f"Broken image path in {html_file.name}: {src} -> {resolved}")
 
     # -------------------------------------------------------------------------
@@ -262,11 +283,11 @@ class TestTier2BVA(unittest.TestCase):
             for emoji in flat_emojis:
                 self.assertNotIn(emoji, nav.text, f"Flat emoji {emoji} found in nav text")
 
-    def test_t2_f27_clay_icons_have_explicit_size_tokens(self):
-        """F6 BVA: CSS specifies explicit dimensions (--icon-size, width, height) for .clay-icon-3d."""
-        css_text = read_file_text("css/style.css")
-        has_sizing = ("--icon-size" in css_text or "width:" in css_text or "height:" in css_text)
-        self.assertTrue(has_sizing)
+    def test_t2_f27_pictures_reserve_their_place(self):
+        """F6 BVA: every picture has width and height, so that nothing jumps while the page loads."""
+        for page in ["index.html"] + [f"pages/{n}.html" for n in ("expositions", "history", "events", "gallery", "contacts")]:
+            for img in parse_html_file(page).find_all(tag="img"):
+                self.assertTrue(img.get_attr("width") and img.get_attr("height"), f"{page}: {img.get_attr('src')} has no size")
 
     def test_t2_f28_clay_icon_containers_have_accessibility_labels(self):
         """F6 BVA: .clay-icon-3d elements have alt, aria-label, or title for accessibility."""
@@ -292,9 +313,10 @@ class TestTier2BVA(unittest.TestCase):
     # Feature 7: Decoupled i18n Icon Rendering (M3)
     # -------------------------------------------------------------------------
     def test_t2_f31_no_empty_translation_values(self):
-        """F7 BVA: js/main.js translation dictionary keys do not have empty string values."""
-        js_text = read_file_text("js/main.js")
-        self.assertNotRegex(js_text, r'"[a-zA-Z0-9_.]+"\s*:\s*""', "Found empty string translation value in main.js")
+        """F7 BVA: translation dictionaries have no empty values."""
+        for lang, words in read_dictionaries().items():
+            self.assertGreater(len(words), 300, f"{lang}.json looks incomplete")
+            self.assertEqual([k for k, v in words.items() if not v.strip()], [], f"Empty translations in {lang}.json")
 
     def test_t2_f32_translations_handle_special_characters(self):
         """F7 BVA: Translation values properly escape quotes and special characters."""
@@ -303,11 +325,13 @@ class TestTier2BVA(unittest.TestCase):
         self.assertNotIn('" : undefined', js_text)
 
     def test_t2_f33_multilingual_dictionary_key_parity(self):
-        """F7 BVA: Key sets for nav items and scroll-world exist across ru, tj, and en dictionaries."""
-        js_text = read_file_text("js/main.js")
-        for key in ["nav.home", "nav.exhibitions", "nav.history", "nav.events", "nav.gallery", "nav.contacts", "scrollworld.badge", "scrollworld.title", "scrollworld.hint"]:
-            count = len(re.findall(re.escape(f'"{key}"'), js_text))
-            self.assertGreaterEqual(count, 3, f"Translation key '{key}' must exist in all 3 language dictionaries")
+        """F7 BVA: ru, tj and en have the same keys, and every key used in HTML is translated."""
+        words = read_dictionaries()
+        self.assertEqual(set(words["ru"]), set(words["tj"]))
+        self.assertEqual(set(words["ru"]), set(words["en"]))
+        for html_file in get_all_html_files():
+            used = re.findall(r'data-i18n(?:-[a-z]+)?="([^"]+)"', html_file.read_text(encoding="utf-8"))
+            self.assertEqual(sorted(set(used) - set(words["ru"])), [], f"Untranslated keys in {html_file.name}")
 
     def test_t2_f34_language_switcher_exact_three_locales(self):
         """F7 BVA: .lang-switch container contains exactly 3 language buttons (RU, TJ, EN)."""
@@ -325,20 +349,23 @@ class TestTier2BVA(unittest.TestCase):
     # -------------------------------------------------------------------------
     # Feature 8: 4-Epoch WebGL Scroll-World (M4)
     # -------------------------------------------------------------------------
-    def test_t2_f36_scroll_world_height_boundary(self):
-        """F8 BVA: #scroll-world height or scroll pinning duration is between 200vh and 600vh."""
-        if file_exists("js/scroll-world.js"):
-            sw_text = read_file_text("js/scroll-world.js")
-            css_text = read_file_text("css/style.css")
-            has_scroll_bounds = ("400vh" in sw_text or "400vh" in css_text or "300vh" in sw_text or "300vh" in css_text or "pin" in sw_text)
-            self.assertTrue(has_scroll_bounds, "Scroll-world pinning distance must be bounded")
+    def test_t2_f36_epochs_can_be_skipped(self):
+        """F8 BVA: nobody is held: links lead to every epoch and past all of them."""
+        doc = parse_html_file("index.html")
+        section = doc.find_one(id="scroll-world")
+        targets = [a.get_attr("href") for a in section.find_all(tag="a")]
+        for era in ("sogdiana", "alexandria", "timur", "modern"):
+            self.assertIn(f"#era-{era}", targets, f"A link must lead to {era}")
+        self.assertIn("#exhibitions", targets, "A link must lead past the epochs")
 
-    def test_t2_f37_scroll_world_webgl_context_loss_handling(self):
-        """F8 BVA: js/scroll-world.js handles or mentions webglcontextlost event."""
-        if file_exists("js/scroll-world.js"):
-            sw_text = read_file_text("js/scroll-world.js")
-            has_context_handling = ("webglcontextlost" in sw_text or "webgl" in sw_text)
-            self.assertTrue(has_context_handling)
+    def test_t2_f37_scroll_world_works_without_3d(self):
+        """F8 BVA: if the model cannot start, every epoch still has a picture."""
+        self.assertIn(".catch(", read_file_text("js/scroll-world.js"), "A failed start of the model must be handled")
+        for k in range(4):
+            for kind in ("avif", "webp"):
+                path = PROJECT_ROOT / "images" / "model" / f"era{k}.{kind}"
+                self.assertTrue(path.exists(), f"{path.name} is missing")
+                self.assertLessEqual(path.stat().st_size, 250 * 1024, f"{path.name} is too heavy")
 
     def test_t2_f38_scroll_world_window_resize_handler(self):
         """F8 BVA: js/scroll-world.js updates camera aspect on window resize."""
@@ -365,11 +392,21 @@ class TestTier2BVA(unittest.TestCase):
     # -------------------------------------------------------------------------
     # Feature 9: Zero-Video Procedural 3D World (M4)
     # -------------------------------------------------------------------------
-    def test_t2_f41_mesh_triangle_budget_upper_bound(self):
-        """F9 BVA: Procedural geometry declared triangle count stays <= 25,000."""
-        if file_exists("js/scroll-world.js"):
-            sw_text = read_file_text("js/scroll-world.js")
-            self.assertTrue("geometry" in sw_text.lower(), "Procedural geometry must be used")
+    def test_t2_f41_triangle_budget_of_the_model(self):
+        """F9 BVA: every city stays within 90 000 triangles and 45 batches; every place of the story exists in it."""
+        script = PROJECT_ROOT / "tests" / "world_budget.mjs"
+        done = subprocess.run(["node", str(script), str(PROJECT_ROOT)], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        world = json.loads(done.stdout)
+        self.assertEqual(len(world["epochs"]), 4)
+        for epoch in world["epochs"]:
+            self.assertGreater(epoch["triangles"], 20000, f"Epoch {epoch['epoch']} is empty")
+            self.assertLessEqual(epoch["triangles"], 90000, f"Epoch {epoch['epoch']} is too heavy")
+            self.assertLessEqual(epoch["batches"], 45, f"Epoch {epoch['epoch']} needs too many draw calls")
+        doc = parse_html_file("index.html")
+        for node in doc.find_all():
+            if node.get_attr("data-spot"):
+                self.assertIn(node.get_attr("data-spot"), world["places"][int(node.get_attr("data-era"))], "A label points at no place")
 
     def test_t2_f42_procedural_texture_dimensions_power_of_two(self):
         """F9 BVA: Procedural textures generated on canvas use power-of-two dimensions."""
@@ -515,28 +552,32 @@ class TestTier2BVA(unittest.TestCase):
             has_clamp = ("15" in anim_text or "12" in anim_text or "10" in anim_text or "Math.min" in anim_text or "rotateX" in anim_text)
             self.assertTrue(has_clamp)
 
-    def test_t2_f62_specular_glare_opacity_clamped(self):
-        """F13 BVA: Specular glare opacity is clamped to <= 0.5."""
-        css_text = read_file_text("css/style.css")
-        has_glare = ("glare" in css_text or "overlay" in css_text)
-        self.assertTrue(has_glare)
+    def test_t2_f62_endless_css_motion_is_cheap(self):
+        """F13 BVA: what moves without end only changes transform or opacity."""
+        for file in (PROJECT_ROOT / "css").glob("*.css"):
+            css_text = file.read_text(encoding="utf-8")
+            endless = set(re.findall(r"animation:[^;}]*?\b([a-zA-Z][\w-]+)\s[^;}]*infinite", css_text))
+            for name in endless:
+                frames = re.search(r"@keyframes\s+" + re.escape(name) + r"\s*\{((?:[^{}]*\{[^{}]*\})*)", css_text)
+                if not frames:
+                    continue
+                used = set(re.findall(r"([a-z-]+)\s*:", re.sub(r"^[^{]*\{|\}[^{]*\{", ";", frames.group(1))))
+                self.assertLessEqual(used, {"transform", "opacity", "translate", "rotate", "scale", "animation-timing-function"}, f"{file.name}: {name}")
 
-    def test_t2_f63_coarse_pointer_media_query_guard(self):
-        """F13 BVA: CSS disables 3D tilt transformation for coarse pointer devices."""
-        css_text = read_file_text("css/style.css")
-        has_pointer_query = ("pointer: coarse" in css_text or "pointer: fine" in css_text or "hover: hover" in css_text)
-        self.assertTrue(has_pointer_query)
+    def test_t2_f63_hover_effects_only_where_hover_exists(self):
+        """F13 BVA: scripts ask for a fine pointer before they follow it."""
+        self.assertIn("(hover: hover) and (pointer: fine)", read_file_text("js/animations.js"))
 
     def test_t2_f64_tilt_reset_on_mouse_leave(self):
-        """F13 BVA: js/animations.js resets transform matrix on mouseleave."""
+        """F13 BVA: js/animations.js resets the transform when the pointer leaves."""
         if file_exists("js/animations.js"):
             anim_text = read_file_text("js/animations.js")
-            self.assertIn("mouseleave", anim_text)
+            self.assertRegex(anim_text, r"mouseleave|pointerleave")
 
-    def test_t2_f65_cards_have_preserve_3d_property(self):
-        """F13 BVA: Cards or container declare transform-style: preserve-3d."""
-        css_text = read_file_text("css/style.css")
-        self.assertIn("transform-style", css_text)
+    def test_t2_f65_no_expensive_glass(self):
+        """F13 BVA: blurred glass over a moving picture costs phones their frame rate."""
+        for file in (PROJECT_ROOT / "css").glob("*.css"):
+            self.assertNotIn("backdrop-filter", file.read_text(encoding="utf-8"), file.name)
 
     # -------------------------------------------------------------------------
     # Feature 14: Cinematic Staggered Reveals (M6)
