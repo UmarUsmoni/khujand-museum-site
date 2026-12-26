@@ -128,8 +128,8 @@ def test_deepzoom_modal_focus_inert_fullscreen_and_a11y(static_server, browser):
 
             modal = page.locator("#deepzoomModal")
             assert modal.evaluate("el => el.tagName === 'DIALOG' && el.open")
-            assert modal.get_attribute("aria-labelledby") == "dzTitle"
-            assert page.locator("#dzTitle").count() == 1
+            assert modal.get_attribute("aria-labelledby") == "deepzoomTitle"
+            assert page.locator("#deepzoomTitle").count() == 1
 
             for btn_sel in (
                 '#deepzoomModal [data-zoom="out"]',

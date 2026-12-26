@@ -4,7 +4,7 @@ tests/adversarial_scan.py - Repository Anomaly & Asset Integrity Scanner
 Checks:
 1. Leftover Unsplash links in production code (HTML, CSS, JS).
 2. Flat emojis in production HTML.
-3. Video files (*.mp4, *.webm, etc.) and <video> tags.
+3. The 3D model: its modules and its pictures for devices without WebGL 2.
 4. Broken image links (HTML img src, CSS url).
 5. References to deleted virtual-tour.html.
 6. Sitemap.xml validity.
@@ -59,21 +59,16 @@ def check_unsplash_links():
         print("PASS: 0 Unsplash links found in production HTML, CSS, JS files.")
     return len(violations) == 0
 
-def check_video_presence():
-    print("\n--- Check 2: Video Files and Video Elements ---")
-    video_path = PROJECT_ROOT / "videos" / "flythrough-epochs.mp4"
-    if not video_path.exists():
-        print(f"FAILED: Expected flythrough video at {video_path} not found.")
+def check_model_presence():
+    print("\n--- Check 2: 3D Model and its Pictures ---")
+    world = PROJECT_ROOT / "js" / "world"
+    needed = [world / f"{n}.js" for n in ("voyage", "engine", "stage", "explorer", "era0", "era1", "era2", "era3")]
+    needed += [PROJECT_ROOT / "images" / "model" / f"era{k}.{kind}" for k in range(4) for kind in ("avif", "webp")]
+    missing = [str(f.relative_to(PROJECT_ROOT)) for f in needed if not f.exists()]
+    if missing:
+        print(f"FAILED: missing {missing}")
         return False
-
-    # Check <video> tag in index.html
-    index_text = (PROJECT_ROOT / "index.html").read_text(encoding="utf-8", errors="ignore")
-    has_video_tag = bool(re.search(r"<\s*video\b[^>]*scroll-world-video", index_text, re.IGNORECASE))
-    if not has_video_tag:
-        print("FAILED: index.html missing #scroll-world-video element.")
-        return False
-
-    print("PASS: Authentic flythrough video present and embedded into Scroll-World.")
+    print("PASS: The model and its pictures are complete.")
     return True
 
 def check_flat_emojis():
@@ -139,6 +134,8 @@ def check_broken_image_links():
         if not p.exists():
             continue
         text = p.read_text(encoding="utf-8", errors="ignore")
+        # a drawing inside a data: address may point to its own parts, those are not files
+        text = re.sub(r"""url\(\s*(["'])data:.*?\1\s*\)""", "", text, flags=re.IGNORECASE | re.DOTALL)
         for match in css_url_regex.finditer(text):
             src = match.group(1).strip()
             if src.startswith("http://") or src.startswith("https://") or src.startswith("data:"):
@@ -217,7 +214,7 @@ def check_sitemap():
 
 if __name__ == "__main__":
     c1 = check_unsplash_links()
-    c2 = check_video_presence()
+    c2 = check_model_presence()
     c3 = check_flat_emojis()
     c4 = check_broken_image_links()
     c5 = check_virtual_tour_references()
