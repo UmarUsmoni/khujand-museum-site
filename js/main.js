@@ -107,6 +107,67 @@ function initLanguage() {
 
 window.MuseumI18n = { t, applyLanguage, loadDictionary, get language() { return siteLanguage; } };
 
+// ===== ACCESSIBLE FORM HELPERS (WCAG 3.3.1, 1.4.1, 4.1.3) =====
+const FormA11y = {
+  _resolveErrorEl(input, errorElOrId) {
+    if (!errorElOrId) return input && input.id ? document.getElementById(`${input.id}Error`) : null;
+    return typeof errorElOrId === 'string' ? document.getElementById(errorElOrId) : errorElOrId;
+  },
+  setFieldError(input, message, errorElOrId) {
+    if (!input) return;
+    const errorEl = this._resolveErrorEl(input, errorElOrId);
+    input.setAttribute('aria-invalid', 'true');
+    input.classList.add('field-invalid');
+    if (errorEl) {
+      if (!errorEl.id && input.id) errorEl.id = `${input.id}Error`;
+      if (errorEl.id) {
+        const tokens = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (!tokens.includes(errorEl.id)) {
+          tokens.push(errorEl.id);
+          input.setAttribute('aria-describedby', tokens.join(' '));
+        }
+      }
+      errorEl.textContent = `⚠ ${message}`;
+      errorEl.hidden = false;
+      errorEl.style.display = 'block';
+    }
+  },
+  clearFieldError(input, errorElOrId) {
+    if (!input) return;
+    const errorEl = this._resolveErrorEl(input, errorElOrId);
+    input.removeAttribute('aria-invalid');
+    input.classList.remove('field-invalid');
+    if (errorEl) {
+      errorEl.textContent = '';
+      errorEl.hidden = true;
+      errorEl.style.display = 'none';
+      if (errorEl.id) {
+        const tokens = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorEl.id);
+        if (tokens.length) input.setAttribute('aria-describedby', tokens.join(' '));
+        else input.removeAttribute('aria-describedby');
+      }
+    }
+  },
+  setSummary(regionEl, message) {
+    if (!regionEl) return;
+    const isAlert = regionEl.getAttribute('role') === 'alert';
+    regionEl.textContent = isAlert ? `⚠ ${message}` : message;
+    regionEl.hidden = false;
+    regionEl.style.display = 'block';
+  },
+  clearSummary(regionEl) {
+    if (!regionEl) return;
+    regionEl.textContent = '';
+    regionEl.hidden = true;
+    regionEl.style.display = 'none';
+  },
+  focusFirstInvalid(fields) {
+    const first = Array.isArray(fields) ? fields.find(Boolean) : fields;
+    if (first && typeof first.focus === 'function') first.focus();
+  }
+};
+window.FormA11y = FormA11y;
+
 // ===== BACKGROUND MUSIC =====
 function initAudio() {
   const button = document.getElementById('audioToggle');
@@ -409,36 +470,43 @@ function initHolidays() {
 function initContactForm() {
   const form = document.getElementById('contactForm');
   if (!form) return;
+  const alertRegion = document.getElementById('contactFormAlert');
   const status = document.getElementById('contactFormStatus');
   const fields = Array.from(form.querySelectorAll('[required]'));
 
-  const showError = (field, message) => {
-    const slot = document.getElementById(`${field.id}Error`);
-    field.setAttribute('aria-invalid', String(Boolean(message)));
-    if (slot) slot.textContent = message;
-  };
-  const check = (field) => {
+  const validateField = (field) => {
     let message = '';
     if (!field.value.trim()) message = t('err.required', 'Заполните это поле.');
     else if (field.type === 'email' && !field.validity.valid) message = t('err.email', 'Проверьте адрес. Он должен выглядеть так: name@example.com.');
-    showError(field, message);
-    return !message;
+    if (message) {
+      FormA11y.setFieldError(field, message);
+      return false;
+    }
+    FormA11y.clearFieldError(field);
+    return true;
   };
-  const recheck = (field) => { if (field.getAttribute('aria-invalid') === 'true') check(field); };
-  fields.forEach((field) => field.addEventListener('input', () => recheck(field)));
-  const prepared = () => { status.textContent = t('contacts.form_opened', 'Письмо подготовлено. Если почтовая программа не открылась, напишите на info@muzey-sugd.tj.'); };
+
+  const recheck = (field) => { if (field.getAttribute('aria-invalid') === 'true') validateField(field); };
+  fields.forEach((field) => field.addEventListener('input', () => {
+    if (field.getAttribute('aria-invalid') === 'true') FormA11y.clearFieldError(field);
+  }));
+  const prepared = () => { FormA11y.setSummary(status, t('contacts.form_opened', 'Письмо подготовлено. Если почтовая программа не открылась, напишите на info@muzey-sugd.tj.')); };
   document.addEventListener('museum:locale', () => {
     fields.forEach(recheck);
-    if (status.textContent) prepared();
+    if (alertRegion && alertRegion.textContent) FormA11y.setSummary(alertRegion, t('err.form_summary', 'Пожалуйста, исправьте ошибки в форме перед отправкой.'));
+    if (status && status.textContent) prepared();
   });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const invalid = fields.filter((field) => !check(field));
+    const invalid = fields.filter((field) => !validateField(field));
     if (invalid.length) {
-      invalid[0].focus();
+      FormA11y.clearSummary(status);
+      FormA11y.setSummary(alertRegion, t('err.form_summary', 'Пожалуйста, исправьте ошибки в форме перед отправкой.'));
+      FormA11y.focusFirstInvalid(invalid);
       return;
     }
+    FormA11y.clearSummary(alertRegion);
     const value = (id) => document.getElementById(id).value.trim();
     const body = [value('contactMessage'), '', value('contactName'), value('contactPhone'), value('contactEmail')]
       .filter((line, i) => line || i === 1).join('\n');
@@ -522,7 +590,7 @@ function initDeepZoom() {
       </div>
       <button type="button" class="viewer-close" aria-label="Закрыть" data-i18n-aria="a11y.close" autofocus>${ICONS.close}</button>
       <div class="viewer-side">
-        <h3 class="viewer-title" id="deepzoomTitle" aria-live="polite"></h3>
+        <h2 class="viewer-title" id="deepzoomTitle" aria-live="polite"></h2>
         <p class="viewer-note"></p>
         <dl class="viewer-meta"></dl>
         <p class="viewer-text"></p>
@@ -618,9 +686,9 @@ function initAudioGuideDock() {
       desc: { ru: 'Сюзане, ковры ручной работы и керамика', tj: 'Сӯзанӣ, қолинҳои дастбоф ва сафолот', en: 'Suzani, handmade carpets and pottery' } }
   ];
   const labels = {
-    ru: { short: 'Аудиогид', title: 'Аудиогид «Эхо Худжанда»', voice: 'Язык рассказа', credit: 'Голос создан в ElevenLabs Studio в просветительских целях.', list: 'Список глав', play: 'Слушать', pause: 'Пауза', back: 'Назад на 10 секунд', forward: 'Вперёд на 10 секунд', seek: 'Позиция записи', close: 'Закрыть' },
-    tj: { short: 'Аудиогид', title: 'Аудиогид «Садои Хуҷанд»', voice: 'Забони нақл', credit: 'Овоз дар ElevenLabs Studio бо ҳадафҳои маърифатӣ сохта шудааст.', list: 'Рӯйхати бобҳо', play: 'Гӯш кардан', pause: 'Таваққуф', back: '10 сония ба қафо', forward: '10 сония ба пеш', seek: 'Мавқеи сабт', close: 'Пӯшидан' },
-    en: { short: 'Audio guide', title: 'Audio guide “Echo of Khujand”', voice: 'Language of the voice', credit: 'Voice made with ElevenLabs Studio for educational use.', list: 'Chapters', play: 'Play', pause: 'Pause', back: 'Back 10 seconds', forward: 'Forward 10 seconds', seek: 'Playback position', close: 'Close' }
+    ru: { short: 'Аудиогид', title: 'Аудиогид «Эхо Худжанда»', voice: 'Язык рассказа', credit: 'Голос создан в ElevenLabs Studio в просветительских целях.', list: 'Список глав', play: 'Слушать', pause: 'Пауза', back: 'Назад на 10 секунд', forward: 'Вперёд на 10 секунд', seek: 'Позиция записи', close: 'Закрыть', transcriptToggle: 'Текстовая расшифровка аудиогида', transcriptLoading: 'Загрузка расшифровки…', transcriptError: 'Не удалось загрузить расшифровку.' },
+    tj: { short: 'Аудиогид', title: 'Аудиогид «Садои Хуҷанд»', voice: 'Забони нақл', credit: 'Овоз дар ElevenLabs Studio бо ҳадафҳои маърифатӣ сохта шудааст.', list: 'Рӯйхати бобҳо', play: 'Гӯш кардан', pause: 'Таваққуф', back: '10 сония ба қафо', forward: '10 сония ба пеш', seek: 'Мавқеи сабт', close: 'Пӯшидан', transcriptToggle: 'Матни пурраи аудиогид', transcriptLoading: 'Боргирии матн…', transcriptError: 'Боргирии матн муяссар нашуд.' },
+    en: { short: 'Audio guide', title: 'Audio guide “Echo of Khujand”', voice: 'Language of the voice', credit: 'Voice made with ElevenLabs Studio for educational use.', list: 'Chapters', play: 'Play', pause: 'Pause', back: 'Back 10 seconds', forward: 'Forward 10 seconds', seek: 'Playback position', close: 'Close', transcriptToggle: 'Full audio guide transcript', transcriptLoading: 'Loading transcript…', transcriptError: 'Unable to load transcript.' }
   };
 
   const seconds = { ru: 231, tj: 287, en: 257 }; // length of the recordings, for the clock before the file has come
@@ -630,6 +698,7 @@ function initAudioGuideDock() {
   let pendingFraction = parseFloat(safeStorage.getItem('museumAgProgress')) || 0; // applied once metadata is known
   let scrubbing = false;
   let musicWasPlaying = false;
+  const transcriptCache = {};
 
   const guideAudio = new Audio();
   guideAudio.id = 'guideAudio';
@@ -653,7 +722,7 @@ function initAudioGuideDock() {
   dialog.setAttribute('aria-labelledby', 'agModalHeaderTitle');
   dialog.innerHTML = `
     <div class="audioguide-box-header">
-      <h3 id="agModalHeaderTitle"></h3>
+      <h2 id="agModalHeaderTitle"></h2>
       <button type="button" class="viewer-close" id="closeAgModal">${ICONS.close}</button>
     </div>
     <div class="ag-lang-switch" role="group">
@@ -675,6 +744,10 @@ function initAudioGuideDock() {
         <span class="audioguide-track-text"><strong></strong><small></small></span>
       </button></li>`).join('')}
     </ol>
+    <details class="ag-transcript-panel" id="agTranscriptPanel">
+      <summary class="ag-transcript-summary" id="agTranscriptSummary"></summary>
+      <div class="ag-transcript-body" id="agTranscriptBody"></div>
+    </details>
     <p class="ag-attr-text" id="agAttrText"></p>`;
   document.body.appendChild(dialog);
 
@@ -714,6 +787,7 @@ function initAudioGuideDock() {
     $('agOpenBtn').setAttribute('aria-label', `${l.title}. ${l.list}`);
     $('agModalHeaderTitle').textContent = l.title;
     $('agAttrText').textContent = l.credit;
+    $('agTranscriptSummary').textContent = l.transcriptToggle;
     $('agSkipBack').setAttribute('aria-label', l.back);
     $('agSkipForward').setAttribute('aria-label', l.forward);
     $('agSeekBar').setAttribute('aria-label', l.seek);
@@ -758,6 +832,65 @@ function initAudioGuideDock() {
   };
   const skip = (sec) => seek(fraction() + sec / length());
 
+  const transcriptPanel = $('agTranscriptPanel');
+  const transcriptBody = $('agTranscriptBody');
+  let transcriptLangLoaded = '';
+
+  const renderTranscript = (data) => {
+    const frag = document.createDocumentFragment();
+    (data.chapters || []).forEach((ch) => {
+      const section = document.createElement('section');
+      section.className = 'ag-transcript-chapter';
+      const heading = document.createElement('h3');
+      heading.className = 'ag-transcript-chapter-title';
+      heading.textContent = ch.title;
+      section.appendChild(heading);
+      (ch.paragraphs || []).forEach((text) => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        section.appendChild(p);
+      });
+      frag.appendChild(section);
+    });
+    transcriptBody.replaceChildren(frag);
+    transcriptBody.setAttribute('lang', data.lang === 'tj' ? 'tg' : data.lang);
+    transcriptLangLoaded = data.lang;
+  };
+
+  const loadTranscript = (lang) => {
+    const code = normaliseLanguage(lang);
+    if (transcriptCache[code]) {
+      renderTranscript(transcriptCache[code]);
+      return Promise.resolve(transcriptCache[code]);
+    }
+    const statusP = document.createElement('p');
+    statusP.className = 'ag-transcript-status';
+    statusP.textContent = labels[code].transcriptLoading;
+    transcriptBody.replaceChildren(statusP);
+    return fetch(`${SITE_ROOT}data/transcripts/${code}.json`)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((data) => {
+        transcriptCache[code] = data;
+        if (voice === code && transcriptPanel.open) renderTranscript(data);
+        return data;
+      })
+      .catch(() => {
+        if (voice === code) {
+          const errP = document.createElement('p');
+          errP.className = 'ag-transcript-status';
+          errP.textContent = labels[code].transcriptError;
+          transcriptBody.replaceChildren(errP);
+        }
+      });
+  };
+
+  transcriptPanel.addEventListener('toggle', () => {
+    if (transcriptPanel.open && transcriptLangLoaded !== voice) loadTranscript(voice);
+  });
+
   /** Change the voiceover and continue from the same place in the story. */
   function switchVoiceLanguage(newLang) {
     const next = normaliseLanguage(newLang);
@@ -773,6 +906,7 @@ function initAudioGuideDock() {
       }
     }
     paintLabels();
+    if (transcriptPanel.open && transcriptLangLoaded !== voice) loadTranscript(voice);
   }
 
   guideAudio.addEventListener('loadedmetadata', () => seek(pendingFraction));

@@ -334,8 +334,8 @@
 <div class="form-row">
 <div class="form-group">
 <label for="contactName" data-i18n="contacts.form_name">Имя *</label>
-<input id="contactName" type="text" autocomplete="name" placeholder="Ваше имя" data-i18n-placeholder="contacts.ph_name" required aria-describedby="contactNameError">
-<span class="field-error" id="contactNameError" role="alert"></span>
+<input id="contactName" type="text" autocomplete="name" placeholder="Ваше имя" data-i18n-placeholder="contacts.ph_name" required>
+<span class="field-error field-error-text" id="contactNameError" hidden></span>
 </div>
 <div class="form-group">
 <label for="contactPhone" data-i18n="contacts.form_phone">Телефон</label>
@@ -344,8 +344,8 @@
 </div>
 <div class="form-group">
 <label for="contactEmail" data-i18n="contacts.form_email">Email *</label>
-<input id="contactEmail" type="email" autocomplete="email" placeholder="name@example.com" required aria-describedby="contactEmailError">
-<span class="field-error" id="contactEmailError" role="alert"></span>
+<input id="contactEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+<span class="field-error field-error-text" id="contactEmailError" hidden></span>
 </div>
 <div class="form-group">
 <label for="contactSubject" data-i18n="contacts.form_subject">Тема</label>
@@ -360,9 +360,10 @@
 </div>
 <div class="form-group">
 <label for="contactMessage" data-i18n="contacts.form_message">Сообщение *</label>
-<textarea id="contactMessage" rows="5" placeholder="Ваше сообщение..." data-i18n-placeholder="contacts.ph_message" required aria-describedby="contactMessageError"></textarea>
-<span class="field-error" id="contactMessageError" role="alert"></span>
+<textarea id="contactMessage" rows="5" placeholder="Ваше сообщение..." data-i18n-placeholder="contacts.ph_message" required></textarea>
+<span class="field-error field-error-text" id="contactMessageError" hidden></span>
 </div>
+<p class="form-alert-banner" id="contactFormAlert" role="alert" hidden></p>
 <button class="btn btn-block" type="submit" data-i18n="contacts.send_btn_arrow">Подготовить письмо</button>
 <p class="form-note" data-i18n="contacts.form_note">Кнопка откроет вашу почтовую программу с готовым письмом в музей. Сам сайт ничего не отправляет и не хранит.</p>
 <p class="form-status" id="contactFormStatus" role="status"></p>
@@ -455,10 +456,10 @@
 <div class="form-group">
 <label for="cardNumber" data-i18n="payment.card_number">Номер банковской карты *</label>
 <div class="card-input-wrapper">
-<input type="text" id="cardNumber" inputmode="numeric" maxlength="19" autocomplete="off" placeholder="4242 4242 4242 4242" aria-describedby="cardNumberError">
+<input type="text" id="cardNumber" inputmode="numeric" maxlength="19" autocomplete="off" placeholder="4242 4242 4242 4242">
 <span class="card-brand-indicator" id="cardBrandIndicator"></span>
 </div>
-<span class="card-field-error" id="cardNumberError" role="alert" style="display: none;"></span>
+<span class="card-field-error field-error-text" id="cardNumberError" hidden style="display: none;"></span>
 </div>
 <div class="form-group">
 <label for="cardHolder" data-i18n="payment.card_holder">Имя держателя карты *</label>
@@ -467,13 +468,13 @@
 <div class="form-row">
 <div class="form-group">
 <label for="cardExpiry" data-i18n="payment.card_expiry">Срок действия (ММ/ГГ) *</label>
-<input type="text" id="cardExpiry" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="MM/YY" aria-describedby="cardExpiryError">
-<span class="card-field-error" id="cardExpiryError" role="alert" style="display: none;"></span>
+<input type="text" id="cardExpiry" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="MM/YY">
+<span class="card-field-error field-error-text" id="cardExpiryError" hidden style="display: none;"></span>
 </div>
 <div class="form-group">
 <label for="cardCvc" data-i18n="payment.card_cvc">CVC / CVV *</label>
-<input type="text" id="cardCvc" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="123" aria-describedby="cardCvcError">
-<span class="card-field-error" id="cardCvcError" role="alert" style="display: none;"></span>
+<input type="text" id="cardCvc" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="123">
+<span class="card-field-error field-error-text" id="cardCvcError" hidden style="display: none;"></span>
 </div>
 </div>
 </div>

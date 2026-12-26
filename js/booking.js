@@ -311,33 +311,41 @@
     return number.length >= 13 && sum % 10 === 0;
   }
 
-  const fieldError = (input, message) => {
-    const slotEl = $(`${input.id}Error`);
-    slotEl.textContent = message;
-    slotEl.style.display = message ? 'block' : 'none';
-    input.setAttribute('aria-invalid', String(Boolean(message)));
-    if (message) {
-      input.focus();
-      slotEl.scrollIntoView({ block: 'nearest' }); // the message stands below its field
+  const a11y = () => window.FormA11y;
+  const setCardError = (input, message) => {
+    if (a11y()) a11y().setFieldError(input, message);
+    else {
+      const slotEl = $(`${input.id}Error`);
+      slotEl.textContent = message;
+      slotEl.style.display = 'block';
+      input.setAttribute('aria-invalid', 'true');
     }
-    return !message;
+  };
+  const clearCardError = (input) => {
+    if (a11y()) a11y().clearFieldError(input);
+    else {
+      const slotEl = $(`${input.id}Error`);
+      slotEl.textContent = '';
+      slotEl.style.display = 'none';
+      input.removeAttribute('aria-invalid');
+    }
   };
 
   card.number.addEventListener('input', () => {
     const clean = digits(card.number.value).slice(0, 16);
     card.number.value = grouped(clean);
     $('cardBrandIndicator').textContent = detectCardBrand(clean);
-    fieldError(card.number, '');
+    clearCardError(card.number);
   });
   card.expiry.addEventListener('input', (event) => {
     const clean = digits(card.expiry.value).slice(0, 4);
     const deleting = (event.inputType || '').startsWith('delete');
     card.expiry.value = clean.length > 2 || (clean.length === 2 && !deleting) ? `${clean.slice(0, 2)}/${clean.slice(2)}` : clean;
-    fieldError(card.expiry, '');
+    clearCardError(card.expiry);
   });
   card.cvc.addEventListener('input', () => {
     card.cvc.value = digits(card.cvc.value).slice(0, 4);
-    fieldError(card.cvc, '');
+    clearCardError(card.cvc);
   });
   document.querySelectorAll('.sandbox-chip').forEach((chip) => chip.addEventListener('click', () => {
     card.number.value = grouped(chip.dataset.cardFill);
@@ -345,21 +353,51 @@
     card.expiry.value = chip.dataset.expFill;
     card.cvc.value = chip.dataset.cvcFill;
     card.holder.value = 'IVAN IVANOV';
-    [card.cvc, card.expiry, card.number].forEach((input) => fieldError(input, ''));
+    [card.cvc, card.expiry, card.number].forEach(clearCardError);
+    showFormAlert('');
   }));
 
   function cardIsValid() {
+    const invalid = [];
     const number = digits(card.number.value);
-    if (!number) return fieldError(card.number, t('payment.err_card_empty', 'Введите номер карты.'));
-    if (!TEST_CARDS.includes(number)) {
-      return fieldError(card.number, passesLuhn(number)
+    if (!number) {
+      setCardError(card.number, t('payment.err_card_empty', 'Введите номер карты.'));
+      invalid.push(card.number);
+    } else if (!TEST_CARDS.includes(number)) {
+      setCardError(card.number, passesLuhn(number)
         ? t('payment.err_test_only', 'Здесь работают только тестовые карты. Не вводите настоящую карту — выберите тестовую выше.')
         : t('payment.err_card_invalid', 'Неверный номер карты, проверьте цифры (ошибка алгоритма Луна).'));
+      invalid.push(card.number);
+    } else {
+      clearCardError(card.number);
     }
-    if (!/^\d{2}\/\d{2}$/.test(card.expiry.value)) return fieldError(card.expiry, t('payment.err_exp', 'Введите срок в виде ММ/ГГ.'));
-    const month = Number(card.expiry.value.slice(0, 2));
-    if (month < 1 || month > 12) return fieldError(card.expiry, t('payment.err_month', 'Неверный месяц карты.'));
-    if (card.cvc.value.length < 3) return fieldError(card.cvc, t('payment.err_cvc_invalid', 'В CVC должно быть 3-4 цифры.'));
+
+    if (!/^\d{2}\/\d{2}$/.test(card.expiry.value)) {
+      setCardError(card.expiry, t('payment.err_exp', 'Введите срок в виде ММ/ГГ.'));
+      invalid.push(card.expiry);
+    } else {
+      const month = Number(card.expiry.value.slice(0, 2));
+      if (month < 1 || month > 12) {
+        setCardError(card.expiry, t('payment.err_month', 'Неверный месяц карты.'));
+        invalid.push(card.expiry);
+      } else {
+        clearCardError(card.expiry);
+      }
+    }
+
+    if (card.cvc.value.length < 3) {
+      setCardError(card.cvc, t('payment.err_cvc_invalid', 'В CVC должно быть 3-4 цифры.'));
+      invalid.push(card.cvc);
+    } else {
+      clearCardError(card.cvc);
+    }
+
+    if (invalid.length) {
+      showFormAlert(t('payment.err_summary', 'Проверьте данные банковской карты и исправьте отмеченные поля.'));
+      if (a11y()) a11y().focusFirstInvalid(invalid);
+      else invalid[0].focus();
+      return false;
+    }
     return true;
   }
 
@@ -368,9 +406,19 @@
   const submitButton = document.querySelector('button[type="submit"][form="ticketBookingForm"]');
 
   function showFormAlert(message) {
-    alertBox.textContent = message;
-    alertBox.style.display = message ? 'block' : 'none';
-    if (message) alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (message) {
+      if (a11y()) a11y().setSummary(alertBox, message);
+      else {
+        alertBox.textContent = message;
+        alertBox.style.display = 'block';
+      }
+      alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (a11y()) {
+      a11y().clearSummary(alertBox);
+    } else {
+      alertBox.textContent = '';
+      alertBox.style.display = 'none';
+    }
   }
   function dateError(value) {
     if (!value || value < iso(0) || value > iso(LAST_DAY)) return t('ticket.err_date', 'Выберите дату от сегодняшнего дня до 90 дней вперёд.');
