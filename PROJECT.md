@@ -1,15 +1,18 @@
 # Project: Historical Museum of Sughd Region (Khujand Fortress) Website Modernization
 
 ## Architecture
-- **Platform**: High-performance static web application (HTML5, modern CSS3, vanilla ES6+, WebGL via Three.js r128, GSAP 3.12 ScrollTrigger).
+- **Platform**: High-performance static web application (HTML5, modern CSS3, vanilla ES6+, no runtime libraries).
 - **Directory Layout**:
-  - `index.html`: Main landing page with Hero, About, 3D Scroll-World, Exhibitions, Highlights, Timeline, Gallery preview, Visit info, Map, CTA, Footer.
+  - `index.html`: Main landing page: the 3D maquette (hero, about, four epochs, gate), then one day of the carved wall (exhibitions, hall guide, video, highlights, timeline, gallery, visit, footer).
   - `pages/`: Sub-pages (`expositions.html`, `history.html`, `events.html`, `gallery.html`, `contacts.html`). Note: `pages/virtual-tour.html` removed in M2.
-  - `css/style.css`: Primary stylesheet with design tokens, layout grids, cards, responsive breakpoints, and animations.
-  - `js/main.js`: Core client controller (i18n translation, audio player, QR ticket generator, gallery filters, modals).
-  - `js/scroll-world.js`: Standalone interactive 3D WebGL / GSAP Scroll-World module for the 4 historical epochs.
-  - `js/animations.js`: Standalone professional animation module (3D tilt cards, specular glare, magnetic buttons, parallax).
-  - `images/`: Local media assets hierarchy (`exhibits/`, `fortress/`, `highlights/`, `icons/`).
+  - `css/style.css`: The frame all pages share: tokens, buttons, labels, header with the sun, footer, dialogs. `css/<page>.css`: the material of one page.
+  - `js/main.js`: Core client controller (i18n, audio guide, image viewer, gallery filters, events).
+  - `js/scroll-world.js`: Starts the living 3D maquette on demand, or shows the four epochs as pictures where WebGL 2 is missing or data is saved.
+  - `js/world/`: Own WebGL 2 engine of the maquette and the four cities, no libraries, no downloads of models.
+  - `js/pages/<page>.js` with `js/{wall,visit,stone,earth,silk,hall}/`: the scene of each page. `js/painted.js`: scenes start only after the first paint.
+  - `js/booking.js`: Demo ticket form, sandbox cards and QR pass (contacts page only).
+  - `js/animations.js`: Small common movements (tilt, magnetic buttons, parallax), only for a fine pointer.
+  - `images/`: photographs (`official/`, `gallery/`, `fortress/`, `exhibits/`, `highlights/`), pictures of the scenes (`model/`, `wall/`, `visit/`, `stone/`, `earth/`, `hall/`) and the icons of an earlier version (`icons/`).
   - `scripts/auto_improve.py`: Zero-dependency Python 3.13 GAN-style auto-improvement engine for historical texts and 3D prompts.
   - `tests/`: Opaque-box E2E test suite across Tiers 1-4 with dedicated runner.
 
@@ -21,11 +24,11 @@
 | 3 | Tour Promo Banner Elimination | Delete promo banner from `index.html:205-225` (21 lines) to free slot for Scroll-World | M2 | Survey / R2 |
 | 4 | Navigation & Footer Tour Link Removal | Remove `virtual-tour.html` links from `<nav>` and `<footer>` across all 6 pages and clean `js/main.js` dictionary | M2 | Survey / R2 |
 | 5 | Sitemap Validation | Confirm `sitemap.xml` validity and ensure zero broken links | M2 | Survey / R2 |
-| 6 | 3D Gold & Claymorphism Icons | Replace 178 flat UTF-8 emojis with 3D terracotta clay body, burnished 24K gold accents, soft shadows, and micro-levitation | M3 | Survey / R4 |
+| 6 | One Frame, Five Materials (v5) | White plaster cornice, label plates and pomegranate buttons on all pages; every page is a wall of its own material: ganch, stone, earth, silk, light. Replaces the clay icons | v5 | Redesign 2026-12 |
 | 7 | Decoupled i18n Icon Rendering | Update `js/main.js` `applyLanguage()` so dynamic translation does not wipe out 3D icon markup | M3 | Survey / R4 |
-| 8 | 4-Epoch WebGL Scroll-World | Interactive 3D scene (Sogdiana -> Alexandria Eschate -> Timur Malik defense -> Modern Museum) with GSAP scrubbed camera | M4 | Survey / R3 |
-| 9 | Zero-Video Procedural 3D World | Procedural low-poly meshes (<25,000 triangles), canvas textures, and GLSL shaders with zero heavy external video dependencies | M4 | Survey / R3 |
-| 10 | 60 FPS WebGL Performance Optimization | IntersectionObserver auto-sleep when offscreen + DPR clamped to <=1.0 mobile / <=1.75 desktop | M4 | Survey / R3 |
+| 8 | 4-Epoch 3D Maquette | Living WebGL 2 model: Sogdiana, Alexandria Eschate, the siege of 1220, the museum today; the camera follows the scroll, the city rebuilds itself, the visitor can turn it and open 24 places | v5 | Redesign 2026-12 |
+| 9 | Zero-Video Procedural 3D World | Every city is built by code: at most 90,000 triangles and 45 draw calls per epoch, four pictures (`images/model/`) for devices without WebGL 2 | v5 | Redesign 2026-12 |
+| 10 | 60 FPS WebGL Performance Optimization | Rendering stops outside the viewport and in hidden tabs, the resolution adapts to the device, phones draw 30 frames while nothing moves | v5 | Redesign 2026-12 |
 | 11 | GAN-Style Auto-Improve Engine | Python 3.13 CLI tool (`scripts/auto_improve.py`) implementing ContentMutator -> PairwiseBlindGate -> IndependentJudge | M5 | Survey / R5 |
 | 12 | Museum Rubric Text Optimization | Optimize historical descriptions and 3D generation prompts under 4-dimensional weighted museum rubric | M5 | Survey / R5 |
 | 13 | 3D Tilt Cards with Specular Glare | Mouse perspective tilt on cards with radial cursor-following glare overlay, guarded on touchscreens | M6 | Survey / R6 |
@@ -51,6 +54,7 @@
 | P1 | Serverless Payment API & Sandbox Backend | /api/checkout.js, /api/verify-payment.js, /api/webhook.js, /api/send-ticket.js, .env.example, sandbox card emulation, HMAC-SHA256 signatures | none | DONE |
 | P2 | Frontend Checkout UI, Currency & i18n | pages/contacts.html Step 5 tabs, currency switcher, card inputs, i18n keys RU/TJ/EN, css/style.css | P1 | DONE |
 | P3 | Digital QR Pass, PDF/PNG Receipt & Integration | Client-server checkout flow, dynamic QR ticket with HMAC signature, printable PDF and PNG download, email integration | P1, P2 | DONE |
+| v5 | Complete redesign | One frame and five materials, living 3D maquette of four epochs, checked facts, new texts in three languages | M1-M6 | DONE |
 | Final-P2 | Payment E2E Test Suite, Playwright & Audit | Pass 100% test suite (273/273), Playwright browser full-flow test, adversarial scan, forensic audit | P1, P2, P3, TEST_READY.md | DONE |
 
 ## Interface Contracts
@@ -61,17 +65,20 @@
 
 ### Navigation & Page Links (HTML ↔ `sitemap.xml` ↔ `js/main.js`)
 - Valid internal routes: `/`, `pages/expositions.html`, `pages/history.html`, `pages/events.html`, `pages/gallery.html`, `pages/contacts.html`.
+- `404.html` in the root is the page of a wrong address; the host shows it at any depth, so all its addresses start with `/`. It is not in the sitemap.
 - `pages/virtual-tour.html` must return 404 / be absent from all links, footers, headers, and scripts.
 
-### 3D Scroll-World Container (`index.html` ↔ `js/scroll-world.js`)
-- Container ID: `#scroll-world` inserted between `</section><!-- /about -->` and `<section class="exhibitions" id="exhibitions">`.
-- Canvas API: Three.js WebGLRenderer mounted inside `#scroll-world-canvas`.
-- GSAP ScrollTrigger timeline pins `#scroll-world` over a scroll distance of `400vh` transitioning through eras 1, 2, 3, and 4.
-- Performance: When `#scroll-world` is outside viewport, `IntersectionObserver` halts `requestAnimationFrame`.
+### 3D Maquette (`index.html` ↔ `js/scroll-world.js` ↔ `js/pages/home.js` ↔ `js/world/`)
+- `#scroll-world` stands between `#about` and `#exhibitions`; its four sections carry `data-voy="era0"` … `"era3"`, a heading, a still picture and one to three stops (`[data-beat]`).
+- `#scroll-world-canvas` lies in `.sw-stage` (`position: sticky`) and serves the hero, the epochs and the gate. No ancestor may have `overflow: hidden`.
+- `js/scroll-world.js` checks WebGL 2 and the data saver, then imports `js/pages/home.js`; if that fails, `flatStory()` draws `images/model/era0…3`. `window.disposeScrollWorld()` releases everything.
+- Places of the maquette: `js/world/places.js`; texts `sp<era>.<place>_t/_x` in the dictionaries; address `/?look=<epoch>.<place>#scroll-world`.
+- All modules in `js/world/` import each other with the same `?v=`; raise it together after a change.
 
-### 3D Icons (`images/icons/` & CSS ↔ HTML / `js/main.js`)
-- Class: `.clay-icon-3d` with inline `<img src="..." class="clay-icon-3d" alt="...">` or CSS custom component.
-- i18n convention: Text elements carry `data-i18n` on companion `<span>` tags, NOT on containers enclosing `.clay-icon-3d`.
+### Labels, Buttons, i18n (`css/style.css` ↔ HTML / `js/main.js`)
+- Buttons `.btn`, `.btn-big`, `.btn-plain`; links `.lnk`; labels `.plate`.
+- Text elements carry `data-i18n`; where a control also holds a drawing, the text sits in its own `<span data-i18n>`.
+- A picture that is not a photograph of the exhibit carries the note `pic.note` or `pic.illustration`.
 
 ### Audio Guide & ElevenLabs AI Voice Engine (`voices/` ↔ `js/main.js`)
 - Voice files: `voices/rus.mp3` (RU, ~230s), `voices/taj.mp3` (TJ, ~286s), `voices/eng.mp3` (EN, ~257s).
@@ -91,6 +98,7 @@
 - Sandbox Mode: Standard test cards (4242... Visa success, 9771... Korti Milli success, 4000...0002 decline insufficient funds, 4000...0005 decline expired).
 - QR Verification & Turnstile Token: Payload format `KS-2026-XXXX|{amount}|{date}|{hmac_sha256}`.
 - Webhook Signature: Header `x-webhook-signature` or `stripe-signature` verified via HMAC-SHA256 with 300s replay attack tolerance.
+- Keys: `TICKET_SIGNING_SECRET` and `WEBHOOK_SECRET` come only from the environment (`api/_secret.js`), there is no fallback in the code. Without them the demo checkout issues a ticket with a random code, `/api/verify-payment` answers 503 `SIGNING_NOT_CONFIGURED` for a ticket it has not stored, `/api/webhook` answers 503 `WEBHOOK_NOT_CONFIGURED`, and a checkout with a live `ALIF_API_KEY` is refused.
 - Zero NPM dependencies: Native Node.js `crypto`, `http`, `buffer` standard library modules.
 
 ### Checkout UI & Form Contacts (`pages/contacts.html` ↔ `js/main.js` ↔ `css/style.css`)
@@ -99,15 +107,16 @@
 - Interactive card inputs: Luhn algorithm check, 16-digit space formatting, MM/YY expiry check, CVC 3-digit mask.
 - Security badges: 256-bit SSL encryption, 3D-Secure badge, zero flat Unicode emojis.
 - Confirmation Modal `#ticketModal`: Status pill "ОПЛАЧЕНО", order code `KS-2026-XXXX`, SHA-256 signature, QR canvas, native `#downloadTicketPdfBtn` and `#downloadTicketPngBtn`.
-- i18n Dictionary: Complete parity across RU, TJ, EN in `js/main.js` and `data/i18n/`. Companion `<span>` for all `.clay-icon-3d` labels.
+- i18n Dictionary: Complete parity across RU, TJ, EN in `data/i18n/*.json`. Companion `<span>` for all labels with a drawing.
 
 ## Code Layout
 - HTML root: `d:/Mysite1/index.html`
 - Subpages: `d:/Mysite1/pages/`
-- Styles: `d:/Mysite1/css/style.css`
-- Scripts: `d:/Mysite1/js/main.js`, `d:/Mysite1/js/scroll-world.js`, `d:/Mysite1/js/animations.js`, `d:/Mysite1/js/modules/`, `d:/Mysite1/js/vendor/`
-- Serverless Functions: `d:/Mysite1/api/checkout.js`, `d:/Mysite1/api/verify-payment.js`, `d:/Mysite1/api/webhook.js`, `d:/Mysite1/api/send-ticket.js`
+- Styles: `d:/Mysite1/css/style.css` (frame), `d:/Mysite1/css/{home,expositions,history,events,gallery,contacts,404}.css`
+- Scripts: `d:/Mysite1/js/main.js`, `d:/Mysite1/js/scroll-world.js`, `d:/Mysite1/js/animations.js`, `d:/Mysite1/js/booking.js`, `d:/Mysite1/js/modules/`, `d:/Mysite1/js/pages/`, `d:/Mysite1/js/world/`, `d:/Mysite1/js/{wall,visit,stone,earth,silk,hall}/`
+- Serverless Functions: `d:/Mysite1/api/checkout.js`, `d:/Mysite1/api/verify-payment.js`, `d:/Mysite1/api/webhook.js`, `d:/Mysite1/api/send-ticket.js`; keys: `d:/Mysite1/api/_secret.js`
 - Environment Config: `d:/Mysite1/.env.example`, `d:/Mysite1/.env`
+- Files that visitors cannot open: `d:/Mysite1/.vercelignore`
 - Images: `d:/Mysite1/images/{exhibits,fortress,highlights,icons}/`
 - Tools & Scripts: `d:/Mysite1/scripts/auto_improve.py`, `d:/Mysite1/tools/`
 - E2E Tests: `d:/Mysite1/tests/e2e/`, `d:/Mysite1/tests/test_payment_api.py`, `d:/Mysite1/tests/test_payment_contracts.py`, `d:/Mysite1/tests/test_playwright_checkout.py`

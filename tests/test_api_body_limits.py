@@ -32,6 +32,11 @@ const os = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 
+// Configure a fresh test webhook secret (production fails closed when unset or leaked)
+if (!process.env.WEBHOOK_SECRET) {
+  process.env.WEBHOOK_SECRET = crypto.randomBytes(32).toString('hex');
+}
+
 const projectRoot = process.argv[1];
 const checkoutHandler = require(path.join(projectRoot, 'api', 'checkout.js'));
 const verifyHandler = require(path.join(projectRoot, 'api', 'verify-payment.js'));
@@ -311,7 +316,7 @@ async function main() {
       bookingCode: checkoutRes.body.bookingNumber,
       note: 'Билет в Исторический музей Худжанда',
     });
-    const secret = process.env.WEBHOOK_SECRET || 'whsec_khujand_museum_mock_webhook_key_9981';
+    const secret = process.env.WEBHOOK_SECRET;
     const tsMs = Date.now();
     const expectedSig = crypto.createHmac('sha256', secret).update(webhookRawBody, 'utf8').digest('hex');
     const webhookRes = await httpPost(
