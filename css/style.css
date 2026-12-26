@@ -23,6 +23,10 @@
   --font: "Commissioner", "Segoe UI", system-ui, sans-serif;
   --ease: cubic-bezier(.2, .7, .2, 1);
   --bite: 13px;            /* the bitten corners of a label */
+  --focus-ring-color: var(--ink);
+  --focus-ring-halo: var(--ganch);
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
 }
 
 /* ===== 2. Ground ===== */
@@ -42,7 +46,6 @@ a { color: inherit; text-decoration-thickness: .09em; text-underline-offset: .22
 button, input, select, textarea { font: inherit; color: inherit; }
 button { padding: 0; border: 0; background: none; cursor: pointer; text-align: inherit; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; box-shadow: 0 0 0 4px var(--ganch); }
 ::selection { background: var(--gold); color: var(--ink); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip-link { position: fixed; left: 16px; top: -90px; z-index: 60; padding: 12px 18px; background: var(--ink); color: #fff; }
@@ -313,4 +316,18 @@ dialog[open] { animation: open .32s var(--ease); }
   main h1 { font-size: 24pt !important; }
   main p, main li { break-inside: avoid; }
   main img { width: auto !important; max-width: 8cm !important; max-height: 5cm !important; }
+}
+
+/* ===== 14. Shared focus rings ===== */
+:is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: 0 0 0 var(--focus-ring-offset) var(--focus-ring-halo);
+}
+@media (forced-colors: active) {
+  :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: var(--focus-ring-width) solid CanvasText;
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: none;
+  }
 }
