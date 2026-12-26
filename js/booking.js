@@ -200,10 +200,14 @@
     const day = new Date(`${value}T00:00:00Z`);
     return day.getUTCDay() === 1 && new Date(day.getTime() + 7 * 86400000).getUTCMonth() !== day.getUTCMonth();
   };
-  const locale = () => ({ ru: 'ru-RU', tj: 'tg-TJ', en: 'en-GB' }[window.MuseumI18n.language]);
-  const humanDate = (value) => (value
-    ? new Date(`${value}T00:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-    : '—');
+  // browsers know no Tajik month names
+  const TJ_MONTHS = ['январи', 'феврали', 'марти', 'апрели', 'майи', 'июни', 'июли', 'августи', 'сентябри', 'октябри', 'ноябри', 'декабри'];
+  const humanDate = (value) => {
+    if (!value) return '—';
+    const day = new Date(`${value}T00:00:00Z`);
+    if (window.MuseumI18n.language === 'tj') return `${day.getUTCDate()} ${TJ_MONTHS[day.getUTCMonth()]} соли ${day.getUTCFullYear()}`;
+    return day.toLocaleDateString(window.MuseumI18n.language === 'en' ? 'en-GB' : 'ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  };
 
   /* =============================================================== state */
   const PRICES = { adult: 5, student: 3, child: 2 };
@@ -256,14 +260,24 @@
   }));
   ['addonAudio', 'addonPhoto'].forEach((id) => $(id).addEventListener('change', updateSummary));
 
-  const choose = (buttons, attribute, apply) => buttons.forEach((button) => button.addEventListener('click', () => {
-    buttons.forEach((other) => {
-      other.classList.toggle('active', other === button);
-      other.setAttribute(attribute, String(other === button));
+  const choose = (buttons, attribute, apply) => buttons.forEach((button, i) => {
+    button.addEventListener('click', () => {
+      buttons.forEach((other) => {
+        other.classList.toggle('active', other === button);
+        other.setAttribute(attribute, String(other === button));
+      });
+      apply(button);
+      updateSummary();
     });
-    apply(button);
-    updateSummary();
-  }));
+    button.addEventListener('keydown', (event) => { // arrow keys walk through the group, as in any set of tabs or radio buttons
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const next = buttons[(i + step + buttons.length) % buttons.length];
+      next.focus();
+      next.click();
+    });
+  });
   choose(document.querySelectorAll('#timeSlotChips .slot-chip'), 'aria-pressed', (button) => { slot = button.dataset.slot; });
   choose(document.querySelectorAll('.currency-btn'), 'aria-checked', (button) => { currency = button.dataset.curr; });
   choose([$('tabLocalPayment'), $('tabCardPayment')], 'aria-selected', (button) => {
@@ -302,7 +316,10 @@
     slotEl.textContent = message;
     slotEl.style.display = message ? 'block' : 'none';
     input.setAttribute('aria-invalid', String(Boolean(message)));
-    if (message) input.focus();
+    if (message) {
+      input.focus();
+      slotEl.scrollIntoView({ block: 'nearest' }); // the message stands below its field
+    }
     return !message;
   };
 
@@ -337,12 +354,12 @@
     if (!TEST_CARDS.includes(number)) {
       return fieldError(card.number, passesLuhn(number)
         ? t('payment.err_test_only', 'Здесь работают только тестовые карты. Не вводите настоящую карту — выберите тестовую выше.')
-        : t('payment.err_card_invalid', 'Неверный номер карты (ошибка алгоритма Луна).'));
+        : t('payment.err_card_invalid', 'Неверный номер карты, проверьте цифры (ошибка алгоритма Луна).'));
     }
     if (!/^\d{2}\/\d{2}$/.test(card.expiry.value)) return fieldError(card.expiry, t('payment.err_exp', 'Введите срок в виде ММ/ГГ.'));
     const month = Number(card.expiry.value.slice(0, 2));
     if (month < 1 || month > 12) return fieldError(card.expiry, t('payment.err_month', 'Неверный месяц карты.'));
-    if (card.cvc.value.length < 3) return fieldError(card.cvc, t('payment.err_cvc_invalid', 'CVC должен содержать 3-4 цифры.'));
+    if (card.cvc.value.length < 3) return fieldError(card.cvc, t('payment.err_cvc_invalid', 'В CVC должно быть 3-4 цифры.'));
     return true;
   }
 
@@ -415,7 +432,7 @@
     $('passSignature').textContent = sig ? `SIG: ${sig}` : '';
     const qrPayload = result.ticket?.qrContent || result.ticketQrPayload || result.qrData || `DEMO|${code}|${amount.toFixed(2)}|${dateValue}|${sig}`;
     drawDynamicQr($('ticketQrCanvas'), qrPayload);
-    $('ticketModal').classList.add('active');
+    openPass();
   }
 
   /** The API mails a receipt only when SMTP is configured on the server; otherwise it answers with a mock. */
@@ -538,13 +555,32 @@
 
   /* ================================================================ pass */
   const modal = $('ticketModal');
-  const closePass = () => modal.classList.remove('active');
+  let opener = null;
+  const behind = () => Array.from(document.body.children).filter((el) => el !== modal);
+  function openPass() { // the page behind the pass rests: neither the Tab key nor a screen reader gets there
+    opener = document.activeElement;
+    modal.classList.add('active');
+    modal.scrollTop = 0;
+    behind().forEach((el) => { el.inert = true; });
+    $('closeTicketModal').focus({ preventScroll: true });
+  }
+  function closePass() {
+    if (!modal.classList.contains('active')) return;
+    modal.classList.remove('active');
+    behind().forEach((el) => { el.inert = false; });
+    (opener && opener !== document.body && opener.isConnected ? opener : submitButton).focus({ preventScroll: true });
+  }
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closePass(); });
   $('closeTicketModal').addEventListener('click', closePass);
   $('saveTicketBtn').addEventListener('click', closePass);
   modal.addEventListener('click', (event) => { if (event.target === modal) closePass(); });
 
   const printPass = () => {
-    window.addEventListener('afterprint', () => document.body.classList.remove('print-ticket-only'), { once: true });
+    const y = window.scrollY; // on paper the page is short, afterwards the visitor stands where he was
+    window.addEventListener('afterprint', () => {
+      document.body.classList.remove('print-ticket-only');
+      window.scrollTo({ top: y, behavior: 'instant' });
+    }, { once: true });
     document.body.classList.add('print-ticket-only');
     window.print();
   };
@@ -553,15 +589,18 @@
 
   function downloadTicketPng() {
     const scale = 2;
+    const FACE = 'Commissioner, "Segoe UI", sans-serif';
     const canvas = document.createElement('canvas');
     canvas.width = 480 * scale;
     canvas.height = 700 * scale;
     const ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
-    ctx.fillStyle = '#f4f5f1';
+    ctx.fillStyle = '#fffdf6';
     ctx.fillRect(0, 0, 480, 700);
-    ctx.fillStyle = '#0e1a2f';
+    ctx.fillStyle = '#04252b';
     ctx.fillRect(0, 0, 480, 116);
+    ctx.fillStyle = '#ffb02e'; // the mark of the sample
+    ctx.fillRect(130, 80, 220, 26);
     const text = (value, x, y, font, color, align) => {
       ctx.font = font;
       ctx.fillStyle = color;
@@ -569,19 +608,19 @@
       ctx.fillText(value, x, y, 412);
     };
     const label = (id) => document.querySelector(`#ticketModal [data-i18n="${id}"]`).textContent;
-    text(label('modal.pass_title'), 240, 50, '22px Forum, Georgia, serif', '#e4d5a7', 'center');
-    text(label('modal.pass_sub'), 240, 74, '12px "Golos Text", sans-serif', '#c9d2e0', 'center');
-    text(label('modal.demo_badge').toUpperCase(), 240, 98, '600 11px "Golos Text", sans-serif', '#c8a96e', 'center');
+    text(label('modal.pass_title'), 240, 44, `900 24px ${FACE}`, '#fff', 'center');
+    text(label('modal.pass_sub'), 240, 67, `13px ${FACE}`, '#dceceb', 'center');
+    text(label('modal.demo_badge'), 240, 98, `600 15px ${FACE}`, '#04252b', 'center');
     [['modal.holder', 'passBuyer'], ['modal.date_slot', 'passDateSlot'], ['modal.visitors', 'passCategories'], ['modal.total_paid', 'passStatus']]
       .forEach(([key, id], i) => {
-        text(label(key), 34, 152 + i * 50, '12px "Golos Text", sans-serif', '#5a6475');
-        text($(id).textContent, 34, 172 + i * 50, '600 15px "Golos Text", sans-serif', '#18202f');
+        text(label(key), 34, 152 + i * 50, `13px ${FACE}`, '#3d5a5f');
+        text($(id).textContent, 34, 172 + i * 50, `600 16px ${FACE}`, '#04252b');
       });
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage($('ticketQrCanvas'), 140, 356, 200, 200);
-    text($('passCodeId').textContent, 240, 588, '600 18px "Golos Text", sans-serif', '#18202f', 'center');
-    text($('passSignature').textContent, 240, 608, '11px monospace', '#5a6475', 'center');
-    text(label('modal.qr_instruction'), 240, 650, '12px "Golos Text", sans-serif', '#5a6475', 'center');
+    text($('passCodeId').textContent, 240, 588, `900 20px ${FACE}`, '#04252b', 'center');
+    text($('passSignature').textContent, 240, 608, '12px monospace', '#3d5a5f', 'center');
+    text(label('modal.qr_instruction'), 240, 650, `600 14px ${FACE}`, '#a3122f', 'center');
 
     const link = document.createElement('a');
     link.download = `khujand-museum-ticket-${$('passCodeId').textContent.replace(/[^\w-]/g, '')}.png`;

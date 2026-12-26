@@ -1,0 +1,16 @@
+/* A wrong address: the zero of 404 is the big jar for grain */
+.lost { position: relative; display: grid; align-content: center; justify-items: start; min-height: 100vh; min-height: 100svh; padding: calc(var(--bar) + 40px) var(--side) 56px; overflow: hidden; background: var(--turq-d) url(../images/wall/plaster.webp) 50% 0 / 860px; }
+.lost-no { display: flex; align-items: flex-end; justify-self: center; font-size: min(36vw, 74vh); line-height: .74; }
+.lost-no b { color: #fbfaf6; font-weight: 900; font-variation-settings: "FLAR" 100, "VOLM" 100; text-shadow: 6px 9px 2px rgb(6 84 94 / .55), 14px 20px 8px rgb(6 84 94 / .4), 26px 36px 18px rgb(6 84 94 / .3); }
+.lost-no img { width: auto; height: .84em; margin: 0 .04em -.04em; transform-origin: 50% 96%; animation: sway 5s ease-in-out infinite alternate; filter: drop-shadow(16px 14px 12px rgb(3 50 58 / .55)); }
+@keyframes sway { from { transform: rotate(-3.5deg); } to { transform: rotate(3deg); } }
+.lost .plate { position: relative; z-index: 1; width: min(100%, 640px); margin-top: -4vh; padding: 26px 30px 28px; }
+.lost h1 { font-size: clamp(32px, 3.8vw, 58px); line-height: 1; }
+.lost h1 + p { margin-top: 12px; font-size: 19px; }
+.lost-do { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 20px; }
+@media (max-width: 760px) {
+  .lost { align-content: start; padding-top: calc(var(--bar) + 84px); }
+  .lost-no { font-size: 47vw; }
+  .lost .plate { margin-top: 34px; padding: 20px 20px 24px; }
+  .lost-do .btn { flex: 1 0 100%; }
+}
