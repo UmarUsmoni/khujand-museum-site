@@ -5,31 +5,11 @@
  */
 
 const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
+const { updateOrderStatusInCache } = require('./_order-cache');
 const secret = require('./_secret.js');
 
 // Tolerance for replay attacks: 300 seconds (5 minutes)
 const REPLAY_TOLERANCE_MS = 300 * 1000;
-
-// Helper to update cached order status upon webhook receipt
-function updateOrderStatusInCache(orderIdOrBooking, status) {
-  if (!orderIdOrBooking) return;
-  try {
-    const cachePath = path.join(os.tmpdir(), 'khujand_museum_orders.json');
-    if (fs.existsSync(cachePath)) {
-      const orders = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
-      if (Object.hasOwn(orders, orderIdOrBooking)) {
-        orders[orderIdOrBooking].status = status;
-        orders[orderIdOrBooking].paidAt = new Date().toISOString();
-        fs.writeFileSync(cachePath, JSON.stringify(orders, null, 2), 'utf8');
-      }
-    }
-  } catch (_) {
-    // Ignore cache update errors
-  }
-}
 
 // Helper to send JSON response
 function sendJson(res, statusCode, payload) {
@@ -200,8 +180,7 @@ module.exports = async function handler(req, res) {
                       (parsedPayload.data && parsedPayload.data.bookingCode) ||
                       null;
 
-  if (orderId) updateOrderStatusInCache(orderId, 'PAID');
-  if (bookingCode) updateOrderStatusInCache(bookingCode, 'PAID');
+  await updateOrderStatusInCache([orderId, bookingCode], 'PAID');
 
   // 7. Acknowledge webhook delivery
   return sendJson(res, 200, {
