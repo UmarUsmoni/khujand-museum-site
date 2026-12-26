@@ -152,6 +152,26 @@ module.exports = async function handler(req, res) {
 
   // Case 1: Order found in cache
   if (cachedOrder) {
+    // Unpaid / unsettled orders must never verify as valid PAID tickets
+    if (cachedOrder.status !== 'PAID') {
+      return sendJson(res, 200, {
+        success: false,
+        valid: false,
+        orderId: cachedOrder.orderId,
+        bookingNumber: cachedOrder.bookingNumber,
+        bookingCode: cachedOrder.bookingCode,
+        status: cachedOrder.status || 'PENDING',
+        amount: cachedOrder.amount,
+        amountTjs: cachedOrder.amountTjs || cachedOrder.amount,
+        currency: cachedOrder.currency || 'TJS',
+        paymentMethod: cachedOrder.paymentMethod,
+        error: {
+          code: 'PAYMENT_NOT_SETTLED',
+          message: 'Order payment has not been settled yet.'
+        }
+      });
+    }
+
     const expectedSig1 = cachedOrder.signature;
     const expectedSig2 = sign(`${cachedOrder.bookingNumber}|${Number(cachedOrder.amount).toFixed(2)}|${cachedOrder.receipt?.date || ''}`);
     const expectedSig3 = sign(cachedOrder.bookingNumber);
@@ -184,7 +204,7 @@ module.exports = async function handler(req, res) {
       orderId: cachedOrder.orderId,
       bookingNumber: cachedOrder.bookingNumber,
       bookingCode: cachedOrder.bookingCode,
-      status: cachedOrder.status || 'PAID',
+      status: 'PAID',
       paidAt: cachedOrder.paidAt || new Date().toISOString(),
       amount: cachedOrder.amount,
       amountTjs: cachedOrder.amountTjs || cachedOrder.amount,
@@ -200,7 +220,7 @@ module.exports = async function handler(req, res) {
         categories: 'Взрослый/Детский',
         addons: cachedOrder.receipt?.addons?.audio ? 'Аудиогид' : 'Стандарт',
         qrSignature: cachedOrder.signature,
-        qrContent: cachedOrder.qrPayload || cachedOrder.qrData
+        qrContent: cachedOrder.ticketQrPayload || cachedOrder.qrData || cachedOrder.qrPayload
       }
     });
   }

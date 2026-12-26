@@ -415,6 +415,7 @@
 
   function showPass(result, amount, dateValue) {
     const code = result.bookingCode || result.bookingNumber;
+    const sig = result.signature || result.ticket?.qrSignature || '';
     const parts = [
       counts.adult && `${t('ticket.t_adult', 'Взрослый')} (${counts.adult})`,
       counts.student && `${t('ticket.t_student', 'Студент')} (${counts.student})`,
@@ -423,10 +424,14 @@
     $('passBuyer').textContent = $('ticketBuyerName').value.trim();
     $('passDateSlot').textContent = `${humanDate(dateValue)}, ${slot}`;
     $('passCategories').textContent = parts.join(', ');
-    $('passStatus').textContent = `${t('modal.status_demo', 'ОПЛАЧЕНО (ДЕМО)')} • ${amount} TJS`;
+    const statusLabel = result.isSandbox === false
+      ? t('modal.status_paid', 'ОПЛАЧЕНО')
+      : t('modal.status_demo', 'ОПЛАЧЕНО (ДЕМО)');
+    $('passStatus').textContent = `${statusLabel} • ${amount} TJS`;
     $('passCodeId').textContent = code;
-    $('passSignature').textContent = result.signature ? `SIG: ${result.signature}` : '';
-    drawDynamicQr($('ticketQrCanvas'), result.qrData || `DEMO|${code}|${amount.toFixed(2)}|${dateValue}|${result.signature || ''}`);
+    $('passSignature').textContent = sig ? `SIG: ${sig}` : '';
+    const qrPayload = result.ticket?.qrContent || result.ticketQrPayload || result.qrData || `DEMO|${code}|${amount.toFixed(2)}|${dateValue}|${sig}`;
+    drawDynamicQr($('ticketQrCanvas'), qrPayload);
     openPass();
   }
 
@@ -449,8 +454,14 @@
     }).catch((error) => console.warn('Receipt was not sent:', error));
   }
 
+  let activePaymentPoller = null;
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (activePaymentPoller) {
+      clearInterval(activePaymentPoller);
+      activePaymentPoller = null;
+    }
     showFormAlert('');
     const { tickets, amount } = total();
     if (!tickets) return showFormAlert(t('ticket.err_none', 'Выберите хотя бы один билет.'));
@@ -484,7 +495,51 @@
       const result = await requestTicket(payload, amount);
       if (result.declined) showFormAlert(t('ticket.err_declined', 'Тестовый платёж отклонён, как и задумано для этой карты.'));
       else if (result.failed) showFormAlert(t('ticket.err_order', 'Не удалось оформить образец. Проверьте данные и попробуйте ещё раз.'));
-      else {
+      else if (result.status === 'PENDING') {
+        const bCode = result.bookingCode || result.bookingNumber || '';
+        const orderId = result.orderId || '';
+        const sessionToken = result.sessionToken || '';
+
+        showFormAlert(
+          `Заказ ${bCode} создан и ожидает подтверждения оплаты (${amount} TJS). ` +
+          `После подтверждения платежа шлюзом электронный билет откроется автоматически.`
+        );
+
+        let pollAttempts = 0;
+        const maxPollAttempts = 40;
+        const query = new URLSearchParams();
+        if (orderId) query.set('orderId', orderId);
+        if (bCode) query.set('bookingNumber', bCode);
+        if (sessionToken) query.set('sessionToken', sessionToken);
+
+        activePaymentPoller = setInterval(async () => {
+          pollAttempts += 1;
+          if (pollAttempts > maxPollAttempts) {
+            clearInterval(activePaymentPoller);
+            activePaymentPoller = null;
+            showFormAlert(
+              `Оплата заказа ${bCode} ещё не подтверждена. Завершите оплату и проверьте статус позже.`
+            );
+            return;
+          }
+          try {
+            const verifyResp = await fetch(`/api/verify-payment?${query.toString()}`, {
+              method: 'GET',
+              headers: { 'Accept': 'application/json' }
+            });
+            const verifyData = await verifyResp.json();
+            if (verifyResp.ok && verifyData && verifyData.valid === true && verifyData.status === 'PAID') {
+              clearInterval(activePaymentPoller);
+              activePaymentPoller = null;
+              showFormAlert('');
+              showPass(verifyData, amount, dateValue);
+              sendReceipt(verifyData, payload, amount);
+            }
+          } catch (_) {
+            // Continue polling on transient network error
+          }
+        }, 3000);
+      } else if (result.status === 'PAID') {
         showPass(result, amount, dateValue);
         sendReceipt(result, payload, amount);
       }
