@@ -5,44 +5,7 @@
  */
 
 const crypto = require('crypto');
-
-// Helper to parse JSON body
-async function parseRequestBody(req) {
-  if (req.body) {
-    if (typeof req.body === 'string') {
-      try {
-        return JSON.parse(req.body);
-      } catch (_) {
-        return {};
-      }
-    }
-    if (Buffer.isBuffer(req.body)) {
-      try {
-        return JSON.parse(req.body.toString('utf8'));
-      } catch (_) {
-        return {};
-      }
-    }
-    if (typeof req.body === 'object') {
-      return req.body;
-    }
-  }
-
-  return new Promise((resolve) => {
-    let raw = '';
-    req.on('data', (chunk) => {
-      raw += chunk;
-    });
-    req.on('end', () => {
-      try {
-        resolve(raw ? JSON.parse(raw) : {});
-      } catch (_) {
-        resolve({});
-      }
-    });
-    req.on('error', () => resolve({}));
-  });
-}
+const { readJsonBody, isPayloadTooLargeError } = require('./_lib/read-body');
 
 // Helper to send JSON response
 function sendJson(res, statusCode, payload) {
@@ -68,8 +31,26 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  // 2. Parse payload
-  const body = await parseRequestBody(req);
+  // 2. Parse payload with strict body size enforcement
+  let body;
+  try {
+    body = await readJsonBody(req);
+  } catch (err) {
+    if (isPayloadTooLargeError(err)) {
+      if (typeof res.setHeader === 'function' && !res.headersSent) {
+        res.setHeader('Connection', 'close');
+      }
+      return sendJson(res, 413, {
+        success: false,
+        sent: false,
+        error: {
+          code: 'PAYLOAD_TOO_LARGE',
+          message: 'Request body exceeds the 64 KiB size limit.'
+        }
+      });
+    }
+    throw err;
+  }
 
   // Extract recipient email
   const buyer = body.buyer || body.customer || {};

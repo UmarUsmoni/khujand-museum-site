@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { readJsonBody, isPayloadTooLargeError } = require('./_lib/read-body');
 
 // Fallback secret for cryptographic HMAC-SHA256 signing
 const DEFAULT_SIGNING_SECRET = 'khujand-fortress-museum-secret-salt-2026';
@@ -42,44 +43,6 @@ function getQueryParams(req) {
   } catch (_) {
     return {};
   }
-}
-
-// Helper to parse JSON body
-async function parseRequestBody(req) {
-  if (req.body) {
-    if (typeof req.body === 'string') {
-      try {
-        return JSON.parse(req.body);
-      } catch (_) {
-        return {};
-      }
-    }
-    if (Buffer.isBuffer(req.body)) {
-      try {
-        return JSON.parse(req.body.toString('utf8'));
-      } catch (_) {
-        return {};
-      }
-    }
-    if (typeof req.body === 'object') {
-      return req.body;
-    }
-  }
-
-  return new Promise((resolve) => {
-    let raw = '';
-    req.on('data', (chunk) => {
-      raw += chunk;
-    });
-    req.on('end', () => {
-      try {
-        resolve(raw ? JSON.parse(raw) : {});
-      } catch (_) {
-        resolve({});
-      }
-    });
-    req.on('error', () => resolve({}));
-  });
 }
 
 // Helper to send JSON response
@@ -120,7 +83,27 @@ module.exports = async function handler(req, res) {
 
   // Extract parameters from query or body
   const queryParams = getQueryParams(req);
-  const bodyParams = req.method === 'POST' ? await parseRequestBody(req) : {};
+  let bodyParams = {};
+  if (req.method === 'POST') {
+    try {
+      bodyParams = await readJsonBody(req);
+    } catch (err) {
+      if (isPayloadTooLargeError(err)) {
+        if (typeof res.setHeader === 'function' && !res.headersSent) {
+          res.setHeader('Connection', 'close');
+        }
+        return sendJson(res, 413, {
+          success: false,
+          valid: false,
+          error: {
+            code: 'PAYLOAD_TOO_LARGE',
+            message: 'Request body exceeds the 64 KiB size limit.'
+          }
+        });
+      }
+      throw err;
+    }
+  }
   const params = { ...queryParams, ...bodyParams };
 
   const bookingNumber = String(params.bookingNumber || params.bookingCode || '').trim();

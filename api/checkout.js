@@ -8,6 +8,17 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { readJsonBody, isPayloadTooLargeError } = require('./_lib/read-body');
+
+// Order cache bounds (prevents unbounded disk/memory growth)
+const ORDER_CACHE_MAX_ORDERS = 500;
+const ORDER_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+// Buyer & booking string field length caps
+const MAX_BUYER_NAME_LENGTH = 120;
+const MAX_BUYER_EMAIL_LENGTH = 254;
+const MAX_BUYER_PHONE_LENGTH = 32;
+const MAX_TIME_SLOT_LENGTH = 64;
 
 // Standard ticket pricing in TJS (authoritative server-side pricing)
 const PRICING = {
@@ -25,19 +36,69 @@ const DEFAULT_SIGNING_SECRET = 'khujand-fortress-museum-secret-salt-2026';
 function saveOrderToCache(order) {
   try {
     const cachePath = path.join(os.tmpdir(), 'khujand_museum_orders.json');
-    let orders = {};
+    const now = Date.now();
+    const cutoff = now - ORDER_CACHE_TTL_MS;
+    let existing = {};
+
     if (fs.existsSync(cachePath)) {
       try {
-        orders = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+        const parsed = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          existing = parsed;
+        }
       } catch (_) {
-        orders = {};
+        existing = {};
       }
     }
-    if (order.bookingNumber) orders[order.bookingNumber] = order;
-    if (order.bookingCode) orders[order.bookingCode] = order;
-    if (order.orderId) orders[order.orderId] = order;
-    if (order.sessionToken) orders[order.sessionToken] = order;
-    fs.writeFileSync(cachePath, JSON.stringify(orders, null, 2), 'utf8');
+
+    // Group non-expired existing entries by canonical order ID so eviction removes all lookup aliases
+    const grouped = new Map();
+    for (const [key, entry] of Object.entries(existing)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const ts = typeof entry._cachedAt === 'number'
+        ? entry._cachedAt
+        : (entry.paidAt ? Date.parse(entry.paidAt) : 0);
+      if (!Number.isFinite(ts) || ts < cutoff) continue;
+
+      const canonicalId = entry.orderId || entry.bookingNumber || entry.bookingCode || key;
+      const record = grouped.get(canonicalId);
+      if (!record) {
+        grouped.set(canonicalId, { ts, order: entry, keys: new Set([key]) });
+      } else {
+        record.keys.add(key);
+        if (ts > record.ts) {
+          record.ts = ts;
+          record.order = entry;
+        }
+      }
+    }
+
+    // Add the new order with its lookup keys
+    const newEntry = { ...order, _cachedAt: now };
+    const newKeys = new Set();
+    if (order.bookingNumber) newKeys.add(order.bookingNumber);
+    if (order.bookingCode) newKeys.add(order.bookingCode);
+    if (order.orderId) newKeys.add(order.orderId);
+    if (order.sessionToken) newKeys.add(order.sessionToken);
+
+    const newCanonicalId = order.orderId || order.bookingNumber || order.bookingCode || `ord_${now}`;
+    grouped.set(newCanonicalId, { ts: now, order: newEntry, keys: newKeys });
+
+    // Evict oldest orders if total unique orders exceed ORDER_CACHE_MAX_ORDERS
+    let records = Array.from(grouped.values());
+    if (records.length > ORDER_CACHE_MAX_ORDERS) {
+      records.sort((a, b) => a.ts - b.ts);
+      records = records.slice(records.length - ORDER_CACHE_MAX_ORDERS);
+    }
+
+    const prunedOrders = {};
+    for (const rec of records) {
+      for (const key of rec.keys) {
+        prunedOrders[key] = rec.order;
+      }
+    }
+
+    fs.writeFileSync(cachePath, JSON.stringify(prunedOrders), 'utf8');
   } catch (err) {
     // Non-fatal if filesystem cache fails
   }
@@ -63,44 +124,6 @@ function passesLuhn(cardNumber) {
   return sum % 10 === 0;
 }
 
-// Helper to parse JSON body from request
-async function parseRequestBody(req) {
-  if (req.body) {
-    if (typeof req.body === 'string') {
-      try {
-        return JSON.parse(req.body);
-      } catch (_) {
-        return {};
-      }
-    }
-    if (Buffer.isBuffer(req.body)) {
-      try {
-        return JSON.parse(req.body.toString('utf8'));
-      } catch (_) {
-        return {};
-      }
-    }
-    if (typeof req.body === 'object') {
-      return req.body;
-    }
-  }
-
-  return new Promise((resolve) => {
-    let raw = '';
-    req.on('data', (chunk) => {
-      raw += chunk;
-    });
-    req.on('end', () => {
-      try {
-        resolve(raw ? JSON.parse(raw) : {});
-      } catch (_) {
-        resolve({});
-      }
-    });
-    req.on('error', () => resolve({}));
-  });
-}
-
 // Helper to send JSON response
 function sendJson(res, statusCode, payload) {
   if (typeof res.status === 'function' && typeof res.json === 'function') {
@@ -124,8 +147,25 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  // 2. Parse request payload
-  const body = await parseRequestBody(req);
+  // 2. Parse request payload with strict body size enforcement
+  let body;
+  try {
+    body = await readJsonBody(req);
+  } catch (err) {
+    if (isPayloadTooLargeError(err)) {
+      if (typeof res.setHeader === 'function' && !res.headersSent) {
+        res.setHeader('Connection', 'close');
+      }
+      return sendJson(res, 413, {
+        success: false,
+        error: {
+          code: 'PAYLOAD_TOO_LARGE',
+          message: 'Request body exceeds the 64 KiB size limit.'
+        }
+      });
+    }
+    throw err;
+  }
 
   // 3. Extract and normalize tickets
   const ticketsRaw = body.tickets || {
@@ -223,6 +263,40 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  // Enforce field length caps on buyer strings
+  if (name.length > MAX_BUYER_NAME_LENGTH) {
+    return sendJson(res, 400, {
+      success: false,
+      error: {
+        code: 'FIELD_TOO_LONG',
+        message: `Buyer name must not exceed ${MAX_BUYER_NAME_LENGTH} characters.`,
+        field: 'name'
+      }
+    });
+  }
+
+  if (email.length > MAX_BUYER_EMAIL_LENGTH) {
+    return sendJson(res, 400, {
+      success: false,
+      error: {
+        code: 'INVALID_EMAIL',
+        message: `Email address must not exceed ${MAX_BUYER_EMAIL_LENGTH} characters.`,
+        field: 'email'
+      }
+    });
+  }
+
+  if (phone.length > MAX_BUYER_PHONE_LENGTH) {
+    return sendJson(res, 400, {
+      success: false,
+      error: {
+        code: 'FIELD_TOO_LONG',
+        message: `Phone number must not exceed ${MAX_BUYER_PHONE_LENGTH} characters.`,
+        field: 'phone'
+      }
+    });
+  }
+
   // Email format validation
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(email)) {
@@ -239,6 +313,17 @@ module.exports = async function handler(req, res) {
   // 7. Date and slot validation
   const visitDate = String(body.date || body.visitDate || '').trim();
   const timeSlot = String(body.timeSlot || body.slot || '09:00 - 11:00').trim();
+
+  if (timeSlot.length > MAX_TIME_SLOT_LENGTH) {
+    return sendJson(res, 400, {
+      success: false,
+      error: {
+        code: 'FIELD_TOO_LONG',
+        message: `Time slot must not exceed ${MAX_TIME_SLOT_LENGTH} characters.`,
+        field: 'timeSlot'
+      }
+    });
+  }
 
   if (!visitDate) {
     return sendJson(res, 400, {
