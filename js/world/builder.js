@@ -1,6 +1,6 @@
 /* The thread where the maquette is made. First order { phone }: it answers with the tier it works for and with the land.
    Then { k }: one epoch, thing after thing. An order that comes while it works waits for its turn; { k: null } sends it home. */
-import { epoch, land } from './build.js?v=5.0';
+import { epoch, land } from './build.js?v=5.1';
 
 /* 1: phones and built-in graphics, 2: everything stronger */
 function tierOf(phone) {

@@ -15,6 +15,7 @@ import json
 import time
 import hmac
 import hashlib
+import secrets
 import unittest
 import subprocess
 from datetime import date, timedelta
@@ -33,6 +34,9 @@ def next_open_day(days=10):
 
 
 BOOKING_DATE = next_open_day()
+
+# Keys of this test run only: the code has no fallback for them
+TEST_KEYS = {name: secrets.token_hex(32) for name in ("TICKET_SIGNING_SECRET", "WEBHOOK_SECRET")}
 
 
 NODE_RUNNER_SCRIPT = r"""
@@ -149,9 +153,7 @@ def invoke_api(endpoint_filename: str, method: str = "POST", body=None, raw_body
         "rawBodyString": raw_body_string
     }
 
-    env = os.environ.copy()
-    if env_vars:
-        env.update(env_vars)
+    env = {**os.environ, **TEST_KEYS, **(env_vars or {})}
 
     proc = subprocess.run(
         ["node", "-e", NODE_RUNNER_SCRIPT, endpoint_path, json.dumps(payload, ensure_ascii=False)],
@@ -441,7 +443,7 @@ class TestCardValidationAdversarial(unittest.TestCase):
 class TestWebhookAdversarial(unittest.TestCase):
     """Category 4: Webhook signature forging, altered body/sig, replay attack tolerance (>300s)."""
 
-    SECRET = "whsec_khujand_museum_mock_webhook_key_9981"
+    SECRET = TEST_KEYS["WEBHOOK_SECRET"]
 
     def compute_sig(self, payload_dict, secret=SECRET):
         raw = json.dumps(payload_dict, separators=(',', ':'))

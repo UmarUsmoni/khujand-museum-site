@@ -1,6 +1,6 @@
 /* The workshop: bulls, drawings and slides are made in a worker, so that the page never stands still. Where there is no worker, the same is done by the page itself. */
-import { carve } from './sculpt.js?v=5.0';
-import { diorama, hills, mood, sheet, slide } from './draw.js?v=5.0';
+import { carve } from './sculpt.js?v=5.1';
+import { diorama, hills, mood, sheet, slide } from './draw.js?v=5.1';
 
 const away = typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope;
 const load = async (src) => { const r = await fetch(src); if (!r.ok) throw Error('picture ' + src); return createImageBitmap(await r.blob()); };
@@ -20,7 +20,7 @@ if (away) self.onmessage = async ({ data: { id, job, o } }) => {
 export class Workshop {
   constructor() {
     this.jobs = new Map(); this.n = 0; try {
-      this.w = new Worker(new URL('./workshop.js?v=5.0', import.meta.url), { type: 'module' }); this.w.onmessage = ({ data }) => { const j = this.jobs.get(data.id); this.jobs.delete(data.id); data.error ? j[1](Error(data.error)) : j[0](data.r); };
+      this.w = new Worker(new URL('./workshop.js?v=5.1', import.meta.url), { type: 'module' }); this.w.onmessage = ({ data }) => { const j = this.jobs.get(data.id); this.jobs.delete(data.id); data.error ? j[1](Error(data.error)) : j[0](data.r); };
       this.w.onerror = () => { this.w = null; for (const j of this.jobs.values()) j[1](Error('no worker')); this.jobs.clear(); };
     } catch { this.w = null; }
   }

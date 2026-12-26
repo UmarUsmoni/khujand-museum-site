@@ -1,6 +1,6 @@
 /* The shadow theatre. Every figure is cut from parts that turn in their joints, like the leather figures of the old
    shadow players: holes let the light through. White on black in one atlas; a person is 100 units high, looks to the right. */
-import { TAU, clamp, mix } from './relief.js?v=5.0';
+import { TAU, clamp, mix } from './relief.js?v=5.1';
 
 const { sin, cos, PI, max, min, abs, hypot, atan2 } = Math;
 // a closed curve through points; a third value marks a sharp corner

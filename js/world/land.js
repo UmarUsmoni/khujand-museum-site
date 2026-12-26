@@ -1,6 +1,6 @@
 /* The slab of land: river bed, banks, the citadel mound and the foot of Mogoltau, plus the painted ground
    of every epoch and the cut faces with their cultural layers. x: west to east, z: north to south. */
-import { clamp, fbm, lerp, noise, rng, smooth } from './geo.js?v=5.0';
+import { clamp, fbm, lerp, noise, rng, smooth } from './geo.js?v=5.1';
 
 export const DOM = [-72, -60, 144, 112], WATER = -1, DEEP = 17, RADIUS = 9;
 export const CITADEL = { x: 8, z: 2, hx: 22, hz: 15 }, GATE = { x: 14, z: 17 }, ISLE = { x: -45, rx: 11, rz: 4.4 };

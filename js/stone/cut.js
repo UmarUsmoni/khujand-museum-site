@@ -1,7 +1,7 @@
 /* Opus sectile: letters and photographs put together from big cut plates. One hidden WebGL2 canvas draws for everybody,
    the result is copied into a plain canvas over the real text or picture, which keeps standing underneath. */
-import { cut, K } from './lay.js?v=5.0';
-import { programs } from './wall.js?v=5.0';
+import { cut, K } from './lay.js?v=5.1';
+import { programs } from './wall.js?v=5.1';
 
 const VS = `#version 300 es
 precision highp float;

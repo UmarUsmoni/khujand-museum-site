@@ -1,7 +1,7 @@
 /* A wall of plaster drawn with WebGL2: a list of openings, carved things, shadows and objects in page pixels goes in,
    one lit picture comes out. Nothing here knows about the museum. */
-import * as S from './glsl.js?v=5.0';
-import { mix, rng } from './relief.js?v=5.0';
+import * as S from './glsl.js?v=5.1';
+import { mix, rng } from './relief.js?v=5.1';
 
 const LIGHT = new Set(['beam', 'slide', 'parts']), OVER = new Set(['thing', 'spark']);
 

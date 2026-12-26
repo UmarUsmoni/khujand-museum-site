@@ -1,6 +1,6 @@
 /* Worker: fetches a picture, cuts its stones and packs them for the graphics card, 24 bytes per stone:
    x, y (1/16 unit) | size, tone, zone, a random byte that stays with the stone | 7 corners (1/8 unit) */
-import { read, cut, K } from './lay.js?v=5.0';
+import { read, cut, K } from './lay.js?v=5.1';
 
 onmessage = async ({ data: { id, url, joint } }) => {
   try {

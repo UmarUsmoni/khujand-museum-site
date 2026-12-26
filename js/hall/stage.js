@@ -1,6 +1,6 @@
 /* The renderer of the dark hall: shadow of the lamp -> mirror image for the floor -> picture -> light in the air -> glow. */
-import { Gpu, M4, V3, clamp, rng } from './core.js?v=5.0';
-import * as S from './glsl.js?v=5.0';
+import { Gpu, M4, V3, clamp, rng } from './core.js?v=5.1';
+import * as S from './glsl.js?v=5.1';
 
 const FLIP = new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), ZERO = [0, 0, 0];
 export const MATERIAL = { kind: 0, tint: [.5, .5, .5], emit: ZERO, mat: [.6, 0, 1, 1], gr: [.35, .5, 1, 0], alb: null };

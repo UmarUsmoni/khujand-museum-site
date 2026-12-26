@@ -1,12 +1,12 @@
 /* The wall of the visit page. HTML and CSS decide where things are; this file borrows their places and lets one sun shine on them.
    The canvas lies in the document (not fixed): it is a little higher than the window and is moved and drawn in the same frame,
    so relief and text never drift apart. Lengths are px of the page, colours 0..1. */
-import { carve } from '../wall/carve.js?v=5.0';
-import { trace } from '../wall/letters.js?v=5.0';
-import { TAU, rng, sheet } from '../wall/relief.js?v=5.0';
-import { STRIDE, Stage, atlas, cast, ground } from '../wall/shades.js?v=5.0';
-import { arcPath, clamp, lightAt, mix, smooth } from './light.js?v=5.0';
-import { VisitWall } from './programs.js?v=5.0';
+import { carve } from '../wall/carve.js?v=5.1';
+import { trace } from '../wall/letters.js?v=5.1';
+import { TAU, rng, sheet } from '../wall/relief.js?v=5.1';
+import { STRIDE, Stage, atlas, cast, ground } from '../wall/shades.js?v=5.1';
+import { arcPath, clamp, lightAt, mix, smooth } from './light.js?v=5.1';
+import { VisitWall } from './programs.js?v=5.1';
 
 const { sin, cos, max, min, abs, floor, round } = Math, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const pause = () => new Promise((r) => (window.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r)));
@@ -188,7 +188,7 @@ export async function mountWall(root, S, { still = false, phone = false } = {}) 
   root.classList.add('is-live'); wake();
   const all = (async () => {
     B.lampQ = await shape('iwan', place(E.lamp), 120); dirty = 3; const it = atlas(small ? 1536 : 2048, small ? 2.2 : 3.4); for (;;) { const q = it.next(); if (q.done) { T.atlas = wall.texture(q.value.size, q.value.size, q.value.canvas, { mip: true, one: true }); st = new Stage(q.value, 1200); S.atlas = q.value; break; } await pause(); } dirty = 3; S.onatlas?.(S.atlas);
-    await tile('girih', 384); await shapes(); await words(); const im = new Image(); im.src = new URL('../../images/visit/doors.webp?v=5.0', import.meta.url); await im.decode().then(() => { T.doors = wall.texture(1792, 448, im, { mip: true }); dirty = 3; }).catch(() => 0);
+    await tile('girih', 384); await shapes(); await words(); const im = new Image(); im.src = new URL('../../images/visit/doors.webp?v=5.1', import.meta.url); await im.decode().then(() => { T.doors = wall.texture(1792, 448, im, { mip: true }); dirty = 3; }).catch(() => 0);
   })().catch((e) => console.warn('wall:', e));
   return {
     all, wall, V, get scale() { return scale; }, stir: (n = 2) => { S.stir = max(S.stir, n); }, relocate: () => { again(); }, disc: (c) => { if (T.disc) wall.gl.deleteTexture(T.disc); T.disc = wall.texture(c.width, c.height, c, { mip: true }); dirty = 3; },

@@ -1,6 +1,6 @@
 /* Names that stay on their places in the maquette. Every element with data-era and data-spot inside the layer follows
    the point SPOTS[name] of its epoch; it stands on a stem (--stem) that grows when two names would touch. */
-import { clamp } from './geo.js?v=5.0';
+import { clamp } from './geo.js?v=5.1';
 
 export function mountPins(layer, voyage) {
   const pins = [...layer.querySelectorAll('[data-spot]')].map((el) => ({ el, k: +el.dataset.era, at: voyage.spots[+el.dataset.era][el.dataset.spot], w: 0, h: 0, on: false }));

@@ -1,15 +1,15 @@
-import { onLocale } from './modules/i18n.js?v=5.0';
-import { initAccessibleDialogs } from './modules/modal.js?v=5.0';
-import { initAudioGuide } from './modules/audio-guide.js?v=5.0';
-import { initMuseumMap } from './modules/map.js?v=5.0';
-import { track } from './modules/analytics.js?v=5.0';
+import { onLocale } from './modules/i18n.js?v=5.1';
+import { initAccessibleDialogs } from './modules/modal.js?v=5.1';
+import { initAudioGuide } from './modules/audio-guide.js?v=5.1';
+import { initMuseumMap } from './modules/map.js?v=5.1';
+import { track } from './modules/analytics.js?v=5.1';
 import {
   initA11yPrimitives,
   announceStatus,
   syncPressedGroup,
   bindDisclosure,
   bindRovingGroup
-} from './modules/a11y-primitives.js?v=5.0';
+} from './modules/a11y-primitives.js?v=5.1';
 
 window.MuseumApp = { track };
 window.MuseumA11y = {

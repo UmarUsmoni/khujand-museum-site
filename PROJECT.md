@@ -98,6 +98,7 @@
 - Sandbox Mode: Standard test cards (4242... Visa success, 9771... Korti Milli success, 4000...0002 decline insufficient funds, 4000...0005 decline expired).
 - QR Verification & Turnstile Token: Payload format `KS-2026-XXXX|{amount}|{date}|{hmac_sha256}`.
 - Webhook Signature: Header `x-webhook-signature` or `stripe-signature` verified via HMAC-SHA256 with 300s replay attack tolerance.
+- Keys: `TICKET_SIGNING_SECRET` and `WEBHOOK_SECRET` come only from the environment (`api/_secret.js`), there is no fallback in the code. Without them the demo checkout issues a ticket with a random code, `/api/verify-payment` answers 503 `SIGNING_NOT_CONFIGURED` for a ticket it has not stored, `/api/webhook` answers 503 `WEBHOOK_NOT_CONFIGURED`, and a checkout with a live `ALIF_API_KEY` is refused.
 - Zero NPM dependencies: Native Node.js `crypto`, `http`, `buffer` standard library modules.
 
 ### Checkout UI & Form Contacts (`pages/contacts.html` ↔ `js/main.js` ↔ `css/style.css`)
@@ -113,8 +114,9 @@
 - Subpages: `d:/Mysite1/pages/`
 - Styles: `d:/Mysite1/css/style.css` (frame), `d:/Mysite1/css/{home,expositions,history,events,gallery,contacts,404}.css`
 - Scripts: `d:/Mysite1/js/main.js`, `d:/Mysite1/js/scroll-world.js`, `d:/Mysite1/js/animations.js`, `d:/Mysite1/js/booking.js`, `d:/Mysite1/js/modules/`, `d:/Mysite1/js/pages/`, `d:/Mysite1/js/world/`, `d:/Mysite1/js/{wall,visit,stone,earth,silk,hall}/`
-- Serverless Functions: `d:/Mysite1/api/checkout.js`, `d:/Mysite1/api/verify-payment.js`, `d:/Mysite1/api/webhook.js`, `d:/Mysite1/api/send-ticket.js`
+- Serverless Functions: `d:/Mysite1/api/checkout.js`, `d:/Mysite1/api/verify-payment.js`, `d:/Mysite1/api/webhook.js`, `d:/Mysite1/api/send-ticket.js`; keys: `d:/Mysite1/api/_secret.js`
 - Environment Config: `d:/Mysite1/.env.example`, `d:/Mysite1/.env`
+- Files that visitors cannot open: `d:/Mysite1/.vercelignore`
 - Images: `d:/Mysite1/images/{exhibits,fortress,highlights,icons}/`
 - Tools & Scripts: `d:/Mysite1/scripts/auto_improve.py`, `d:/Mysite1/tools/`
 - E2E Tests: `d:/Mysite1/tests/e2e/`, `d:/Mysite1/tests/test_payment_api.py`, `d:/Mysite1/tests/test_payment_contracts.py`, `d:/Mysite1/tests/test_playwright_checkout.py`

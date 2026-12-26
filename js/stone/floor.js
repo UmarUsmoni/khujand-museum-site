@@ -1,7 +1,7 @@
 /* Below the wall: borders that lay themselves, headlines put together from cut plates, the floor of the octagonal hall that tips up
    and opens its slabs, the rosette of the end. Everything moves only while it is seen, and rests when it is finished. */
-import { cutter, textMask } from './cut.js?v=5.0';
-import { TONES } from './tones.js?v=5.0';
+import { cutter, textMask } from './cut.js?v=5.1';
+import { TONES } from './tones.js?v=5.1';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, tall = matchMedia('(max-aspect-ratio: 17/20)');

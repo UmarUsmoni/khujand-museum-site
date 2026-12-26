@@ -2,8 +2,8 @@
    the moments when an epoch stands complete. Angles in degrees: az 0 looks from the south, positive from the east.
    side: where the maquette stands next to the text on wide screens (1 right, 0 middle, -1 left);
    up: how far it is lifted there (-1..1 of half a screen), a little down leaves room for the big letters behind it. */
-import { clamp, lerp } from './geo.js?v=5.0';
-import { PLACES } from './places.js?v=5.0';
+import { clamp, lerp } from './geo.js?v=5.1';
+import { PLACES } from './places.js?v=5.1';
 
 export const VIEWS = {
   hero: { at: [6, 1, 2], dist: 176, az: 24, el: 16, up: -.27 },
