@@ -214,7 +214,7 @@ html:not(.js) .turn, .js .floor .is-open .turn { transform: rotateY(180deg); }
   .exhibit-card .hold > .peek { display: flex; } .c-helmet.exhibit-card .hold > :is(.name, .text, .peek) { width: 46vw; }
   .exhibit-card .name h2 { font-size: 44px; } .c-horse .name { padding-bottom: 14px; } .has-wall .exhibit-card:not(.is-here) .peek { opacity: 1; pointer-events: auto; }
   .hero-stone { padding-top: calc(var(--bar) + 56px + 440 * var(--u)); } .hero-stone .breadcrumbs { top: calc(var(--bar) + 16px); } .c-jar .name { padding-top: 18px; } .c-jar .text { margin-bottom: 0; } .c-helmet .text { padding-top: 14px; }
-  .floor { height: auto; } .floor-pin { position: relative; height: auto; min-height: 0; padding-bottom: 60px; } .floor-head { position: relative; } .floor-room { position: relative; height: 41vw; margin-top: 30px; } .tiles { bottom: 0; } .floor { --d: 20.2vw; }
+  .floor { height: auto; } .floor-pin { position: relative; height: auto; min-height: 0; padding-bottom: 60px; } .floor-head { position: relative; inset: auto; padding: 36px var(--side) 0; } .floor-room { position: relative; height: 41vw; margin-top: 30px; } .tiles { bottom: 0; } .floor { --d: 20.2vw; }
 }
 
 /* ===== upright screens: the picture above, the slabs come up over it ===== */
@@ -272,3 +272,6 @@ html:not(.js) .turn, .js .floor .is-open .turn { transform: rotateY(180deg); }
   .js .floor .turn { transform: rotateY(180deg); }
 }
 @media (prefers-reduced-motion: reduce) and (min-aspect-ratio: 851/1000) and (min-height: 640px) { .exhibit-card { height: 130vh; height: 130svh; } }
+/* the buttons of the corner stand beside the last label, not on it; in a low window the word "audio guide" gives way as well */
+@media (min-width: 1101px) and (min-aspect-ratio: 11/6), (min-width: 1600px) { .filter-chip:last-child span { padding-left: 2px; padding-right: calc(max(4px, (var(--side) - 48px) / 2) + 58px); } }
+@media (min-width: 1101px) and (min-aspect-ratio: 11/6) and (max-height: 880px) { .floating-tools:not(:hover):not(:focus-within) .audioguide-dock:not(.playing) .audioguide-open { display: none; } }

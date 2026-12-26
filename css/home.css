@@ -7,6 +7,7 @@
 :is(.v-hero, .year) .cut, #eras-title { transition: color .3s .42s, text-shadow .3s .42s; }
 .has-3d .voyage .cut.is-carved { color: transparent !important; text-shadow: none !important; -webkit-user-select: none; user-select: none; }
 .has-3d .v-era:not(.is-made) .cut.is-carved { color: #fff !important; text-shadow: -.02em .04em .04em rgb(20 20 20 / .4) !important; }
+@media (forced-colors: active) { .has-3d .voyage .cut.is-carved { opacity: var(--on, 0); } .has-3d .v-era:not(.is-made) .cut.is-carved { opacity: 1; } } /* here transparent letters would be black */
 
 /* ===== 1. The stage ===== */
 .stage { --head: calc(var(--bar) * 1); top: 0; height: 100vh; height: 100lvh; overflow: hidden; cursor: grab; -webkit-user-select: none; user-select: none; outline-offset: -8px; background: var(--turq-d) url(../images/wall/plaster.webp) 50% 0 / 860px; } /* a drag turns the model, it does not mark words */
@@ -547,6 +548,17 @@ a.video-play-btn { display: block; text-decoration: none; }
   .hero-facts dd { font-size: 16px; }
   .hero-word { font-size: min(16.4vw, 27vh) !important; }
 }
+/* the dial: the introduction hangs from the top, the text of the hall stands on the floor. In a low window both get smaller, so that they never meet */
+@media (max-height: 1000px) and (min-height: 521px) and (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  .dial-head { top: calc(var(--bar) + 5vh); }
+  .dial-head h2 { font-size: min(4.6vw, 7.8vh); }
+  .dial-head p { margin-top: 10px; }
+  .halls { bottom: 7vh; }
+  .hall h3 { margin-bottom: 6px; font-size: min(4.1vw, 6.8vh); }
+  .hall > p:last-child { min-height: 3.2em; font-size: 18px; }
+}
+@media (max-height: 1000px) and (min-height: 521px) and (min-width: 1025px) and (max-width: 1100px) and (min-aspect-ratio: 1/1) { .halls { bottom: max(7vh, 84px); } } /* the tools lie in a row under the text here */
+@media (max-height: 660px) and (min-height: 521px) and (min-width: 761px) and (max-width: 1100px) { .dial-head p { display: none; } }
 /* the window of an ordinary laptop is only 560 to 700 px high: the plate must leave the whole word free */
 @media (max-height: 700px) and (min-height: 501px) and (min-width: 761px) and (min-aspect-ratio: 1/1) {
   .v-hero { padding-top: calc(var(--bar) + 26px); }
@@ -635,6 +647,7 @@ a.video-play-btn { display: block; text-decoration: none; }
   .beat { align-items: end; height: 84vh; height: 84svh; }
   .beat .label { width: auto; max-width: none; }
   .era-nav { top: calc(var(--bar) + 34px); display: grid; grid-template-columns: repeat(4, auto) 48px; width: auto; height: 46px; margin: 0 var(--side) -46px; }
+  html:not(.js) .era-nav { margin-bottom: 14px; }
   .era-nav a { justify-items: center; padding: 0 4px 2px; }
   .era-nav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .era-nav a::before { content: attr(data-y); }
@@ -725,3 +738,13 @@ a.video-play-btn { display: block; text-decoration: none; }
 }
 @media (max-width: 800px) and (max-height: 500px) and (min-width: 561px) { .numbers { column-gap: 10px; } .numbers span, .numbers li:first-child span { max-width: 7.2em; padding: 1px 6px 3px; } }
 @media (max-width: 800px) { .family em:lang(tg) { letter-spacing: -.03em; } }
+/* the explorer on narrow screens: the card stands on the panel of the years, however many lines its names take */
+@media (max-width: 760px) and (min-height: 501px), (max-width: 560px) {
+  .lens { display: flex; flex-direction: column; justify-content: flex-end; }
+  .lens-card, .lens:not(.has-card) .lens-card, .lens-time { position: relative; inset: auto; flex: none; }
+  .lens-time { z-index: 1; }
+}
+/* a long story scrolls inside its card, the buttons under it stay in sight */
+@media (max-width: 760px), (max-height: 500px) { .has-card .lens-nav { position: sticky; bottom: -4px; margin: 4px -18px -4px; padding: 0 18px 2px; background: var(--ganch); } }
+@media (max-height: 500px) and (min-width: 561px) { .lens:not(.has-card) .lens-card { width: 40vw; } .has-card .lens-nav { bottom: -10px; margin-bottom: -10px; padding-bottom: 6px; } }
+@media (max-width: 350px), (max-height: 500px) { .has-card .lens-nav span { display: none; } } /* one line of buttons, one more line of the story */

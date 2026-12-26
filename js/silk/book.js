@@ -1,8 +1,8 @@
 /* A book whose cover and pages are cloth. Every leaf is a sheet that bends while it is turned: a mesh of its own in the
    same WebGL window as the threads (abr.js). Angles: 0 lies on the right, 1 lies on the left. */
-import { Cloth } from './nishan.js?v=5.0';
-import { weave2d } from './silk2d.js?v=5.0';
-import { LEAVES } from './feasts.js?v=5.0';
+import { Cloth } from './nishan.js?v=5.1';
+import { weave2d } from './silk2d.js?v=5.1';
+import { LEAVES } from './feasts.js?v=5.1';
 
 const VS = `#version 300 es
 precision highp float; uniform vec2 uRes, uSize; uniform vec4 uAt; /* spine x, middle y, height above the table, - */ uniform vec2 uTurnBend; uniform float uKind; out vec2 vT; out float vA; out vec2 vP;

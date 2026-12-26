@@ -1,9 +1,9 @@
 /* The same wall for machines without a graphics card. The ornament is lit once and becomes a grey picture; css/contacts.css (part 14) lays it over
    the colour of every section. The group of the tour stands in the light of its windows. All follows the hour, nothing moves by itself. */
-import { carve } from '../wall/carve.js?v=5.0';
-import { cast, ground } from '../wall/shades.js?v=5.0';
-import { clamp, lightAt, mix, smooth } from './light.js?v=5.0';
-import { Paper, shapes } from './ticket.js?v=5.0';
+import { carve } from '../wall/carve.js?v=5.1';
+import { cast, ground } from '../wall/shades.js?v=5.1';
+import { clamp, lightAt, mix, smooth } from './light.js?v=5.1';
+import { Paper, shapes } from './ticket.js?v=5.1';
 
 const css = (c) => `rgb(${c.map((v) => Math.round(clamp(v) * 255)).join(' ')})`, mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 const TILES = [['islimi', 300, 6, 9, .72], ['girih', 150, 4, 6, .72], ['frieze', 74, 2.5, 4, .72], ['tread', 150, 4, 5, .22]]; // name, size of the quarter in px, bevel, height, strength; tread: the floor, worn flat

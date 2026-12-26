@@ -1,10 +1,10 @@
 /* One day of the wall behind the door. The page decides where things are (HTML and CSS), this file only borrows the places
    and gives them light: nine scenes, one sun, from 08:00 to 17:00. mountDay(#day) is called by js/pages/home.js. Lengths are px of the page, colours 0..1. */
-import { carve } from './carve.js?v=5.0';
-import { trace } from './letters.js?v=5.0';
-import { TAU, clamp, mix, smooth } from './relief.js?v=5.0';
-import { STRIDE, Stage, atlas, cast, ground, turn } from './shades.js?v=5.0';
-import { Wall } from './wall.js?v=5.0';
+import { carve } from './carve.js?v=5.1';
+import { trace } from './letters.js?v=5.1';
+import { TAU, clamp, mix, smooth } from './relief.js?v=5.1';
+import { STRIDE, Stage, atlas, cast, ground, turn } from './shades.js?v=5.1';
+import { Wall } from './wall.js?v=5.1';
 
 const { sin, cos, PI, max, min, abs, floor } = Math, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), lerp3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));

@@ -1,7 +1,7 @@
 /* Small pieces of the same silk on a 2D canvas: samples, hanging lengths, folded pieces. Drawn once, thread by thread,
    with the errors, bands and light of abr.js, then it is just a picture. */
-import { drapeData, rgb } from './abr.js?v=5.0';
-import { rng } from './nishan.js?v=5.0';
+import { drapeData, rgb } from './abr.js?v=5.1';
+import { rng } from './nishan.js?v=5.1';
 
 const heavy = (u, p) => Math.sign(u) * Math.pow(Math.abs(u), p);
 const lin = (v) => Math.pow(v, 2.2), gam = (v) => Math.round(255 * Math.pow(Math.min(1, Math.max(0, v)), 1 / 2.2));

@@ -1,7 +1,7 @@
 /* History: the type is loaded first, then the earth is laid under the page; the labels of the scholars hang on a string. */
-import { fontsReady } from '../earth/type.js?v=5.0';
-import { mountTrench } from '../earth/trench.js?v=5.0';
-import { painted } from '../painted.js?v=5.0';
+import { fontsReady } from '../earth/type.js?v=5.1';
+import { mountTrench } from '../earth/trench.js?v=5.1';
+import { painted } from '../painted.js?v=5.1';
 
 const root = document.getElementById('trench'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

@@ -1,13 +1,13 @@
 /* What is on: the whole page is one length of silk. One WebGL window stays with the screen (.loom); every part of the page
    lays its own cloth over the one before it. Texts, links and buttons are plain HTML above.
    Without WebGL2, while a lost context stays away and for visitors who want calm, the same cloths are woven once on 2D canvases (flat). */
-import { Silk, Warp, rgb } from '../silk/abr.js?v=5.0';
-import { Cloth } from '../silk/nishan.js?v=5.0';
-import { silk2d, weave2d } from '../silk/silk2d.js?v=5.0';
-import { FEASTS, PIECES, draft, feast, hero, last, shelf, table } from '../silk/feasts.js?v=5.0';
-import { Book, weaveLeaf } from '../silk/book.js?v=5.0';
-import { hear } from '../silk/sound.js?v=5.0';
-import { painted } from '../painted.js?v=5.0';
+import { Silk, Warp, rgb } from '../silk/abr.js?v=5.1';
+import { Cloth } from '../silk/nishan.js?v=5.1';
+import { silk2d, weave2d } from '../silk/silk2d.js?v=5.1';
+import { FEASTS, PIECES, draft, feast, hero, last, shelf, table } from '../silk/feasts.js?v=5.1';
+import { Book, weaveLeaf } from '../silk/book.js?v=5.1';
+import { hear } from '../silk/sound.js?v=5.1';
+import { painted } from '../painted.js?v=5.1';
 
 await painted;
 

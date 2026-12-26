@@ -1,15 +1,15 @@
 /* The home page: the maquette before the door (one sticky stage for hero, about, four epochs, gate) in front of the carved
    wall, then the day behind the door (js/wall/day.js).
    js/scroll-world.js calls start() when the graphics are good enough and draws pictures when they are not. */
-import { mountVoyage } from '../world/voyage.js?v=5.0';
-import { mountExplorer } from '../world/explorer.js?v=5.0';
-import { createAir } from '../world/air.js?v=5.0';
-import { LIGHT } from '../world/light.js?v=5.0';
-import { VIEWS } from '../world/tour.js?v=5.0';
-import { dress } from '../wall/backdrop.js?v=5.0';
-import { carve } from '../wall/carve.js?v=5.0';
-import { trace } from '../wall/letters.js?v=5.0';
-import { smooth } from '../wall/relief.js?v=5.0';
+import { mountVoyage } from '../world/voyage.js?v=5.1';
+import { mountExplorer } from '../world/explorer.js?v=5.1';
+import { createAir } from '../world/air.js?v=5.1';
+import { LIGHT } from '../world/light.js?v=5.1';
+import { VIEWS } from '../world/tour.js?v=5.1';
+import { dress } from '../wall/backdrop.js?v=5.1';
+import { carve } from '../wall/carve.js?v=5.1';
+import { trace } from '../wall/letters.js?v=5.1';
+import { smooth } from '../wall/relief.js?v=5.1';
 
 const EPOCHS = ['sogdiana', 'alexandria', 'timur', 'modern'], html = document.documentElement;
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -183,7 +183,7 @@ function behindTheDoor(voyage, away) {
   const rest = () => { if (voyage.state.made.every(Boolean) || html.classList.contains('no-3d')) fetch(); else timer = setTimeout(rest, 350); }; // the four cities come first
   const fetch = () => {
     clearTimeout(timer);
-    asked ||= import('../wall/day.js?v=5.0').then((m) => m.mountDay(day, { still: still.matches }))
+    asked ||= import('../wall/day.js?v=5.1').then((m) => m.mountDay(day, { still: still.matches }))
       .then((d) => { inner = d; locate(); d.hold(scrollY < top - 1); return d.all; })
       .catch((e) => { console.warn('The wall of the day stays flat:', e); html.classList.add('flat'); });
   };

@@ -3,8 +3,8 @@
    2. stage: the visible piece of the wall is put together with what has been dug away and with the finds that stick out of it;
    3. light: one low lamp, a shadow for every grain, glaze and metal, embers.
    Units are CSS pixels of the trench, y goes down, height goes towards the visitor. */
-import { HEAD, RANDOM, fullVS, layerFS, noiseFS, paintFS, slopeFS } from './matter.js?v=5.0';
-import { WALL } from './finds.js?v=5.0';
+import { HEAD, RANDOM, fullVS, layerFS, noiseFS, paintFS, slopeFS } from './matter.js?v=5.1';
+import { WALL } from './finds.js?v=5.1';
 
 const LIGHT = HEAD + `
 uniform sampler2D uG0, uG1; uniform float uQ, uTime, uFall, uExp, uSpec; uniform vec2 uSize; uniform vec3 uKey, uKeyC, uAmb, uSkyA, uSkyB; uniform vec2 uSkyY; uniform vec4 uInk; uniform float uGlow;

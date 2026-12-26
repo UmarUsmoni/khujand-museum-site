@@ -1,8 +1,8 @@
-import { onLocale } from './modules/i18n.js?v=5.0';
-import { initAccessibleDialogs, modalController, openDialog, closeDialog } from './modules/modal.js?v=5.0';
-import { initAudioGuide } from './modules/audio-guide.js?v=5.0';
-import { initMuseumMap } from './modules/map.js?v=5.0';
-import { track } from './modules/analytics.js?v=5.0';
+import { onLocale } from './modules/i18n.js?v=5.1';
+import { initAccessibleDialogs, modalController, openDialog, closeDialog } from './modules/modal.js?v=5.1';
+import { initAudioGuide } from './modules/audio-guide.js?v=5.1';
+import { initMuseumMap } from './modules/map.js?v=5.1';
+import { track } from './modules/analytics.js?v=5.1';
 
 window.MuseumApp = {
   track,

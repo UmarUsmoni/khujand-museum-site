@@ -1,6 +1,6 @@
 /* A small WebGL2 renderer written for one job: the Khujand fortress maquette. No libraries. */
-import * as S from './shaders.js?v=5.0';
-import { clamp } from './geo.js?v=5.0';
+import * as S from './shaders.js?v=5.1';
+import { clamp } from './geo.js?v=5.1';
 
 // ---- 4x4 matrices, column-major ---------------------------------------------------
 export const M4 = {

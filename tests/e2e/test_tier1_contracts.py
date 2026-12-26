@@ -257,6 +257,8 @@ class TestTier1Contracts(unittest.TestCase):
                 continue
             self.assertTrue(address.startswith("/"), f"404.html: {address} depends on the folder")
             self.assertTrue((PROJECT_ROOT / re.sub(r"[?#].*$", "", address)[1:]).exists(), f"404.html: {address} leads nowhere")
+        # the pages link their files relatively, so /pages/history/ must be sent to /pages/history: with the slash the styles are lost
+        self.assertIs(json.loads(read_file_text("vercel.json")).get("trailingSlash"), False)
 
     # -------------------------------------------------------------------------
     # Feature 6: one frame and honest pictures (version 5)
