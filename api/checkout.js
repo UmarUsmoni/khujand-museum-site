@@ -18,8 +18,19 @@ const PRICING = {
   photo: 10.0     // 10 TJS (Photo Permit)
 };
 
-// Fallback secret for cryptographic HMAC-SHA256 signing
+// Fallback secret for cryptographic HMAC-SHA256 signing (non-production only)
 const DEFAULT_SIGNING_SECRET = 'khujand-fortress-museum-secret-salt-2026';
+
+function getSigningSecret() {
+  const configured = process.env.TICKET_SIGNING_SECRET;
+  if (configured && configured.trim()) {
+    return configured.trim();
+  }
+  if (process.env.NODE_ENV === 'production') {
+    return null;
+  }
+  return DEFAULT_SIGNING_SECRET;
+}
 
 // Helper to safely write order to persistent temp cache for verify-payment endpoint
 function saveOrderToCache(order) {
@@ -433,11 +444,26 @@ module.exports = async function handler(req, res) {
   const sessionToken = `s_tok_${crypto.randomBytes(12).toString('hex')}`;
 
   // Cryptographic signature with HMAC-SHA256
-  const signingSecret = process.env.TICKET_SIGNING_SECRET || DEFAULT_SIGNING_SECRET;
+  const signingSecret = getSigningSecret();
+  if (!signingSecret) {
+    return sendJson(res, 500, {
+      success: false,
+      error: {
+        code: 'SERVER_CONFIG_ERROR',
+        message: 'Ticket signing secret is not configured.'
+      }
+    });
+  }
   const canonicalTicketString = `${bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}`;
   const hmac = crypto.createHmac('sha256', signingSecret);
   hmac.update(canonicalTicketString);
   const signature = hmac.digest('hex').slice(0, 16).toUpperCase();
+
+  // Stateless HMAC-SHA256 dispatch token for /api/send-ticket fallback across cold starts
+  const dispatchIssuedAt = Date.now();
+  const dispatchCanonical = `${orderId}|${bookingNumber}|${email.toLowerCase()}|${dispatchIssuedAt}`;
+  const dispatchMac = crypto.createHmac('sha256', signingSecret).update(dispatchCanonical).digest('hex');
+  const dispatchToken = `${dispatchIssuedAt}.${dispatchMac}`;
 
   // QR payloads
   const ticketQr = `${bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}|${signature}`;
@@ -493,10 +519,11 @@ module.exports = async function handler(req, res) {
     ticketQrPayload: ticketQr,
     signature: signature,
     sessionToken: sessionToken,
+    dispatchToken: dispatchToken,
     receipt: receipt
   };
 
-  // Cache order for /api/verify-payment
+  // Cache order for /api/verify-payment and /api/send-ticket
   saveOrderToCache(orderRecord);
 
   // 11. Return response
@@ -520,6 +547,7 @@ module.exports = async function handler(req, res) {
     paymentQrPayload: normalizedMethod.includes('alif') ? alifQr : (normalizedMethod.includes('dc') ? dcQr : null),
     paymentUrl: `/pages/checkout-redirect.html?orderId=${orderId}`,
     sessionToken: sessionToken,
+    dispatchToken: dispatchToken,
     signature: signature,
     receipt: receipt
   });

@@ -432,13 +432,18 @@
 
   /** The API mails a receipt only when SMTP is configured on the server; otherwise it answers with a mock. */
   function sendReceipt(result, payload, amount) {
-    if (!result.orderId) return;
+    if (!result.orderId || (!result.sessionToken && !result.dispatchToken)) return;
+    const bookingCode = result.bookingCode || result.bookingNumber || '';
     fetch('/api/send-ticket', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         orderId: result.orderId,
-        bookingCode: result.bookingCode || result.bookingNumber,
+        bookingNumber: bookingCode,
+        bookingCode,
+        sessionToken: result.sessionToken || '',
+        signature: result.signature || '',
+        dispatchToken: result.dispatchToken || '',
         email: payload.customer.email,
         buyerName: payload.customer.name,
         date: payload.date,

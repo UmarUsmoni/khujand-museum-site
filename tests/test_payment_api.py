@@ -578,24 +578,190 @@ class TestWebhookAPI(unittest.TestCase):
 
 
 class TestSendTicketAPI(unittest.TestCase):
-    """Test /api/send-ticket.js for email receipt dispatch and fallback mock delivery."""
+    """Test /api/send-ticket.js for verified order ownership, auth, sanitization, and dispatch."""
+
+    @staticmethod
+    def _next_valid_visit_date():
+        from datetime import datetime, timedelta
+        target = datetime.now() + timedelta(days=2)
+        while target.weekday() == 0:  # Skip Mondays (possible sanitation day)
+            target += timedelta(days=1)
+        return target.strftime("%Y-%m-%d")
+
+    def _create_paid_order(self, buyer_name="Шерзод Шарипов", email="buyer@example.tj", env_vars=None):
+        checkout_payload = {
+            "date": self._next_valid_visit_date(),
+            "slot": "09:00 - 11:00",
+            "tickets": {"adult": 2, "student": 0, "child": 0},
+            "addons": {"audio": False, "photo": False},
+            "buyer": {
+                "name": buyer_name,
+                "email": email,
+                "phone": "+992921234567"
+            },
+            "paymentMethod": "korti-milli",
+            "currency": "TJS"
+        }
+        status, _, body = invoke_api("checkout.js", method="POST", body=checkout_payload, env_vars=env_vars)
+        self.assertEqual(status, 200, f"Checkout failed: {body}")
+        self.assertEqual(body.get("status"), "PAID")
+        return body
 
     def test_send_ticket_mock_success(self):
-        """Valid ticket dispatch request returns HTTP 200 with sent: true and mock adapter."""
+        """Valid ticket dispatch with verified paid order and sessionToken returns HTTP 200 and uses stored order fields."""
+        order = self._create_paid_order(buyer_name="Шерзод Шарипов", email="buyer@example.tj")
         payload = {
-            "orderId": "ord_mock_123",
-            "bookingNumber": "KS-2026-9999",
-            "email": "buyer@example.tj",
-            "buyerName": "Шерзод Шарипов",
-            "date": BOOKING_DATE,
-            "slot": "09:00 - 11:00",
-            "amount": 10.0
+            "orderId": order["orderId"],
+            "bookingNumber": order["bookingNumber"],
+            "sessionToken": order["sessionToken"],
+            "email": "BUYER@EXAMPLE.TJ",  # Case-insensitive match
+            "buyerName": "Spoofed Attacker\r\nBcc: victim@evil.invalid"
         }
         status, _, body = invoke_api("send-ticket.js", method="POST", body=payload)
         self.assertEqual(status, 200)
         self.assertTrue(body.get("sent"))
         self.assertEqual(body.get("recipient"), "buyer@example.tj")
+        self.assertEqual(body.get("buyerName"), "Шерзод Шарипов")
+        self.assertEqual(body.get("bookingNumber"), order["bookingNumber"])
         self.assertTrue(body.get("messageId", "").startswith("msg_mock_"))
+
+    def test_send_ticket_missing_token_rejected(self):
+        """Request without sessionToken or dispatchToken returns HTTP 401 UNAUTHORIZED."""
+        order = self._create_paid_order(email="no-token@example.tj")
+        payload = {
+            "orderId": order["orderId"],
+            "bookingNumber": order["bookingNumber"],
+            "email": "no-token@example.tj",
+            "buyerName": "No Token"
+        }
+        status, _, body = invoke_api("send-ticket.js", method="POST", body=payload)
+        self.assertEqual(status, 401)
+        self.assertFalse(body.get("sent"))
+        self.assertEqual(body.get("error", {}).get("code"), "UNAUTHORIZED")
+
+    def test_send_ticket_invalid_session_token_rejected(self):
+        """Request with wrong sessionToken returns HTTP 401 UNAUTHORIZED."""
+        order = self._create_paid_order(email="wrong-token@example.tj")
+        payload = {
+            "orderId": order["orderId"],
+            "bookingNumber": order["bookingNumber"],
+            "sessionToken": "s_tok_invalid_0000000000000000",
+            "email": "wrong-token@example.tj"
+        }
+        status, _, body = invoke_api("send-ticket.js", method="POST", body=payload)
+        self.assertEqual(status, 401)
+        self.assertFalse(body.get("sent"))
+        self.assertEqual(body.get("error", {}).get("code"), "UNAUTHORIZED")
+
+    def test_send_ticket_nonexistent_order_rejected(self):
+        """Request for a non-existent order returns HTTP 404 ORDER_NOT_FOUND."""
+        payload = {
+            "orderId": "ord_nonexistent_999999",
+            "bookingNumber": "KS-2026-0000",
+            "sessionToken": "s_tok_fake_1234567890abcdef",
+            "email": "ghost@example.tj"
+        }
+        status, _, body = invoke_api("send-ticket.js", method="POST", body=payload)
+        self.assertEqual(status, 404)
+        self.assertFalse(body.get("sent"))
+        self.assertEqual(body.get("error", {}).get("code"), "ORDER_NOT_FOUND")
+
+    def test_send_ticket_mismatched_email_rejected(self):
+        """Request with valid sessionToken but mismatched recipient email returns HTTP 403 EMAIL_MISMATCH."""
+        order = self._create_paid_order(email="owner@example.tj")
+        payload = {
+            "orderId": order["orderId"],
+            "bookingNumber": order["bookingNumber"],
+            "sessionToken": order["sessionToken"],
+            "email": "attacker@evil.invalid"
+        }
+        status, _, body = invoke_api("send-ticket.js", method="POST", body=payload)
+        self.assertEqual(status, 403)
+        self.assertFalse(body.get("sent"))
+        self.assertEqual(body.get("error", {}).get("code"), "EMAIL_MISMATCH")
+
+    def test_send_ticket_stateless_dispatch_token_fallback(self):
+        """Valid HMAC dispatchToken succeeds even when /tmp order cache entry is absent, and rejects tampered email."""
+        import tempfile
+        secret = "test_stateless_ticket_secret_2026"
+        order = self._create_paid_order(
+            email="stateless@example.tj",
+            env_vars={"TICKET_SIGNING_SECRET": secret}
+        )
+        # Remove order from /tmp cache to simulate serverless cold start
+        cache_path = Path(tempfile.gettempdir()) / "khujand_museum_orders.json"
+        if cache_path.exists():
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+            for key in (order["orderId"], order["bookingNumber"], order["bookingCode"], order["sessionToken"]):
+                cached.pop(key, None)
+            cache_path.write_text(json.dumps(cached), encoding="utf-8")
+
+        # Tampered recipient email with valid dispatchToken must be rejected with 401
+        bad_status, _, bad_body = invoke_api(
+            "send-ticket.js",
+            method="POST",
+            body={
+                "orderId": order["orderId"],
+                "bookingNumber": order["bookingNumber"],
+                "dispatchToken": order["dispatchToken"],
+                "email": "other@example.tj"
+            },
+            env_vars={"TICKET_SIGNING_SECRET": secret}
+        )
+        self.assertEqual(bad_status, 401)
+        self.assertFalse(bad_body.get("sent"))
+
+        # Matching email + valid dispatchToken succeeds
+        ok_status, _, ok_body = invoke_api(
+            "send-ticket.js",
+            method="POST",
+            body={
+                "orderId": order["orderId"],
+                "bookingNumber": order["bookingNumber"],
+                "dispatchToken": order["dispatchToken"],
+                "email": "stateless@example.tj"
+            },
+            env_vars={"TICKET_SIGNING_SECRET": secret}
+        )
+        self.assertEqual(ok_status, 200)
+        self.assertTrue(ok_body.get("sent"))
+        self.assertEqual(ok_body.get("recipient"), "stateless@example.tj")
+
+    def test_send_ticket_per_order_throttling(self):
+        """Immediate duplicate send for the same order returns HTTP 429 RATE_LIMITED."""
+        order = self._create_paid_order(email="throttle@example.tj")
+        payload = {
+            "orderId": order["orderId"],
+            "bookingNumber": order["bookingNumber"],
+            "sessionToken": order["sessionToken"],
+            "email": "throttle@example.tj"
+        }
+        status1, _, body1 = invoke_api("send-ticket.js", method="POST", body=payload)
+        self.assertEqual(status1, 200)
+        self.assertTrue(body1.get("sent"))
+
+        status2, headers2, body2 = invoke_api("send-ticket.js", method="POST", body=payload)
+        self.assertEqual(status2, 429)
+        self.assertFalse(body2.get("sent"))
+        self.assertEqual(body2.get("error", {}).get("code"), "RATE_LIMITED")
+        self.assertIn("retry-after", headers2)
+
+    def test_send_ticket_sanitizes_crlf_from_order_fields(self):
+        """CR/LF characters in stored buyerName are stripped before email formatting."""
+        order = self._create_paid_order(
+            buyer_name="Иван\r\nBcc: evil@example.invalid\nПетров",
+            email="sanitize@example.tj"
+        )
+        payload = {
+            "orderId": order["orderId"],
+            "bookingNumber": order["bookingNumber"],
+            "sessionToken": order["sessionToken"],
+            "email": "sanitize@example.tj"
+        }
+        status, _, body = invoke_api("send-ticket.js", method="POST", body=payload)
+        self.assertEqual(status, 200)
+        self.assertNotIn("\r", body.get("buyerName", ""))
+        self.assertNotIn("\n", body.get("buyerName", ""))
 
     def test_send_ticket_invalid_email_rejected(self):
         """Malformed recipient email returns HTTP 400 INVALID_EMAIL."""
