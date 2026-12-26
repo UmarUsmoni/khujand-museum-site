@@ -27,6 +27,7 @@ const LANGUAGES = ['ru', 'tj', 'en'];
 const dictionaries = {};
 let siteLanguage = 'ru';
 let askedLanguage = 'ru'; // the last button pressed wins, however slowly a dictionary arrives
+let languageRequestSeq = 0;
 
 function normaliseLanguage(lang) {
   const code = lang === 'tg' ? 'tj' : lang;
@@ -73,8 +74,9 @@ function translateTree(root, dict) {
 function applyLanguage(lang) {
   const chosen = normaliseLanguage(lang);
   askedLanguage = chosen;
+  const seq = ++languageRequestSeq;
   return loadDictionary(chosen).then((dict) => {
-    if (askedLanguage !== chosen) return;
+    if (seq !== languageRequestSeq) return;
     siteLanguage = chosen;
     document.documentElement.lang = chosen === 'tj' ? 'tg' : chosen;
     translateTree(document, dict);
@@ -91,7 +93,9 @@ function applyLanguage(lang) {
   }).catch((error) => {
     console.warn('Translation is unavailable:', error);
   }).then(() => {
-    document.documentElement.classList.remove('i18n-wait');
+    if (seq === languageRequestSeq) {
+      document.documentElement.classList.remove('i18n-wait');
+    }
   });
 }
 
