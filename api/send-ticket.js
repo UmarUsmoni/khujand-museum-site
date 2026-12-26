@@ -8,9 +8,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-
-// Fallback secret for cryptographic HMAC-SHA256 signing (non-production only)
-const DEFAULT_SIGNING_SECRET = 'khujand-fortress-museum-secret-salt-2026';
+const secret = require('./_secret.js');
 
 // Stateless dispatch token expiry window (15 minutes) and max future clock skew (1 minute)
 const DISPATCH_TOKEN_TTL_MS = 15 * 60 * 1000;
@@ -23,17 +21,6 @@ const DEFAULT_MAX_DISPATCHES_PER_ORDER = 3;
 // Conservative length limits for sanitized email fields
 const MAX_BOOKING_NUMBER_LEN = 64;
 const MAX_BUYER_NAME_LEN = 100;
-
-function getSigningSecret() {
-  const configured = process.env.TICKET_SIGNING_SECRET;
-  if (configured && configured.trim()) {
-    return configured.trim();
-  }
-  if (process.env.NODE_ENV === 'production') {
-    return null;
-  }
-  return DEFAULT_SIGNING_SECRET;
-}
 
 // Constant-time string comparison using crypto.timingSafeEqual
 function timingSafeStringEqual(a, b) {
@@ -61,8 +48,9 @@ function lookupOrderInCache(orderId, bookingNumber) {
     const cachePath = path.join(os.tmpdir(), 'khujand_museum_orders.json');
     if (!fs.existsSync(cachePath)) return null;
     const orders = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
-    const byOrderId = orderId ? orders[orderId] || null : null;
-    const byBooking = bookingNumber ? orders[bookingNumber] || null : null;
+    if (!orders || typeof orders !== 'object') return null;
+    const byOrderId = orderId && Object.hasOwn(orders, orderId) ? orders[orderId] : null;
+    const byBooking = bookingNumber && Object.hasOwn(orders, bookingNumber) ? orders[bookingNumber] : null;
 
     const order = byOrderId || byBooking;
     if (!order) return null;
@@ -301,13 +289,13 @@ module.exports = async function handler(req, res) {
     }
 
     if (!tokenAuthorized && dispatchToken) {
-      const signingSecret = getSigningSecret();
+      const signingSecret = secret('TICKET_SIGNING_SECRET');
       if (!signingSecret) {
-        return sendJson(res, 500, {
+        return sendJson(res, 503, {
           success: false,
           sent: false,
           error: {
-            code: 'SERVER_CONFIG_ERROR',
+            code: 'SIGNING_NOT_CONFIGURED',
             message: 'Ticket signing secret is not configured.'
           }
         });
@@ -345,13 +333,13 @@ module.exports = async function handler(req, res) {
     verifiedOrderId = orderIdFromCache;
   } else if (dispatchToken) {
     // Stateless fallback for serverless cold starts where /tmp cache may not persist
-    const signingSecret = getSigningSecret();
+    const signingSecret = secret('TICKET_SIGNING_SECRET');
     if (!signingSecret) {
-      return sendJson(res, 500, {
+      return sendJson(res, 503, {
         success: false,
         sent: false,
         error: {
-          code: 'SERVER_CONFIG_ERROR',
+          code: 'SIGNING_NOT_CONFIGURED',
           message: 'Ticket signing secret is not configured.'
         }
       });
