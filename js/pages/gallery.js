@@ -2,8 +2,8 @@
    .live = a show led by the scroll, set by the page itself before the first paint (not in the calm version);
    .lit = the hall is drawn by the graphics card; without it the same show runs with plain pictures in front of the still of the hall;
    .is-rolling = the hall lives or the first picture is there: only then the small pictures of the magazine are loaded. */
-import { Hall, ORDER, staging } from '../hall/hall.js?v=5.0';
-import { painted } from '../painted.js?v=5.0';
+import { Hall, ORDER, staging } from '../hall/hall.js?v=5.1';
+import { painted } from '../painted.js?v=5.1';
 
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)], clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const root = $('#evening'), box = $('.hall'), canvas = $('#hallCanvas'), h1 = $('#thrown'), show = $('#show'), desk = $('#slides'), table = $('#table'), grid = $('.full-gallery-grid'), end = $('#daybreak'), trays = $('.trays'), name = $('.desk-name'), wallPic = $('.desk-pic'), artNote = $('.art-note');

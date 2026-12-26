@@ -1,9 +1,9 @@
 /* Alexandria the Farthest, 329 BC, three weeks after the first brick: south and east stand, to the north-west the walls
    step down to foundations. Helpers draw into the mesh m: B box, V tube, R rod, F quad, D disc or star. */
-import{Mesh,lerp,rng}from'./geo.js?v=5.0';
-import{DOM,WATER,height as gy,riverW,riverZ}from'./land.js?v=5.0';
-import{plate,resample,squareTower,sweep,teeth}from'./forts.js?v=5.0';
-import*as K from'./props.js?v=5.0';
+import{Mesh,lerp,rng}from'./geo.js?v=5.1';
+import{DOM,WATER,height as gy,riverW,riverZ}from'./land.js?v=5.1';
+import{plate,resample,squareTower,sweep,teeth}from'./forts.js?v=5.1';
+import*as K from'./props.js?v=5.1';
 
 const{PI,cos,sin,hypot,atan2,acos,abs}=Math,W=-22,E=40,N=-11.5,S=17,X=14,T=1.5,U=PI/2, // walls, gate, mound
 rep=(n,f)=>Array.from({length:n},(_,k)=>f(k)),

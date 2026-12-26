@@ -39,7 +39,7 @@
       html.className += ' i18n-wait';
       setTimeout(function () { html.classList.remove('i18n-wait'); }, 1500);
       var early = document.createElement('link');
-      early.rel = 'preload'; early.as = 'fetch'; early.crossOrigin = 'anonymous'; early.href = '../data/i18n/' + lang + '.json?v=5.0';
+      early.rel = 'preload'; early.as = 'fetch'; early.crossOrigin = 'anonymous'; early.href = '../data/i18n/' + lang + '.json?v=5.1';
       document.head.appendChild(early);
     }
   } catch (e) {}
@@ -47,19 +47,19 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="../css/style.css?v=5.0">
-<link rel="stylesheet" href="../css/gallery.css?v=5.0">
+<link rel="stylesheet" href="../css/style.css?v=5.1">
+<link rel="stylesheet" href="../css/gallery.css?v=5.1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,VOLM,wght@0,0,400;0,0,600;100,100,900&amp;display=swap" media="print" fetchpriority="high" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,VOLM,wght@0,0,400;0,0,600;100,100,900&amp;display=swap"></noscript>
-<link rel="modulepreload" href="../js/painted.js?v=5.0">
-<link rel="modulepreload" href="../js/hall/hall.js?v=5.0">
-<link rel="modulepreload" href="../js/hall/stage.js?v=5.0">
-<link rel="modulepreload" href="../js/hall/core.js?v=5.0">
-<link rel="modulepreload" href="../js/hall/glsl.js?v=5.0">
-<link rel="modulepreload" href="../js/hall/room.js?v=5.0">
-<link rel="modulepreload" href="../js/hall/draw.js?v=5.0">
-<link rel="modulepreload" href="../js/hall/workshop.js?v=5.0">
-<link rel="modulepreload" href="../js/hall/sculpt.js?v=5.0">
+<link rel="modulepreload" href="../js/painted.js?v=5.1">
+<link rel="modulepreload" href="../js/hall/hall.js?v=5.1">
+<link rel="modulepreload" href="../js/hall/stage.js?v=5.1">
+<link rel="modulepreload" href="../js/hall/core.js?v=5.1">
+<link rel="modulepreload" href="../js/hall/glsl.js?v=5.1">
+<link rel="modulepreload" href="../js/hall/room.js?v=5.1">
+<link rel="modulepreload" href="../js/hall/draw.js?v=5.1">
+<link rel="modulepreload" href="../js/hall/workshop.js?v=5.1">
+<link rel="modulepreload" href="../js/hall/sculpt.js?v=5.1">
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 <script type="application/ld+json">
 {
@@ -315,9 +315,9 @@
 <button type="button" id="audioToggle" aria-label="Фоновая музыка" data-i18n-aria="a11y.music" title="Фоновая музыка" data-i18n-title="a11y.music" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="mute-line" d="M4 4l16 16"/></svg></button>
 </div>
 <audio id="bgMusic" src="../audio/ambient.mp3" loop preload="none"></audio>
-<script defer src="../js/main.js?v=5.0"></script>
-<script defer src="../js/animations.js?v=5.0"></script>
-<script type="module" src="../js/app-enhancements.js?v=5.0"></script>
-<script type="module" src="../js/pages/gallery.js?v=5.0"></script>
+<script defer src="../js/main.js?v=5.1"></script>
+<script defer src="../js/animations.js?v=5.1"></script>
+<script type="module" src="../js/app-enhancements.js?v=5.1"></script>
+<script type="module" src="../js/pages/gallery.js?v=5.1"></script>
 </body>
 </html>

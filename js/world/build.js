@@ -1,12 +1,12 @@
 /* Everything the maquette consists of, made as plain arrays: painted ground, heights, bodies and their places. Nothing here
    touches the page or the graphics card, so a thread of its own can do it (builder.js); the page does it where there is none.
    land() and epoch() give one thing after the other, ready for World.take(); an empty yield is a place to breathe. */
-import { Mesh, clamp, rng } from './geo.js?v=5.0';
-import { DEEP, DOM, WATER, brush, fit, height, outline, paintStrata, riverW, riverZ } from './land.js?v=5.0';
-import * as sogdiana from './era0.js?v=5.0';
-import * as alexandria from './era1.js?v=5.0';
-import * as siege from './era2.js?v=5.0';
-import * as museum from './era3.js?v=5.0';
+import { Mesh, clamp, rng } from './geo.js?v=5.1';
+import { DEEP, DOM, WATER, brush, fit, height, outline, paintStrata, riverW, riverZ } from './land.js?v=5.1';
+import * as sogdiana from './era0.js?v=5.1';
+import * as alexandria from './era1.js?v=5.1';
+import * as siege from './era2.js?v=5.1';
+import * as museum from './era3.js?v=5.1';
 
 const ERAS = [sogdiana, alexandria, siege, museum];
 

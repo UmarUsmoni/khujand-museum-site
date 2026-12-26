@@ -149,7 +149,8 @@ tests/
 │   ├── test_tier2_bva.py            # Tier 2 Boundary Value Analysis suite (80 tests)
 │   ├── test_tier3_pairwise.py       # Tier 3 Pairwise & Integration suite (16 tests)
 │   └── test_tier4_stress.py         # Tier 4 Workload & Performance suite (8 tests)
-├── test_payment_api.py              # Serverless API & Sandbox test suite (40 tests)
+├── test_payment_api.py              # Serverless API & Sandbox test suite (51 tests), no fallback keys
+├── test_published_files.py          # Only the site itself is served, working files are in .vercelignore
 ├── test_payment_contracts.py        # Payment UI & Static Contract test suite (14 tests)
 ├── test_playwright_checkout.py      # Playwright Chromium E2E browser test (1 test)
 ├── test_auto_improve.py             # GAN text & prompt optimizer suite (19 tests)
@@ -165,18 +166,18 @@ tests/
 
 ## 6. How to Run the Tests
 
-### 6.1 Running the Full Comprehensive Pytest Suite (268 Test Items)
+### 6.1 Running the Full Comprehensive Pytest Suite (289 Test Items)
 ```bash
 python -m pytest tests/
 ```
-Output: `265 passed, 3 xfailed in ~19s` (100% operational, 3 items tracked for Milestone P2 frontend tabs).
+Output: `289 passed`. The six browser tests need Playwright with Chromium or Microsoft Edge.
 
-### 6.2 Running the Dedicated Payment Suite (55 Test Items)
+### 6.2 Running the Dedicated Payment Suite (66 Test Items)
 ```bash
 python -m pytest tests/test_payment_api.py tests/test_payment_contracts.py tests/test_playwright_checkout.py -v
 ```
 
-### 6.3 Running Only Serverless Payment API Tests (40 Tests)
+### 6.3 Running Only Serverless Payment API Tests (51 Tests)
 ```bash
 python -m pytest tests/test_payment_api.py -v
 ```

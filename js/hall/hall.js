@@ -1,10 +1,10 @@
 /* The slide evening: where the projector stands, where its picture falls, where we stand; the click between two slides; the way out into the day. */
-import { M4, V3, clamp, ease, hex, lerp, mixA, smooth, pause } from './core.js?v=5.0';
-import { Stage } from './stage.js?v=5.0';
-import { HALL, buildHall } from './room.js?v=5.0';
-import { OUT } from './glsl.js?v=5.0';
-import { Workshop } from './workshop.js?v=5.0';
-import { hand, titled } from './draw.js?v=5.0';
+import { M4, V3, clamp, ease, hex, lerp, mixA, smooth, pause } from './core.js?v=5.1';
+import { Stage } from './stage.js?v=5.1';
+import { HALL, buildHall } from './room.js?v=5.1';
+import { OUT } from './glsl.js?v=5.1';
+import { Workshop } from './workshop.js?v=5.1';
+import { hand, titled } from './draw.js?v=5.1';
 
 const { sin, cos, max, min, abs, exp, hypot } = Math, Z = HALL.z1, UP = [0, 1, 0];
 /* The stagings of the pictures. p: lens; c: middle of the picture; w: its width in metres; e: our eye; from: where the eye comes from after the click;

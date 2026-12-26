@@ -2,7 +2,7 @@
    FEASTS: one cloth for every feast of the year. draw(c, B, num): B is the box of the picture (the rest is calm ground for
    the text), num the date that is dyed into it. wind(u, t, bundle, own): how this cloth moves when nobody touches it,
    px along the thread; u runs across the threads from 0 to 1. */
-import { khanAtlas, motif, rng } from './nishan.js?v=5.0';
+import { khanAtlas, motif, rng } from './nishan.js?v=5.1';
 
 export const FONT = (px) => `900 ${px}px Commissioner`;
 const sin = Math.sin, TAU = Math.PI * 2;

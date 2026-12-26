@@ -1,8 +1,8 @@
 /* 1220: Timur Malik holds the citadel and the island fort, his covered boats attack the causeway that captives have to build. */
-import{Mesh,noise,rng,smooth}from'./geo.js?v=5.0';
-import{height}from'./land.js?v=5.0';
-import{crown,plate,resample,sweep,teeth}from'./forts.js?v=5.0';
-import{banner,hull}from'./props.js?v=5.0';
+import{Mesh,noise,rng,smooth}from'./geo.js?v=5.1';
+import{height}from'./land.js?v=5.1';
+import{crown,plate,resample,sweep,teeth}from'./forts.js?v=5.1';
+import{banner,hull}from'./props.js?v=5.1';
 
 // X, Z: the island; mat: 1 adobe 2 brick 3 stone 4 wood 6 cloth 7 glow 8 metal 10 tile
 const{PI,hypot,cos,sin,atan2,abs}=Math,G=1.5,X=-45,Z=-32.65,

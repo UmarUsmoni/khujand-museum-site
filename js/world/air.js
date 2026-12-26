@@ -1,6 +1,6 @@
 /* The air of the four epochs: river, wind, birds, hammers, fires, a far drum, a fountain, and the rumble of the ground
    while a city sinks or rises. Everything is made of noise and a few oscillators, there is nothing to download. */
-import { clamp } from './geo.js?v=5.0';
+import { clamp } from './geo.js?v=5.1';
 
 const near = (e, k) => clamp(1.25 - Math.abs(e - k) * 1.6);
 /* loudness of every voice in Sogdiana, Alexandria, during the siege, today */

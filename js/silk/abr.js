@@ -2,7 +2,7 @@
    Every thread is a ribbon of its own. It carries the dye of the cartoon, shifted along itself by the error of the
    tying (jitter), by the hand and by the scroll; across, it swings like a string in three modes. At the fell the loose
    threads close into satin. Two cloths, A and B, can lie on one warp: B follows A along every thread. */
-import { DYE, rng } from './nishan.js?v=5.0';
+import { DYE, rng } from './nishan.js?v=5.1';
 
 export const rgb = (c) => { const h = (DYE[c] || c).slice(1); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); };
 const HEAD = `#version 300 es

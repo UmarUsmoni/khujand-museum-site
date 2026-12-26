@@ -588,8 +588,8 @@ function initDeepZoom() {
           <button type="button" data-zoom="in" aria-label="Приблизить" data-i18n-aria="dz.in">+</button>
         </div>
       </div>
+      <button type="button" class="viewer-close" aria-label="Закрыть" data-i18n-aria="a11y.close" autofocus>${ICONS.close}</button>
       <div class="viewer-side">
-        <button type="button" class="viewer-close" aria-label="Закрыть" data-i18n-aria="a11y.close" autofocus>${ICONS.close}</button>
         <h2 class="viewer-title" id="deepzoomTitle" aria-live="polite"></h2>
         <p class="viewer-note"></p>
         <dl class="viewer-meta"></dl>

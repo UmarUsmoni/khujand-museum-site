@@ -1,5 +1,5 @@
 /* The workshop in its own thread: carving takes tenths of a second and must never stop the page. */
-import * as R from './relief.js?v=5.0';
+import * as R from './relief.js?v=5.1';
 const done = (g) => ({ data: R.distance(g), W: g.canvas.width, H: g.canvas.height });
 export const jobs = {
   islimi: (S) => done(R.run(R.islimi(S))), girih: (S) => done(R.run(R.girih(S))), frieze: (S) => done(R.run(R.frieze(S))), dial: (S) => done(R.run(R.dial(S))),

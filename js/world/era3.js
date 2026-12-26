@@ -1,8 +1,8 @@
 // source: era3-src.js
-import{Mesh as n,fbm,lerp as V}from'./geo.js?v=5.0';
-import{height as E,riverW,riverZ}from'./land.js?v=5.0';
-import{crown,plate as w,resample as R,roundTower as o,sweep,teeth as Z}from'./forts.js?v=5.0';
-import{house}from'./props.js?v=5.0';
+import{Mesh as n,fbm,lerp as V}from'./geo.js?v=5.1';
+import{height as E,riverW,riverZ}from'./land.js?v=5.1';
+import{crown,plate as w,resample as R,roundTower as o,sweep,teeth as Z}from'./forts.js?v=5.1';
+import{house}from'./props.js?v=5.1';
 let{PI:g,sin,cos:j,max:U,sqrt:i,abs:l,hypot:$,atan2:k}=Math,F=g/2,C={},B=(n,f)=>[...Array(n).keys()].map(f),L=s=>s.split(' '),W=s=>s.split(',').map(Number),J=s=>L(s).map(W),m,O,G;
 for(let s of L('Susn Nroj Ptql Cphd Mbgc Gqpn Rohf Hkji Wxwv Oc74 Bha6 Avoc T9jh V8jf D655 Lmf8 Feg9 Keef Qacd Jmca Egmq Yxp9 U6af Ir78 ?rkf @654 ^ytu _gia [rmg ]prr gkd4'))C[s[0]]=[1,2,3].map(i=>parseInt(s[i],36)*7.3);
 let Q=r=>3+i(r)*(O?11:6)|0,_=(a,b,e=1,v=O?8:4)=>B(v+1,k=>{let u=j(k/v*g);return[u*a/2,b+((1-l(u)**e)**.6-1)*a*.5]}),K=s=>{let c=[0,0,0],r=[],e;for(let t of L(s)){let i='|=#'.indexOf(t[0])+1;t=t.slice(i>0);if(t[0]==',')t=e+t;let f=t[0];

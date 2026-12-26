@@ -1,8 +1,8 @@
 /* The ticket of the demo: for every person in the form a shadow steps onto it, the chosen day and hour set its sun.
    booking.js keeps the numbers; this file only reads what stands on the page. */
-import { TAU } from '../wall/relief.js?v=5.0';
-import { STRIDE, atlas, cast, ground } from '../wall/shades.js?v=5.0';
-import { arcPoint, lightAt, midnight } from './light.js?v=5.0';
+import { TAU } from '../wall/relief.js?v=5.1';
+import { STRIDE, atlas, cast, ground } from '../wall/shades.js?v=5.1';
+import { arcPoint, lightAt, midnight } from './light.js?v=5.1';
 
 const $ = (id) => document.getElementById(id), css = (c, k = 1) => `rgb(${c.map((v) => Math.round(Math.min(1, v * k) * 255)).join(' ')})`;
 /* takes the same calls as the stage of the wall, but draws with the 2D canvas */

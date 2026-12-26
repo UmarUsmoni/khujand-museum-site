@@ -1,6 +1,6 @@
 /* Things that more than one epoch needs: trees, houses, people, animals, boats, tents, market stalls.
    Every function returns a Mesh that stands on y = 0 around the origin. Things that move look along +x. */
-import { MAT, Mesh, rng } from './geo.js?v=5.0';
+import { MAT, Mesh, rng } from './geo.js?v=5.1';
 
 const TRUNK = [104, 80, 58];
 

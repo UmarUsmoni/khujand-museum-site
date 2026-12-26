@@ -1,8 +1,8 @@
 /* Sogdiana, 6th to 4th century BC. Materials: 0 plain, 1 clay, 3 stone, 4 timber, 5 leaves, 6 cloth, 7 glow, 11 skin. */
-import{lerp,Mesh,rng}from'./geo.js?v=5.0';
-import{height as H,inside,riverW,riverZ}from'./land.js?v=5.0';
-import{resample,sweep,teeth}from'./forts.js?v=5.0';
-import*as P from'./props.js?v=5.0';
+import{lerp,Mesh,rng}from'./geo.js?v=5.1';
+import{height as H,inside,riverW,riverZ}from'./land.js?v=5.1';
+import{resample,sweep,teeth}from'./forts.js?v=5.1';
+import*as P from'./props.js?v=5.1';
 const{atan2,hypot}=Math,T=(n,f)=>{for(let k=0;k<n;k++)f(k)},dim=(c,k)=>c.map(v=>v*k),bank=x=>riverZ(x)+riverW(x);
 // f(...n numbers of s, index)
 const N=(n,s,f=(...a)=>a.slice(0,n))=>{const a=s.split(' ').map(Number),o=[];while(a.length)o.push(f(...a.splice(0,n),o.length));return o};

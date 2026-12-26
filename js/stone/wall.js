@@ -1,6 +1,6 @@
 /* The wall: thousands of real little stones (WebGL2, instanced). Every stone has a place in every picture and flies from one to
    the next. A picture may have a second one behind it: the stones under the hand turn over and show it. */
-import { RGB, MORTAR } from './tones.js?v=5.0';
+import { RGB, MORTAR } from './tones.js?v=5.1';
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
@@ -144,11 +144,11 @@ export async function mountWall(canvas, { format, shadows = true }) {
   tex(0, gl.R8, 256, 256, gl.RED, gl.UNSIGNED_BYTE, grain(), gl.REPEAT); let sheet = null, sheetW = 0, sheetH = 0; gl.getExtension('OES_texture_float_linear');
 
   // pictures arrive one by one, already cut
-  let set = format; const pics = new Map(), pairs = new Map(), waiting = new Map(), worker = new Worker(new URL('./stones.js?v=5.0', import.meta.url), { type: 'module' });
+  let set = format; const pics = new Map(), pairs = new Map(), waiting = new Map(), worker = new Worker(new URL('./stones.js?v=5.1', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => { const f = waiting.get(data.id); waiting.delete(data.id); f?.(data); };
   let broken = false; // a browser whose threads cannot load modules: no wall, the page shows its flat pictures
   worker.onerror = () => { broken = true; const all = [...waiting.values()]; waiting.clear(); all.forEach((f) => f({ fail: 'the thread of the stones does not start' })); };
-  const load = (name) => { if (broken) return Promise.resolve(null); const of = set, id = of + '/' + name; if (!pics.has(id)) pics.set(id, new Promise((done) => { waiting.set(id, (d) => { if (d.fail || gl.isContextLost()) { console.warn(d.fail); pics.delete(id); return done(null); } const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d.out, gl.STATIC_DRAW); const p = { name, b, n: d.n }; pics.set(id, p); done(p); }); worker.postMessage({ id, url: new URL(`../../images/stone/${of}/${name}.bin?v=5.0`, import.meta.url).href, joint: of === 'phone' ? 1.25 : 1.15 }); })); return Promise.resolve(pics.get(id)); };
+  const load = (name) => { if (broken) return Promise.resolve(null); const of = set, id = of + '/' + name; if (!pics.has(id)) pics.set(id, new Promise((done) => { waiting.set(id, (d) => { if (d.fail || gl.isContextLost()) { console.warn(d.fail); pics.delete(id); return done(null); } const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d.out, gl.STATIC_DRAW); const p = { name, b, n: d.n }; pics.set(id, p); done(p); }); worker.postMessage({ id, url: new URL(`../../images/stone/${of}/${name}.bin?v=5.1`, import.meta.url).href, joint: of === 'phone' ? 1.25 : 1.15 }); })); return Promise.resolve(pics.get(id)); };
   const pic = (name) => { const p = pics.get(set + '/' + name); return p && !p.then ? p : null; };
   const pair = (a, b) => { const id = `${set}/${a.name}>${b.name}`; let v = pairs.get(id); if (v) return v; v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, corners); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 1, gl.UNSIGNED_BYTE, false, 0, 0); [a, b].forEach((p, q) => { gl.bindBuffer(gl.ARRAY_BUFFER, p.b); const at = (l, n, type, o) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, type, false, 24, o); gl.vertexAttribDivisor(l, 1); }, o = 1 + q * 6; at(o, 2, gl.UNSIGNED_SHORT, 0); at(o + 1, 4, gl.UNSIGNED_BYTE, 4); for (let k = 0; k < 4; k++) at(o + 2 + k, 4, gl.BYTE, 8 + k * 4); }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index); pairs.set(id, v); return v; };
 

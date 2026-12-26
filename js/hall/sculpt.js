@@ -1,5 +1,5 @@
 /* The sculptor. Runs in a worker: models organic forms as distance fields and cuts them into triangles (surface nets). */
-import { Geo, clamp, lerp } from './core.js?v=5.0';
+import { Geo, clamp, lerp } from './core.js?v=5.1';
 
 const { sqrt, abs, max, min, hypot, sin, cos, exp, floor } = Math;
 const sm = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * .25; };       // soft union

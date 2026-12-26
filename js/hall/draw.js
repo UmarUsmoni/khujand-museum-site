@@ -1,5 +1,5 @@
 /* Drawings of the dark hall: the painted view behind glass, a hand, and what lies in the gate of the projector. */
-import { TAU, PI, rng } from './core.js?v=5.0';
+import { TAU, PI, rng } from './core.js?v=5.1';
 
 export const sheet = (w, h) => { const c = typeof document === 'undefined' ? new OffscreenCanvas(w, h) : document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', { willReadFrequently: true }); return c; };
 const make = sheet, { sin, cos, min, max } = Math;
