@@ -10,7 +10,7 @@
   const MAX_MAGNETIC_PULL = 6;  // pixels
 
   function reveal() {
-    const items = Array.from(document.querySelectorAll('.reveal, .reveal-left, .reveal-right'));
+    const items = Array.from(document.querySelectorAll('.reveal'));
     const show = (el, order) => {
       el.style.setProperty('--reveal-delay', (Math.min(order, REVEAL.maxBatch) * REVEAL.stagger).toFixed(2) + 's');
       el.classList.add('revealed');
@@ -85,7 +85,7 @@
 
   function init() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach((el) => el.classList.add('revealed'));
+      document.querySelectorAll('.reveal').forEach((el) => el.classList.add('revealed'));
       return;
     }
     reveal();
@@ -93,7 +93,7 @@
     const isTouchDevice = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (isTouchDevice) return;
     document.querySelectorAll('[data-tilt]').forEach(tilt);
-    document.querySelectorAll('.btn-primary').forEach(magnetic);
+    document.querySelectorAll('.btn-big').forEach(magnetic);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

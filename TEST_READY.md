@@ -60,10 +60,10 @@ python tests/e2e/run_tests.py --json report.json
 | **3** | Tour Promo Banner Elimination | M2 | Promo banner removed from index.html | **PASS (100% Verified)** |
 | **4** | Nav & Footer Tour Link Removal | M2 | Zero virtual-tour.html in nav/footers | **PASS (100% Verified)** |
 | **5** | Sitemap Validation | M2 | sitemap.xml valid, zero dead links | **PASS (100% Verified)** |
-| **6** | 3D Gold & Claymorphism Icons | M3 | 3D clay body, gold accents, soft shadows | **PASS (100% Verified)** |
+| **6** | One Frame, Five Materials | v5 | Tokens, labels, own stylesheet and scene per page | **PASS (100% Verified)** |
 | **7** | Decoupled i18n Icon Rendering | M3 | Companion <span> tags for data-i18n | **PASS (100% Verified)** |
-| **8** | 4-Epoch WebGL Scroll-World | M4 | 4 historical eras with Three.js/GSAP | **PASS (100% Verified)** |
-| **9** | Cinematic Video Flythrough | M4 | Local flythrough video and scrub timeline | **PASS (100% Verified)** |
+| **8** | 4-Epoch 3D Maquette | v5 | 4 epochs as text with stops, own WebGL 2 engine | **PASS (100% Verified)** |
+| **9** | Model Files and Pictures | v5 | Every module found, pictures for devices without 3D | **PASS (100% Verified)** |
 | **10** | 60 FPS WebGL Performance | M4 | IntersectionObserver auto-sleep & DPR | **PASS (100% Verified)** |
 | **11** | GAN-Style Auto-Improve Engine | M5 | scripts/auto_improve.py CLI & optimizer | **PASS (100% Verified)** |
 | **12** | Museum Rubric Text Optimization | M5 | 4-dimensional historical rubric evaluation | **PASS (100% Verified)** |

@@ -18,7 +18,9 @@ export function initMuseumMap() {
       if (active && focus) tab.focus();
     });
     panels.forEach(panel => { panel.hidden = panel.dataset.hallPanel !== id; });
+    host.dispatchEvent(new CustomEvent('museum:hall', { detail: id }));
   };
+  host.addEventListener('museum:pick', event => select(String(event.detail))); // the page may choose a hall too
 
   host.addEventListener('click', event => {
     const tab = event.target.closest('[data-hall]');

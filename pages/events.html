@@ -2,11 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Афиша и события — Выставки и мероприятия музея в Худжанде</title>
-<meta name="description" content="Афиша выставок, культурных мероприятий, лекций и тематических экскурсий в Историческом музее Согдийской области (Худжанд).">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
+<title>Афиша и события — Исторический музей в Худжанде</title>
+<meta name="description" content="Что можно увидеть в Худжандской крепости сейчас и по каким дням в городе праздник: выставки, Навруз, Мехргон, День музеев.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="theme-color" content="#0e1a2f">
+<meta name="theme-color" content="#fffdf6">
 <link rel="canonical" href="https://khujand-museum.com/pages/events">
 <link rel="alternate" hreflang="x-default" href="https://khujand-museum.com/pages/events">
 <link rel="alternate" hreflang="ru" href="https://khujand-museum.com/pages/events">
@@ -14,16 +14,19 @@
 <link rel="alternate" hreflang="en" href="https://khujand-museum.com/pages/events?lang=en">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Исторический музей Согдийской области">
-<meta property="og:title" content="Афиша и события музея — Худжанд">
-<meta property="og:description" content="Афиша выставок, культурных мероприятий и лекций в Историческом музее Согдийской области.">
+<meta property="og:title" content="Афиша музея — Худжанд">
+<meta property="og:description" content="Что можно увидеть в Худжандской крепости сейчас и по каким дням в городе праздник: выставки, Навруз, Мехргон, День музеев.">
 <meta property="og:url" content="https://khujand-museum.com/pages/events">
-<meta property="og:image" content="https://khujand-museum.com/images/fortress/museum-entrance-facade.webp">
+<meta property="og:image" content="https://khujand-museum.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Афиша и события музея — Худжанд">
-<meta name="twitter:description" content="Афиша выставок, культурных мероприятий и лекций в Историческом музее Согдийской области.">
-<meta name="twitter:image" content="https://khujand-museum.com/images/fortress/museum-entrance-facade.webp">
+<meta name="twitter:title" content="Афиша музея — Худжанд">
+<meta name="twitter:description" content="Что можно увидеть в Худжандской крепости сейчас и по каким дням в городе праздник: выставки, Навруз, Мехргон, День музеев.">
+<meta name="twitter:image" content="https://khujand-museum.com/og.jpg">
 <link rel="icon" href="../favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
@@ -31,173 +34,288 @@
   html.className = 'js';
   try {
     var lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('museumLang');
-    if (lang && lang !== 'ru') { // hide the Russian text until the dictionary arrives, 1.5 s at most
+    if (lang === 'tg') lang = 'tj';
+    if (lang === 'tj' || lang === 'en') { // hide the Russian text until the dictionary arrives, 1.5 s at most; fetch it at once
       html.className += ' i18n-wait';
       setTimeout(function () { html.classList.remove('i18n-wait'); }, 1500);
+      var early = document.createElement('link');
+      early.rel = 'preload'; early.as = 'fetch'; early.crossOrigin = 'anonymous'; early.href = '../data/i18n/' + lang + '.json?v=5.0';
+      document.head.appendChild(early);
     }
   } catch (e) {}
 })(document.documentElement);
 </script>
-<link rel="stylesheet" href="../css/style.css?v=4.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&amp;family=Golos+Text:wght@400..700&amp;display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&amp;family=Golos+Text:wght@400..700&amp;display=swap"></noscript>
+<link rel="stylesheet" href="../css/style.css?v=5.0">
+<link rel="stylesheet" href="../css/events.css?v=5.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,VOLM,wght@0,0,400;0,0,600;100,100,900&amp;display=swap" media="print" fetchpriority="high" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,VOLM,wght@0,0,400;0,0,600;100,100,900&amp;display=swap"></noscript>
+<link rel="modulepreload" href="../js/painted.js?v=5.0">
+<link rel="modulepreload" href="../js/silk/abr.js?v=5.0">
+<link rel="modulepreload" href="../js/silk/nishan.js?v=5.0">
+<link rel="modulepreload" href="../js/silk/silk2d.js?v=5.0">
+<link rel="modulepreload" href="../js/silk/feasts.js?v=5.0">
+<link rel="modulepreload" href="../js/silk/book.js?v=5.0">
+<link rel="modulepreload" href="../js/silk/sound.js?v=5.0">
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Главная",
+   "item": "https://khujand-museum.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Афиша",
+   "item": "https://khujand-museum.com/pages/events"
+  }
+ ]
+}
+</script>
 </head>
 <body data-page="events">
-<a class="skip-link" href="#main-content" data-i18n="a11y.skip">Перейти к содержимому</a>
-<div class="top-bar">
-<div class="container">
-<div class="top-bar-left">
-<span class="open-status" id="openStatus" role="status"></span>
-<span data-i18n="top.address">ул. Раджабовых, 55-59, Худжанд</span>
-</div>
-<div class="top-bar-right">
-<a href="tel:+992342264218"><span data-i18n="top.phone">+992 (34) 226-42-18</span></a>
-<a href="mailto:info@muzey-sugd.tj"><span data-i18n="top.email">info@muzey-sugd.tj</span></a>
-</div>
-</div>
-</div>
+<a class="skip-link" href="#main-content" data-i18n="a11y.skip">Перейти к содержимому</a>
 <header class="header" id="header">
-<div class="container">
 <a class="logo" href="../index.html">
-<span class="logo-icon"><svg viewBox="0 0 48 48" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M6 44V17a3 3 0 0 1 6 0v3h3v-3a3 3 0 0 1 6 0v5h6v-5a3 3 0 0 1 6 0v3h3v-3a3 3 0 0 1 6 0v27H30v-8a6 6 0 0 0-12 0v8z"/><path d="M24 3c4 3 6 5.600 6 9h-12c0-3.400 2-6 6-9z"/></svg></span>
-<span class="logo-text">
-<strong data-i18n="logo.title">Музей Согдийской области</strong>
-<span data-i18n="logo.sub">Худжанд • Таджикистан</span>
-</span>
+<span class="logo-icon"><svg viewBox="0 0 48 48" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M3 44l2-27V9h4v4h3V9h4v4h1v5h2v-4h3v4h4v-4h3v4h2v-5h1V9h4v4h3V9h4v8l2 27H30V33a6 6 0 0 0-12 0v11z"/></svg></span>
+<span class="logo-text"><strong data-i18n="logo.title">Музей Согдийской области</strong><span data-i18n="logo.sub">Худжанд • Таджикистан</span></span>
 </a>
 <nav class="nav-links" id="navLinks" aria-label="Основная навигация" data-i18n-aria="a11y.nav">
 <a data-i18n="nav.home" href="../index.html">Главная</a>
 <a data-i18n="nav.expositions" href="expositions.html">Экспозиции</a>
 <a data-i18n="nav.history" href="history.html">История</a>
-<a class="active" aria-current="page" data-i18n="nav.events" href="events.html">События</a>
+<a class="active" aria-current="page" data-i18n="nav.events" href="events.html">Афиша</a>
 <a data-i18n="nav.gallery" href="gallery.html">Галерея</a>
-<a data-i18n="nav.contacts" href="contacts.html">Контакты</a>
-<a class="btn btn-primary nav-ticket" href="contacts.html#visit-info"><span data-i18n="nav.tickets">Билеты</span></a>
+<a data-i18n="nav.contacts" href="contacts.html">Визит</a>
+</nav>
 <div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-aria="a11y.lang">
 <button type="button" class="active" data-lang="ru" aria-pressed="true" lang="ru">РУ</button>
 <button type="button" data-lang="tj" aria-pressed="false" lang="tg">ТҶ</button>
 <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
 </div>
-</nav>
-<button type="button" class="hamburger" id="hamburger" aria-label="Меню" data-i18n-aria="a11y.menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
-</div>
+<a class="btn nav-ticket" href="contacts.html#visit-info" data-i18n="nav.tickets">Билеты</a>
+<button type="button" class="hamburger" id="hamburger" aria-expanded="false" aria-controls="navLinks"><span class="when-closed" data-i18n="a11y.menu">Меню</span><span class="when-open" data-i18n="a11y.close">Закрыть</span></button>
+<noscript><a class="hamburger" href="#footer">Меню</a></noscript>
+<div class="sun" id="sun"><i></i><span class="sun-label" aria-hidden="true"></span><span class="open-status" id="openStatus" role="status"></span></div>
 </header>
 <main id="main-content">
-<section class="page-hero">
-<img src="../images/highlights/artisan-potter-800.webp" srcset="../images/highlights/artisan-potter-480.webp 480w, ../images/highlights/artisan-potter-800.webp 800w, ../images/highlights/artisan-potter.webp 1600w" sizes="100vw" alt="" width="1600" height="1113" fetchpriority="high" decoding="async" class="page-hero-media">
-<div class="container">
-<nav class="breadcrumbs" aria-label="Навигационная цепочка" data-i18n-aria="a11y.crumbs"><a data-i18n="nav.home" href="../index.html">Главная</a> <span aria-hidden="true">/</span> <span data-i18n="nav.events" aria-current="page">События</span></nav>
-<h1 data-i18n="page.events_title">Афиша и события</h1>
-<p data-i18n="page.events_sub">Выставки, лекции и мастер-классы в крепости</p>
+<div class="silk" id="silk">
+<div class="loom" aria-hidden="true"><canvas></canvas></div>
+<section class="page-head" id="top">
+<div class="head-word"><h1 data-i18n="page.events_title">Афиша</h1><span class="word-lines" hidden data-i18n="events.word">Афиша</span></div>
+<div class="head-foot">
+<div class="head-lead">
+<nav class="breadcrumbs" aria-label="Навигационная цепочка" data-i18n-aria="a11y.crumbs"><a data-i18n="nav.home" href="../index.html">Главная</a> <span aria-hidden="true">/</span> <span aria-current="page" data-i18n="nav.events">Афиша</span></nav>
+<p class="lead" data-i18n="page.events_sub">Что идёт в крепости сейчас и когда в Худжанде праздники.</p>
+</div>
+<ul class="facts">
+<li data-fact="now"><a href="#eventsNowSection"><span data-i18n="events.now_title">Сейчас в крепости</span><strong data-i18n="events.mss_title">Сокровища персидско-таджикского литературного наследия</strong></a></li>
+<li data-fact="next" class="is-blank"><a href="#year"><span data-i18n="events.next">Ближайший праздник</span><strong class="fact-next">&nbsp;</strong></a></li>
+<li data-fact="call"><a href="tel:+992342264218"><span data-i18n="events.cta_call">Позвонить в музей</span><strong>+992 (34) 226-42-18</strong></a></li>
+</ul>
 </div>
 </section>
-<section class="events-list">
-<div class="container">
-<h2 class="section-title" data-i18n="events.upcoming">Ближайшие события</h2>
+<script>
+function silkFit() {
+  const html = document.documentElement, W = html.clientWidth, H = innerHeight, low = H < 560 && W > H * 1.1, tall = !low && (W < H * .82 || W < 761);
+  for (const [name, on] of [['is-low', low], ['is-tall', tall], ['is-wide', !low && !tall]]) html.classList.toggle(name, on);
+  const box = document.querySelector('.head-word'), h1 = box.querySelector('h1'), pen = (silkFit.pen ||= document.createElement('canvas').getContext('2d'));
+  if (!h1.children.length) h1.setAttribute('aria-label', h1.textContent.trim());
+  const x = W * (tall ? .045 : .035), w = W - x * 2, room = box.offsetHeight, edge = (l) => l.size * .1 + (tall ? 7 : 16); // round the letters lie bands of dye
+  pen.font = '900 100px Commissioner, "Segoe UI", system-ui, sans-serif';
+  const lines = (tall ? box.querySelector('.word-lines').textContent.trim().split('|') : [h1.getAttribute('aria-label')]).map((t) => {
+    const text = t.toUpperCase().replace(' ', '\u2002'), m = pen.measureText(text), up = m.actualBoundingBoxAscent / 100, all = up + Math.max(0, m.actualBoundingBoxDescent / 100);
+    return { text, x, wide: m.width / 100, up, all, base: .5 + ((m.fontBoundingBoxAscent ?? 100) - (m.fontBoundingBoxDescent ?? 22)) / 200, size: w / m.width * 100 };
+  });
+  const high = () => Math.max(40, (room - lines.reduce((n, l) => n + 2 * edge(l), 0)) / lines.length), first = high();
+  for (const l of lines) l.size = Math.min(l.size, first / l.all / .95); // a short line keeps the shape of its letters; fruits fill the rest
+  const h = high(); for (const l of lines) { l.rise = Math.min(3, h / l.all / l.size); l.h = l.all * l.size * l.rise; l.w = l.wide * l.size; }
+  const rest = room - lines.reduce((n, l) => n + l.h + 2 * edge(l), 0), row = tall && rest > 60; let y = row ? 0 : rest / 2;
+  h1.replaceChildren(...lines.map((l) => {
+    y += edge(l) + l.up * l.size * l.rise; const s = document.createElement('span'); s.textContent = l.text;
+    s.style.cssText = `font-size:${l.size.toFixed(2)}px;transform:translate(${x.toFixed(1)}px,${(y - l.rise * l.size * l.base).toFixed(1)}px) scaleY(${l.rise.toFixed(3)})`;
+    l.y = box.offsetTop + y; y += (l.all - l.up) * l.size * l.rise + edge(l); return s;
+  }));
+  return { W, H, tall, low, x, w, lines, row: row && { y: box.offsetTop + y, h: rest }, foot: box.offsetTop + room };
+}
+silkFit(); document.addEventListener('museum:locale', silkFit);
+</script>
+<section class="events-now" id="eventsNowSection">
+<h2 data-i18n="events.now_title">Сейчас в крепости</h2>
+<div class="book-run" aria-hidden="true"><div class="book-stage"></div></div>
+<!-- An exhibition: data-date = first day, data-until = last day; afterwards it moves to the archive by itself -->
+<div id="eventsNow">
+<article class="event-item" data-date="2026-11-18" data-until="2027-01-31">
+<p class="event-when" data-i18n="events.mss_when">До января 2027 года</p>
+<p class="event-past" data-i18n="events.mss_past">Ноябрь 2026 — январь 2027</p>
+<h3 data-i18n="events.mss_title">Сокровища персидско-таджикского литературного наследия</h3>
+<p class="event-text" data-i18n="events.mss_what">Копии 18 рукописей из собрания Британской библиотеки.</p>
+<p class="event-text event-press" data-i18n="events.mss_press">По сообщениям прессы, выставка открыта до января 2027 года. Последний день уточните по телефону.</p>
+<p class="event-source"><a href="https://asiaplus.news/2026/11/19/v-hudzhande-otkrylas-vystavka-rukopisej-iz-kollekczii-britanskoj-biblioteki/" target="_blank" rel="noopener noreferrer" data-i18n="events.source">Источник: «Азия-Плюс», 19 ноября 2026 года</a></p>
+<a class="btn" href="tel:+992342264218" data-i18n="events.cta_call">Позвонить в музей</a>
+</article>
+</div>
+</section>
+<section class="events-list" id="upcoming">
+<div class="list-in">
+<h2 data-i18n="events.upcoming">Ближайшие события</h2>
 <!-- Add new events here with data-date="YYYY-MM-DD": past ones move to the archive by themselves -->
-<div id="eventsUpcoming">
-<article class="event-item" data-date="2026-10-15">
-<time class="event-date-block" datetime="2026-10-15"><span class="day">15</span><span class="month" data-i18n="events.month_october">Октябрь</span><span class="time">10:00–16:00</span></time>
-<div class="event-info">
-<p class="event-tag" data-i18n="events.tag_expo">Выставка</p>
-<h3 data-i18n="events.ev1_title">Временная выставка «Золото Согда»</h3>
-<p data-i18n="events.ev1_text_long">Уникальная выставка ювелирных изделий из раскопок на территории Согдийской области. Впервые будут показаны находки из последних экспедиций — золотые серьги, браслеты и ритуальные сосуды кушанского периода.</p>
+<div id="eventsUpcoming" hidden>
+
 </div>
-</article>
-<article class="event-item" data-date="2026-10-22">
-<time class="event-date-block" datetime="2026-10-22"><span class="day">22</span><span class="month" data-i18n="events.month_october">Октябрь</span><span class="time">11:00–13:00</span></time>
-<div class="event-info">
-<p class="event-tag" data-i18n="events.badge_lecture_txt">Лекция</p>
-<h3 data-i18n="events.ev2_title">Лекция: «Согдийцы на Шёлковом пути»</h3>
-<p data-i18n="events.ev2_text_long">Доктор исторических наук Абдулло Раджабов расскажет о роли согдийских купцов в международной торговле I—VIII веков, о караванных маршрутах и торговых факториях от Китая до Средиземноморья.</p>
+<div class="empty-state" id="eventsEmpty">
+<h3 data-i18n="events.empty_title">Новых дат пока нет</h3>
+<p data-i18n="events.empty_text">Все объявленные события уже прошли. Ближайшую программу подскажут по телефону музея.</p>
+<a class="btn" href="tel:+992342264218">+992 (34) 226-42-18</a>
 </div>
-</article>
-<article class="event-item" data-date="2026-10-28">
-<time class="event-date-block" datetime="2026-10-28"><span class="day">28</span><span class="month" data-i18n="events.month_october">Октябрь</span><span class="time">10:00–15:00</span></time>
-<div class="event-info">
+</div>
+<svg class="shuttle" viewBox="0 0 220 40" width="220" height="40" aria-hidden="true"><path d="M2 20C40 2 180 2 218 20 180 38 40 38 2 20Z" fill="#8d4a20"/><path d="M8 19C46 5 174 5 212 19 174 12 46 12 8 19Z" fill="#c07a3e"/><path d="M58 12h104v16H58z" fill="#160A12"/><path d="M64 14h92v12H64z" fill="#F8F3EA"/></svg>
+</section>
+<section class="year" id="year">
+<div class="year-head">
+<h2 data-i18n="events.year_title">Праздники года</h2>
+<p data-i18n="events.year_text">К некоторым из этих дней музей готовит выставки. Программу подскажут по телефону.</p>
+</div>
+<div class="year-run"><div class="year-pin">
+<canvas class="ruler" aria-hidden="true"></canvas>
+<div class="bolt">
+<ol class="holidays">
+<li class="holiday hol-sada" data-hol="sada" data-from="01-30" data-to="01-30">
+<p class="holiday-next" data-i18n="events.next">Ближайший праздник</p>
+<h3 data-i18n="hol.sada">Сада</h3>
+<p class="holiday-date" data-i18n="hol.sada_d">30 января</p>
+<p class="holiday-text" data-i18n="hol.sada_x">Праздник огня посреди зимы.</p>
+</li>
+<li class="holiday hol-navruz" data-hol="navruz" data-from="03-21" data-to="03-24">
+<p class="holiday-next" data-i18n="events.next">Ближайший праздник</p>
+<h3 data-i18n="hol.navruz">Навруз</h3>
+<p class="holiday-date" data-i18n="hol.navruz_d">21–24 марта</p>
+<p class="holiday-text" data-i18n="hol.navruz_x">Новый год в дни весеннего равноденствия.</p>
+</li>
+<li class="holiday hol-museum" data-hol="museum" data-from="05-18" data-to="05-18">
+<p class="holiday-next" data-i18n="events.next">Ближайший праздник</p>
+<h3 data-i18n="hol.museum">День музеев</h3>
+<p class="holiday-date" data-i18n="hol.museum_d">18 мая</p>
+<p class="holiday-text" data-i18n="hol.museum_x">Международный праздник всех музеев.</p>
+</li>
+<li class="holiday hol-unity" data-hol="unity" data-from="06-27" data-to="06-27">
+<p class="holiday-next" data-i18n="events.next">Ближайший праздник</p>
+<h3 data-i18n="hol.unity">День национального единства</h3>
+<p class="holiday-date" data-i18n="hol.unity_d">27 июня</p>
+<p class="holiday-text" data-i18n="hol.unity_x">В 1997 году в этот день подписали мирное соглашение.</p>
+</li>
+<li class="holiday hol-indep" data-hol="indep" data-from="09-09" data-to="09-09">
+<p class="holiday-next" data-i18n="events.next">Ближайший праздник</p>
+<h3 data-i18n="hol.indep">День независимости</h3>
+<p class="holiday-date" data-i18n="hol.indep_d">9 сентября</p>
+<p class="holiday-text" data-i18n="hol.indep_x">Таджикистан независим с 1991 года.</p>
+</li>
+<li class="holiday hol-mehrgon" data-hol="mehrgon" data-from="10-sun3" data-to="10-sun3">
+<p class="holiday-next" data-i18n="events.next">Ближайший праздник</p>
+<h3 data-i18n="hol.mehrgon">Мехргон</h3>
+<p class="holiday-date" data-i18n="hol.mehrgon_d">третье воскресенье октября</p>
+<p class="holiday-text" data-i18n="hol.mehrgon_x">Праздник урожая и осени.</p>
+</li>
+<li class="holiday hol-const" data-hol="const" data-from="11-06" data-to="11-06">
+<p class="holiday-next" data-i18n="events.next">Ближайший праздник</p>
+<h3 data-i18n="hol.const">День Конституции</h3>
+<p class="holiday-date" data-i18n="hol.const_d">6 ноября</p>
+<p class="holiday-text" data-i18n="hol.const_x">Конституцию приняли в 1994 году.</p>
+</li>
+<li class="holiday hol-flag" data-hol="flag" data-from="11-24" data-to="11-24">
+<p class="holiday-next" data-i18n="events.next">Ближайший праздник</p>
+<h3 data-i18n="hol.flag">День флага</h3>
+<p class="holiday-date" data-i18n="hol.flag_d">24 ноября</p>
+<p class="holiday-text" data-i18n="hol.flag_x">Флаг утвердили в 1992 году.</p>
+</li>
+</ol>
+</div>
+<i class="rod" aria-hidden="true"></i>
+<div class="samples" role="group" aria-label="Выбрать праздник" data-i18n-aria="events.pick"></div>
+</div></div>
+</section>
+<section class="events-archive" id="eventsArchiveSection">
+<h2 data-i18n="events.archive">Уже прошло</h2>
+<div id="eventsArchive">
+<article class="event-item" data-date="2026-11-20">
+<time class="event-date-block" datetime="2026-11-20"><span class="day">20</span> <span class="month" data-i18n="events.of_november">ноября</span> <span class="time">10:00–14:00</span></time>
 <p class="event-tag" data-i18n="events.badge_workshop_txt">Мастер-класс</p>
-<h3 data-i18n="events.ev3_title">Мастер-класс по традиционной керамике</h3>
-<p data-i18n="events.ev3_text_long">Мастер-керамист Устод Файзулло проведёт занятие по традиционной худжандской керамике. Участники попробуют работу на гончарном круге и научатся наносить классические согдийские орнаменты.</p>
-</div>
-</article>
-<article class="event-item" data-date="2026-11-05">
-<time class="event-date-block" datetime="2026-11-05"><span class="day">5</span><span class="month" data-i18n="events.month_november">Ноябрь</span><span class="time">14:00–17:00</span></time>
-<div class="event-info">
-<p class="event-tag" data-i18n="events.badge_holiday_txt">Праздник</p>
-<h3 data-i18n="events.ev4_title">День открытых дверей</h3>
-<p data-i18n="events.ev4_text_long">Бесплатный вход для всех посетителей! Специальные экскурсии для школьников и студентов, квест «Тайны крепости» для детей 7–14 лет, концерт классической музыки в центральном зале.</p>
-</div>
+<h3 data-i18n="events.ev6_title">Мастер-класс по национальной вышивке сюзане</h3>
+<p class="event-text" data-i18n="events.ev6_text_long">Занятие мастерицы Бибигуль Юсуповой: основы таджикской вышивки и маленькое сюзане с узором «анор», то есть гранат.</p>
 </article>
 <article class="event-item" data-date="2026-11-12">
-<time class="event-date-block" datetime="2026-11-12"><span class="day">12</span><span class="month" data-i18n="events.month_november">Ноябрь</span><span class="time">15:00–17:00</span></time>
-<div class="event-info">
+<time class="event-date-block" datetime="2026-11-12"><span class="day">12</span> <span class="month" data-i18n="events.of_november">ноября</span> <span class="time">15:00–17:00</span></time>
 <p class="event-tag" data-i18n="events.badge_pres_txt">Презентация</p>
 <h3 data-i18n="events.ev5_title">Презентация книги «Тимурмалик: герой Согда»</h3>
-<p data-i18n="events.ev5_text_long">Презентация новой монографии профессора Фарходи Исмоилова, посвящённой легендарному защитнику Худжанда. Автограф-сессия и дискуссия с автором.</p>
-</div>
+<p class="event-text" data-i18n="events.ev5_text_long">Новая монография профессора Фарходи Исмоилова о защитнике Худжанда. Разговор с автором и автографы.</p>
 </article>
-<article class="event-item" data-date="2026-11-20">
-<time class="event-date-block" datetime="2026-11-20"><span class="day">20</span><span class="month" data-i18n="events.month_november">Ноябрь</span><span class="time">10:00–14:00</span></time>
-<div class="event-info">
+<article class="event-item" data-date="2026-11-05">
+<time class="event-date-block" datetime="2026-11-05"><span class="day">5</span> <span class="month" data-i18n="events.of_november">ноября</span> <span class="time">14:00–17:00</span></time>
+<p class="event-tag" data-i18n="events.badge_holiday_txt">Праздник</p>
+<h3 data-i18n="events.ev4_title">День открытых дверей</h3>
+<p class="event-text" data-i18n="events.ev4_text_long">Бесплатный вход, экскурсии для школьников и студентов, квест «Тайны крепости» для детей 7–14 лет и концерт классической музыки в центральном зале.</p>
+</article>
+<article class="event-item" data-date="2026-10-28">
+<time class="event-date-block" datetime="2026-10-28"><span class="day">28</span> <span class="month" data-i18n="events.of_october">октября</span> <span class="time">10:00–15:00</span></time>
 <p class="event-tag" data-i18n="events.badge_workshop_txt">Мастер-класс</p>
-<h3 data-i18n="events.ev6_title">Мастер-класс по национальной вышивке сюзане</h3>
-<p data-i18n="events.ev6_text_long">Мастерица Бибигуль Юсупова обучит основам знаменитой таджикской вышивки. Участники создадут миниатюрное сюзане с традиционным орнаментом «анор» (гранат).</p>
-</div>
+<h3 data-i18n="events.ev3_title">Мастер-класс по традиционной керамике</h3>
+<p class="event-text" data-i18n="events.ev3_text_long">Занятие керамиста Устода Файзулло по худжандской керамике: работа на гончарном круге и согдийские орнаменты.</p>
 </article>
-</div>
-<div class="empty-state" id="eventsEmpty" hidden>
-<h3 data-i18n="events.empty_title">Новых дат пока нет</h3>
-<p data-i18n="events.empty_text">Все объявленные события уже прошли. Ближайшую программу подскажут по телефону музея.</p>
-<a class="btn btn-primary" href="tel:+992342264218">+992 (34) 226-42-18</a>
-</div>
-</div>
-</section>
-<section class="events-list events-archive" id="eventsArchiveSection" hidden>
-<div class="container">
-<h2 class="section-title" data-i18n="events.archive">Прошедшие события</h2>
-<div id="eventsArchive"></div>
+<article class="event-item" data-date="2026-10-22">
+<time class="event-date-block" datetime="2026-10-22"><span class="day">22</span> <span class="month" data-i18n="events.of_october">октября</span> <span class="time">11:00–13:00</span></time>
+<p class="event-tag" data-i18n="events.badge_lecture_txt">Лекция</p>
+<h3 data-i18n="events.ev2_title">Лекция: «Согдийцы на Шёлковом пути»</h3>
+<p class="event-text" data-i18n="events.ev2_text_long">Доктор исторических наук Абдулло Раджабов о согдийских купцах I–VIII веков, их караванных дорогах и торговых поселениях от Китая до Средиземноморья.</p>
+</article>
+<article class="event-item" data-date="2026-10-15">
+<time class="event-date-block" datetime="2026-10-15"><span class="day">15</span> <span class="month" data-i18n="events.of_october">октября</span> <span class="time">10:00–16:00</span></time>
+<p class="event-tag" data-i18n="events.tag_expo">Выставка</p>
+<h3 data-i18n="events.ev1_title">Временная выставка «Золото Согда»</h3>
+<p class="event-text" data-i18n="events.ev1_text_long">Ювелирные изделия из раскопок в Согдийской области: серьги, браслеты и ритуальные сосуды кушанского времени.</p>
+</article>
 </div>
 </section>
 <section class="cta">
-<div class="container reveal">
-<h2 data-i18n="events.cta_title">Хотите прийти на событие?</h2>
-<p data-i18n="events.cta_text">Дату, время и условия участия уточните у музея — программа может измениться.</p>
-<div class="cta-buttons">
-<a class="btn btn-primary" data-i18n="events.cta_call" href="tel:+992342264218">Позвонить в музей</a>
-<a class="btn btn-ghost" data-i18n="events.cta_write" href="contacts.html#write">Написать</a>
+<div class="cta-in">
+<h2 data-i18n="events.cta_title">Хотите прийти на событие?</h2>
+<div class="cta-side">
+<p data-i18n="events.cta_text">Дату, время и условия уточните у музея: программа может измениться.</p>
+<p class="cta-tel"><a href="tel:+992342264218">+992 (34) 226-42-18</a></p>
+<p class="cta-do"><a class="btn btn-big btn-plain" href="tel:+992342264218" data-i18n="events.cta_call">Позвонить в музей</a>
+<a class="lnk" href="contacts.html#write" data-i18n="events.cta_write">Написать</a></p>
 </div>
 </div>
+<div class="fringe" aria-hidden="true"></div>
 </section>
+</div>
 </main>
-<footer class="footer">
-<div class="container">
+<footer class="footer" id="footer">
+<div class="footer-in">
 <div class="footer-grid">
 <div class="footer-about">
-<a class="logo" href="../index.html">
-<span class="logo-icon"><svg viewBox="0 0 48 48" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M6 44V17a3 3 0 0 1 6 0v3h3v-3a3 3 0 0 1 6 0v5h6v-5a3 3 0 0 1 6 0v3h3v-3a3 3 0 0 1 6 0v27H30v-8a6 6 0 0 0-12 0v8z"/><path d="M24 3c4 3 6 5.600 6 9h-12c0-3.400 2-6 6-9z"/></svg></span>
-<span class="logo-text">
 <strong data-i18n="logo.title">Музей Согдийской области</strong>
-<span data-i18n="logo.sub">Худжанд • Таджикистан</span>
-</span>
-</a>
-<p data-i18n="footer.desc">Старейший музей Таджикистана в стенах Худжандской крепости.</p>
+<p data-i18n="footer.desc">Один из старейших музеев Таджикистана в стенах Худжандской крепости.</p>
 </div>
 <div>
 <h2 data-i18n="footer.museum">Музей</h2>
 <ul class="footer-links">
 <li><a data-i18n="nav.expositions" href="expositions.html">Экспозиции</a></li>
 <li><a data-i18n="nav.history" href="history.html">История</a></li>
-<li><a data-i18n="nav.events" href="events.html">События</a></li>
+<li><a data-i18n="nav.events" href="events.html">Афиша</a></li>
 <li><a data-i18n="nav.gallery" href="gallery.html">Галерея</a></li>
 </ul>
 </div>
 <div>
 <h2 data-i18n="footer.visitors">Посетителям</h2>
 <ul class="footer-links">
-<li><a data-i18n="cta.btn_tickets" href="contacts.html#visit-info">Билеты и цены</a></li>
+<li><a data-i18n="cta.btn_tickets" href="contacts.html#visit-info">Билеты и цены</a></li>
 <li><a data-i18n="contacts.find_us_title" href="contacts.html#find-us">Как нас найти</a></li>
 <li><button type="button" data-open-audioguide data-i18n="common.audioguide_btn">Аудиогид</button></li>
 </ul>
@@ -205,26 +323,27 @@
 <div>
 <h2 data-i18n="footer.contacts">Контакты</h2>
 <ul class="footer-links">
-<li><span data-i18n="top.address">ул. Раджабовых, 55-59, Худжанд</span></li>
-<li><a href="tel:+992342264218">+992 (34) 226-42-18</a></li>
-<li><a href="mailto:info@muzey-sugd.tj">info@muzey-sugd.tj</a></li>
+<li><span data-i18n="top.address">ул. Раджабовых, <span class="nb">55-59</span>, Худжанд</span></li>
+<li><a class="nb" href="tel:+992342264218">+992 (34) 226-42-18</a></li>
+<li><a class="nb" href="mailto:info@muzey-sugd.tj">info@muzey-sugd.tj</a></li>
 </ul>
 </div>
 </div>
 <div class="footer-bottom">
-<p><span data-i18n="footer.disclaimer">Неофициальный культурно-образовательный портал. Исторические материалы и экспонаты представлены в некоммерческих просветительских целях.</span> <span data-i18n="ag.credit">Озвучка аудиогида «Эхо Худжанда» создана в ElevenLabs Studio.</span></p>
-<p><span data-i18n="footer.official_entity">Сайт учреждения ГУ «Историко-культурный комплекс «Крепость Худжанда»»:</span> <a href="http://www.qalai-khujand.tj/" rel="noopener noreferrer" target="_blank">www.qalai-khujand.tj</a>, <a href="tel:+992342265573">+992 (3422) 6-55-73</a></p>
+<p><span data-i18n="footer.disclaimer">Неофициальный образовательный сайт о музее и крепости. Тексты и снимки опубликованы в некоммерческих просветительских целях.</span> <span data-i18n="ag.credit">Озвучка аудиогида «Эхо Худжанда» создана в ElevenLabs Studio.</span></p>
+<p><span data-i18n="footer.official_entity">Сайт ГУ «Историко-культурный комплекс „Крепость Худжанда“»:</span> <a href="http://www.qalai-khujand.tj/" rel="noopener noreferrer" target="_blank">www.qalai-khujand.tj</a>, <a class="nb" href="tel:+992342265573">+992 (3422) 6-55-73</a></p>
 <p data-i18n="footer.copyright">© 2026 Исторический музей Согдийской области (Худжандская крепость)</p>
 </div>
 </div>
 </footer>
 <div class="floating-tools">
-<button type="button" class="back-to-top" id="backToTop" aria-label="Наверх" data-i18n-aria="a11y.top"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-<button type="button" id="audioToggle" aria-label="Фоновая музыка" data-i18n-aria="a11y.music" title="Фоновая музыка" data-i18n-title="a11y.music" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="mute-line" d="M4 4l16 16"/></svg></button>
+<button type="button" class="back-to-top" id="backToTop" aria-label="Наверх" data-i18n-aria="a11y.top"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button>
+<button type="button" id="audioToggle" aria-label="Фоновая музыка" data-i18n-aria="a11y.music" title="Фоновая музыка" data-i18n-title="a11y.music" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="mute-line" d="M4 4l16 16"/></svg></button>
 </div>
 <audio id="bgMusic" src="../audio/ambient.mp3" loop preload="none"></audio>
-<script defer src="../js/main.js?v=4.0"></script>
-<script defer src="../js/animations.js?v=4.0"></script>
-<script type="module" src="../js/app-enhancements.js?v=4.0"></script>
+<script defer src="../js/main.js?v=5.0"></script>
+<script defer src="../js/animations.js?v=5.0"></script>
+<script type="module" src="../js/app-enhancements.js?v=5.0"></script>
+<script type="module" src="../js/pages/events.js?v=5.0"></script>
 </body>
 </html>

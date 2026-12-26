@@ -47,7 +47,7 @@ The test architecture organizes all verification into four orthogonal tiers, ext
 │                        TIER 4: WORKLOAD & STRESS                       │
 │  - Static Code Payload Budget (HTML + CSS + JS <= 350 KB)              │
 │  - Offline Kiosk Media Storage Budget (images/ <= 15 MB)               │
-│  - Scroll-World Particle Budget (<= 60 phones, <= 150 desktop)         │
+│  - 3D Maquette Budget (<= 90k triangles, <= 45 batches per epoch)      │
 │  - 60 FPS GPU Compositor Rules (Only transform / opacity animated)     │
 │  - Webhook Replay Attack Protection (>300s timestamp expired)          │
 │  - Zero-Key Sandbox Fallback & Secret Key Leak Guard                   │
@@ -74,7 +74,7 @@ The test architecture organizes all verification into four orthogonal tiers, ext
 │                  TIER 1: FUNCTIONAL & CONTRACT TESTS                   │
 │  - Authentic Local WebP Media & Zero Unsplash References               │
 │  - Virtual Tour Complete Removal (<nav>, <footer>, sitemap.xml)       │
-│  - 3D Gold & Claymorphism Icons Class & Alt Attribute Contract         │
+│  - One Frame, Own Material per Page, Notes on Illustrations            │
 │  - Zero Flat Emojis in HTML Markup and JavaScript Translation Bundles  │
 │  - Ticket Modal (#ticketModal, #passStatus, KS-2026-XXXX, #printBtn)   │
 │  - Serverless API Schemas (/api/checkout, /api/verify-payment)         │
@@ -117,10 +117,10 @@ The test architecture organizes all verification into four orthogonal tiers, ext
 | 3 | Tour Promo Banner Elimination | M2 | Markup | 5 | 5 | 1 | 0 | PASS |
 | 4 | Navigation & Footer Tour Link Removal | M2 | Cleanup | 5 | 5 | 1 | 0 | PASS |
 | 5 | Sitemap Validation | M2 | SEO | 5 | 5 | 1 | 0 | PASS |
-| 6 | 3D Gold & Claymorphism Icons | M3 | Visual | 5 | 5 | 1 | 1 | PASS |
+| 6 | One Frame, Five Materials | v5 | Visual | 5 | 5 | 1 | 1 | PASS |
 | 7 | Decoupled i18n Icon Rendering | M3 | i18n | 5 | 5 | 1 | 0 | PASS |
-| 8 | 4-Epoch WebGL Scroll-World | M4 | 3D/GSAP | 5 | 5 | 1 | 1 | PASS |
-| 9 | Cinematic Video Scroll-World Flythrough | M4 | Media | 5 | 5 | 1 | 1 | PASS |
+| 8 | 4-Epoch 3D Maquette | v5 | 3D/WebGL 2 | 5 | 5 | 1 | 1 | PASS |
+| 9 | Model Files, Pictures, Stops | v5 | 3D/Media | 5 | 5 | 1 | 1 | PASS |
 | 10 | 60 FPS WebGL Performance Optimization | M4 | Perf | 5 | 5 | 1 | 1 | PASS |
 | 11 | GAN-Style Auto-Improve Engine | M5 | AI Tool | 5 | 5 | 1 | 1 | PASS |
 | 12 | Museum Rubric Text Optimization | M5 | Content | 5 | 5 | 1 | 0 | PASS |
@@ -154,7 +154,8 @@ tests/
 ├── test_playwright_checkout.py      # Playwright Chromium E2E browser test (1 test)
 ├── test_auto_improve.py             # GAN text & prompt optimizer suite (19 tests)
 ├── test_modernization_contracts.py  # PWA manifest, sw.js, and JSON i18n suite (4 tests)
-├── test_voices_and_flythrough.py    # Voiceover attribution & video scrub suite (6 tests)
+├── test_voices_and_flythrough.py    # Voices of the audio guide and the tour of the model (6 tests)
+├── world_budget.mjs                 # Counts triangles and batches of the four cities (used by Tier 2)
 ├── adversarial_scan.py              # Zero-emoji & asset integrity scanner
 ├── stress_auto_improve.py           # Multi-round auto-improve stress script
 └── stress_scroll_and_animations.py  # Passive listeners & zero-setInterval scanner
