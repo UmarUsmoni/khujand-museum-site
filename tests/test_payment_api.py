@@ -11,10 +11,12 @@ Endpoints Tested:
 
 import os
 import sys
+import re
 import json
 import time
 import hmac
 import hashlib
+import secrets
 import unittest
 import subprocess
 import tempfile
@@ -33,6 +35,15 @@ def next_open_day(days=10):
 
 
 BOOKING_DATE = next_open_day()
+
+# The values that stood in the code as a fallback until December 2026. They stay readable in the history of the public
+# repository, so nobody may trust them any more. They are put together here, so that no file contains them as a whole.
+LEAKED = {
+    "TICKET_SIGNING_SECRET": "-".join(("khujand", "fortress", "museum", "secret", "salt", "2026")),
+    "WEBHOOK_SECRET": "_".join(("whsec", "khujand", "museum", "mock", "webhook", "key", "9981")),
+}
+# Keys of this test run only. In env_vars None takes a variable away.
+TEST_KEYS = {name: secrets.token_hex(32) for name in LEAKED}
 
 # Shared JavaScript runner to invoke Vercel serverless functions in Node.js
 NODE_RUNNER_SCRIPT = r"""
@@ -127,13 +138,8 @@ def invoke_api(endpoint_filename: str, method: str = "POST", body=None, query=No
         "body": body
     }
 
-    env = os.environ.copy()
-    if env_vars:
-        for key, value in env_vars.items():
-            if value is None:
-                env.pop(key, None)
-            else:
-                env[key] = value
+    env = {**os.environ, **TEST_KEYS, **(env_vars or {})}
+    env = {name: value for name, value in env.items() if value is not None}
 
     proc = subprocess.run(
         ["node", "-e", NODE_RUNNER_SCRIPT, endpoint_path, json.dumps(payload, ensure_ascii=False)],
@@ -500,7 +506,7 @@ class TestVerifyPaymentAPI(unittest.TestCase):
 class TestWebhookAPI(unittest.TestCase):
     """Test /api/webhook.js for HMAC-SHA256 signature verification and replay prevention."""
 
-    SECRET = "test_only_webhook_secret_for_unit_tests"
+    SECRET = TEST_KEYS["WEBHOOK_SECRET"]
     WEBHOOK_ENV = {"WEBHOOK_SECRET": SECRET}
 
     def compute_signature(self, payload_dict: dict, secret: str = SECRET) -> str:
@@ -623,7 +629,7 @@ class TestWebhookAPI(unittest.TestCase):
         # Sign with a forged candidate secret (including former default secret)
         forged_sig = self.compute_signature(
             event_payload,
-            secret="whsec_khujand_museum_mock_webhook_key_9981"
+            secret=LEAKED["WEBHOOK_SECRET"]
         )
         headers = {
             "x-webhook-signature": forged_sig,
@@ -666,6 +672,132 @@ class TestWebhookAPI(unittest.TestCase):
         """GET /api/webhook.js returns HTTP 405 Method Not Allowed."""
         status, _, body = invoke_api("webhook.js", method="GET")
         self.assertEqual(status, 405)
+
+
+class TestNoFallbackKeys(unittest.TestCase):
+    """The repository is public: a key written in the code is known to everybody. Without its own key a function refuses."""
+
+    def ticket(self, key):
+        """The address of a ticket that is not stored on the server, signed with the given key."""
+        number, amount = "KS-2026-4321x", "5.00"
+        signature = hmac.new(key.encode(), f"{number}|{amount}|{BOOKING_DATE}".encode(), hashlib.sha256).hexdigest()
+        return {"bookingNumber": number, "amount": amount, "date": BOOKING_DATE, "signature": signature[:16].upper()}
+
+    def verify(self, key, setting):
+        return invoke_api("verify-payment.js", method="GET", query=self.ticket(key), env_vars={"TICKET_SIGNING_SECRET": setting})
+
+    def notify(self, key, setting):
+        event = {"event": "payment.succeeded", "orderId": "ord_no_fallback"}
+        signature = hmac.new(key.encode(), json.dumps(event, separators=(",", ":")).encode(), hashlib.sha256).hexdigest()
+        return invoke_api("webhook.js", method="POST", body=event, headers={"x-webhook-signature": signature}, env_vars={"WEBHOOK_SECRET": setting})
+
+    def buy(self, **env_vars):
+        order = {
+            "date": BOOKING_DATE, "slot": "09:00 - 11:00", "tickets": {"adult": 1},
+            "buyer": {"name": "Тест", "email": "test@example.tj", "phone": "+992921234567"},
+        }
+        return invoke_api("checkout.js", method="POST", body=order, env_vars=env_vars)
+
+    def test_own_key_confirms_a_ticket(self):
+        own = TEST_KEYS["TICKET_SIGNING_SECRET"]
+        status, _, body = self.verify(own, own)
+        self.assertEqual((status, body.get("valid")), (200, True))
+
+    def test_ticket_cannot_be_checked_without_a_key(self):
+        """A ticket signed with the value that everybody can read must not be confirmed."""
+        for setting in (None, "", "  ", LEAKED["TICKET_SIGNING_SECRET"]):
+            with self.subTest(setting=setting and "the leaked value" if setting and setting.strip() else repr(setting)):
+                status, _, body = self.verify(LEAKED["TICKET_SIGNING_SECRET"], setting)
+                self.assertEqual((status, body.get("valid")), (503, False))
+                self.assertEqual(body.get("error", {}).get("code"), "SIGNING_NOT_CONFIGURED")
+
+    def test_webhook_is_switched_off_without_a_key(self):
+        for setting in (None, "", "  ", LEAKED["WEBHOOK_SECRET"]):
+            with self.subTest(setting=setting and "the leaked value" if setting and setting.strip() else repr(setting)):
+                status, _, body = self.notify(LEAKED["WEBHOOK_SECRET"], setting)
+                self.assertEqual((status, body.get("received")), (503, False))
+                self.assertEqual(body.get("code"), "WEBHOOK_NOT_CONFIGURED")
+
+    def test_demo_ticket_needs_no_key(self):
+        """The demo of the site works without settings: the ticket gets a random code, which only the stored order confirms."""
+        status, _, order = self.buy(TICKET_SIGNING_SECRET=None)
+        self.assertEqual((status, order.get("status"), order.get("isSandbox")), (200, "PAID", True))
+        code, number = order["signature"], order["bookingNumber"]
+        self.assertRegex(code, r"^[0-9A-F]{16}$")
+        self.assertTrue(order["qrData"].endswith(code))
+        for text in (f"{number}|5.00|{BOOKING_DATE}", number):
+            known = hmac.new(LEAKED["TICKET_SIGNING_SECRET"].encode(), text.encode(), hashlib.sha256).hexdigest()[:16].upper()
+            self.assertNotEqual(code, known, "everybody could compute the code of this ticket")
+        for given, expected in ((code, (200, True)), ("0" * 16, (400, False))):
+            status, _, body = invoke_api("verify-payment.js", method="GET", query={"bookingNumber": number, "signature": given}, env_vars={"TICKET_SIGNING_SECRET": None})
+            self.assertEqual((status, body.get("valid")), expected)
+
+    def test_real_payments_refuse_without_a_key(self):
+        live = {"ALIF_API_KEY": "live-key-of-this-test", "FORCE_SANDBOX": None, "PAYMENT_MODE": None}
+        status, _, body = self.buy(**live, TICKET_SIGNING_SECRET=None)
+        self.assertEqual((status, body.get("success"), body.get("error", {}).get("code")), (503, False, "SIGNING_NOT_CONFIGURED"))
+        status, _, body = self.buy(**live)
+        self.assertEqual((status, body.get("isSandbox")), (200, False))
+
+    def test_words_of_the_language_are_not_orders(self):
+        """Every JavaScript object knows names like "constructor": none of them is an order that was sold."""
+        self.assertEqual(self.buy()[0], 200)  # from now on the server has a file with orders
+        for name in ("constructor", "__proto__", "toString"):
+            for field in ("bookingNumber", "orderId"):
+                for key in (None, TEST_KEYS["TICKET_SIGNING_SECRET"]):
+                    with self.subTest(name=name, field=field, key=bool(key)):
+                        status, _, body = invoke_api("verify-payment.js", method="GET", query={field: name}, env_vars={"TICKET_SIGNING_SECRET": key})
+                        self.assertEqual((status, body.get("valid")), (404, False))
+
+    def test_text_of_a_ticket_is_not_a_booking_number(self):
+        """The code of a cheap ticket must not confirm another sum and another day."""
+        own = TEST_KEYS["TICKET_SIGNING_SECRET"]
+        ticket = self.ticket(own)
+        text = "|".join((ticket["bookingNumber"], ticket["amount"], ticket["date"]))
+        query = {"bookingNumber": text, "signature": ticket["signature"], "amount": "999", "date": "2030-01-01"}
+        status, _, body = invoke_api("verify-payment.js", method="GET", query=query, env_vars={"TICKET_SIGNING_SECRET": own})
+        self.assertEqual((status, body.get("valid")), (400, False))
+
+    def test_notification_cannot_change_all_objects(self):
+        """A notification about an order named "__proto__" must not mark every object of the server as paid."""
+        self.assertEqual(self.buy()[0], 200)
+        script = r"""
+            const crypto = require('crypto'), body = '{"orderId":"__proto__"}';
+            const signature = crypto.createHmac('sha256', process.env.WEBHOOK_SECRET).update(body).digest('hex');
+            const res = { status(code) { this.code = code; return this; }, json() {}, setHeader() {} };
+            require(process.argv[1])({ method: 'POST', headers: { 'x-webhook-signature': signature }, body }, res)
+              .then(() => console.log(JSON.stringify([res.code, ({}).status || null])));
+        """
+        run = subprocess.run(["node", "-e", script, str(PROJECT_ROOT / "api" / "webhook.js")], capture_output=True, text=True, env={**os.environ, **TEST_KEYS}, timeout=15)
+        self.assertEqual(json.loads(run.stdout or "null"), [200, None], run.stderr)
+
+    def test_code_has_no_fallback_for_a_key(self):
+        """Functions read keys only through secret() and put nothing in the place of a missing one."""
+        forbidden = {
+            "a fallback after secret()": r"\bsecret\([^)]*\)\s*(?:\|\||\?\?)",
+            "a secret read without secret()": r"process\.env(?:\.|\[\s*['\"`])\w*_SECRET\b",
+            "a fallback for a key": r"process\.env(?:\.|\[\s*['\"`])\w*(?:SECRET|KEY|TOKEN|PASS)\w*(?:['\"`]\s*\])?\s*(?:\|\||\?\?)\s*(?!\()\S+",
+            "a key written in the code": r"createHmac\(\s*['\"`]\w+['\"`]\s*,\s*['\"`]",
+        }
+        for path in sorted((PROJECT_ROOT / "api").rglob("*.*js")):
+            for what, pattern in forbidden.items():
+                self.assertIsNone(re.search(pattern, path.read_text(encoding="utf-8")), f"{path.name}: {what}")
+
+    def test_example_of_the_settings_has_no_values_for_keys(self):
+        for line in (PROJECT_ROOT / ".env.example").read_text(encoding="utf-8").splitlines():
+            found = re.match(r"\s*(?:export\s+)?(\w*(?:SECRET|KEY|TOKEN|PASS)\w*)\s*=\s*(.*)", line)
+            if found:
+                self.assertEqual(found.group(2), "", f".env.example: {found.group(1)} must stay empty")
+
+    def test_no_file_contains_the_leaked_values(self):
+        kinds = {".js", ".mjs", ".py", ".md", ".html", ".json", ".css", ".txt", ".xml", ".bat", ".example"}
+        for path in PROJECT_ROOT.rglob("*"):
+            inside = path.relative_to(PROJECT_ROOT)
+            if path.suffix not in kinds or any(part.startswith(".") and part != ".env.example" for part in inside.parts) or not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            for name, value in LEAKED.items():
+                self.assertFalse(value in text, f"{inside} contains the old value of {name}")
 
 
 class TestSendTicketAPI(unittest.TestCase):

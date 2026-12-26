@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const secret = require('./_secret.js');
 
 // Tolerance for replay attacks: 300 seconds (5 minutes)
 const REPLAY_TOLERANCE_MS = 300 * 1000;
@@ -19,7 +20,7 @@ function updateOrderStatusInCache(orderIdOrBooking, status) {
     const cachePath = path.join(os.tmpdir(), 'khujand_museum_orders.json');
     if (fs.existsSync(cachePath)) {
       const orders = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
-      if (orders[orderIdOrBooking]) {
+      if (Object.hasOwn(orders, orderIdOrBooking)) {
         orders[orderIdOrBooking].status = status;
         orders[orderIdOrBooking].paidAt = new Date().toISOString();
         fs.writeFileSync(cachePath, JSON.stringify(orders, null, 2), 'utf8');
@@ -60,6 +61,16 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 405, {
       received: false,
       error: 'Only POST method is allowed for webhook notifications.'
+    });
+  }
+
+  // Without a key nobody can prove that a message comes from the payment service, so none is accepted
+  const webhookSecret = secret('WEBHOOK_SECRET');
+  if (!webhookSecret) {
+    return sendJson(res, 503, {
+      received: false,
+      code: 'WEBHOOK_NOT_CONFIGURED',
+      error: 'Webhook verification is not configured.'
     });
   }
 
@@ -138,17 +149,6 @@ module.exports = async function handler(req, res) {
       received: false,
       code: 'MISSING_SIGNATURE',
       error: 'Webhook signature header is required.'
-    });
-  }
-
-  const webhookSecret = typeof process.env.WEBHOOK_SECRET === 'string'
-    ? process.env.WEBHOOK_SECRET.trim()
-    : '';
-  if (!webhookSecret) {
-    return sendJson(res, 503, {
-      received: false,
-      code: 'WEBHOOK_NOT_CONFIGURED',
-      error: 'Webhook verification is not configured.'
     });
   }
 

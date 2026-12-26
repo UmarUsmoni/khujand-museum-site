@@ -1,0 +1,17 @@
+# Vercel serves every file of the repository that is not named here (checked by tests/test_published_files.py).
+
+# documents, local tools, archives
+/*.md
+/*.bat
+/*.zip
+/scripts
+/tests
+/tools
+
+# settings with keys, folders of assistants and test runs
+/.env*
+/.agents
+/.claude
+/.omo
+/.opencode
+/.pytest_cache
