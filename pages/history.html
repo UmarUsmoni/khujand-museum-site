@@ -2,11 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>История Худжанда и крепости — Исторический музей Согдийской области</title>
-<meta name="description" content="Летопись Худжандской крепости и Согда: от основания Александрии Эсхаты в 329 г. до н.э. и обороны Тимурмалика в 1220 г. до создания современного музейного комплекса в цитадели.">
+<meta name="description" content="Девять слоёв истории Худжандской крепости: от первых стен VI–V веков до н. э. и Александрии Эсхаты до обороны Тимурмалика в 1220 году, музея и восстановленных стен 2024 года.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="theme-color" content="#0e1a2f">
+<meta name="theme-color" content="#fffdf6">
 <link rel="canonical" href="https://khujand-museum.com/pages/history">
 <link rel="alternate" hreflang="x-default" href="https://khujand-museum.com/pages/history">
 <link rel="alternate" hreflang="ru" href="https://khujand-museum.com/pages/history">
@@ -15,15 +15,18 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Исторический музей Согдийской области">
 <meta property="og:title" content="История Худжанда и крепости — Исторический музей">
-<meta property="og:description" content="Летопись Худжандской крепости и Согда от древней Согдианы до наших дней.">
+<meta property="og:description" content="Девять слоёв истории Худжандской крепости: от первых стен VI–V веков до н. э. и Александрии Эсхаты до обороны Тимурмалика в 1220 году, музея и восстановленных стен 2024 года.">
 <meta property="og:url" content="https://khujand-museum.com/pages/history">
-<meta property="og:image" content="https://khujand-museum.com/images/fortress/museum-entrance-facade.webp">
+<meta property="og:image" content="https://khujand-museum.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="История Худжанда и крепости — Исторический музей">
-<meta name="twitter:description" content="Летопись Худжандской крепости и Согда от древней Согдианы до наших дней.">
-<meta name="twitter:image" content="https://khujand-museum.com/images/fortress/museum-entrance-facade.webp">
+<meta name="twitter:description" content="Девять слоёв истории Худжандской крепости: от первых стен VI–V веков до н. э. и Александрии Эсхаты до обороны Тимурмалика в 1220 году, музея и восстановленных стен 2024 года.">
+<meta name="twitter:image" content="https://khujand-museum.com/og.jpg">
 <link rel="icon" href="../favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
@@ -31,220 +34,283 @@
   html.className = 'js';
   try {
     var lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('museumLang');
-    if (lang && lang !== 'ru') { // hide the Russian text until the dictionary arrives, 1.5 s at most
+    if (lang === 'tg') lang = 'tj';
+    if (lang === 'tj' || lang === 'en') { // hide the Russian text until the dictionary arrives, 1.5 s at most; fetch it at once
       html.className += ' i18n-wait';
       setTimeout(function () { html.classList.remove('i18n-wait'); }, 1500);
+      var early = document.createElement('link');
+      early.rel = 'preload'; early.as = 'fetch'; early.crossOrigin = 'anonymous'; early.href = '../data/i18n/' + lang + '.json?v=5.0';
+      document.head.appendChild(early);
     }
   } catch (e) {}
 })(document.documentElement);
 </script>
-<link rel="stylesheet" href="../css/style.css?v=4.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&amp;family=Golos+Text:wght@400..700&amp;display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&amp;family=Golos+Text:wght@400..700&amp;display=swap"></noscript>
+<link rel="stylesheet" href="../css/style.css?v=5.0">
+<link rel="stylesheet" href="../css/history.css?v=5.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,VOLM,wght@0,0,400;0,0,600;100,100,900&amp;display=swap" media="print" fetchpriority="high" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,VOLM,wght@0,0,400;0,0,600;100,100,900&amp;display=swap"></noscript>
+<link rel="modulepreload" href="../js/painted.js?v=5.0">
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Главная",
+   "item": "https://khujand-museum.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "История",
+   "item": "https://khujand-museum.com/pages/history"
+  }
+ ]
+}
+</script>
 </head>
 <body data-page="history">
-<a class="skip-link" href="#main-content" data-i18n="a11y.skip">Перейти к содержимому</a>
-<div class="top-bar">
-<div class="container">
-<div class="top-bar-left">
-<span class="open-status" id="openStatus" role="status"></span>
-<span data-i18n="top.address">ул. Раджабовых, 55-59, Худжанд</span>
-</div>
-<div class="top-bar-right">
-<a href="tel:+992342264218"><span data-i18n="top.phone">+992 (34) 226-42-18</span></a>
-<a href="mailto:info@muzey-sugd.tj"><span data-i18n="top.email">info@muzey-sugd.tj</span></a>
-</div>
-</div>
-</div>
+<a class="skip-link" href="#main-content" data-i18n="a11y.skip">Перейти к содержимому</a>
 <header class="header" id="header">
-<div class="container">
 <a class="logo" href="../index.html">
-<span class="logo-icon"><svg viewBox="0 0 48 48" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M6 44V17a3 3 0 0 1 6 0v3h3v-3a3 3 0 0 1 6 0v5h6v-5a3 3 0 0 1 6 0v3h3v-3a3 3 0 0 1 6 0v27H30v-8a6 6 0 0 0-12 0v8z"/><path d="M24 3c4 3 6 5.600 6 9h-12c0-3.400 2-6 6-9z"/></svg></span>
-<span class="logo-text">
-<strong data-i18n="logo.title">Музей Согдийской области</strong>
-<span data-i18n="logo.sub">Худжанд • Таджикистан</span>
-</span>
+<span class="logo-icon"><svg viewBox="0 0 48 48" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M3 44l2-27V9h4v4h3V9h4v4h1v5h2v-4h3v4h4v-4h3v4h2v-5h1V9h4v4h3V9h4v8l2 27H30V33a6 6 0 0 0-12 0v11z"/></svg></span>
+<span class="logo-text"><strong data-i18n="logo.title">Музей Согдийской области</strong><span data-i18n="logo.sub">Худжанд • Таджикистан</span></span>
 </a>
 <nav class="nav-links" id="navLinks" aria-label="Основная навигация" data-i18n-aria="a11y.nav">
 <a data-i18n="nav.home" href="../index.html">Главная</a>
 <a data-i18n="nav.expositions" href="expositions.html">Экспозиции</a>
 <a class="active" aria-current="page" data-i18n="nav.history" href="history.html">История</a>
-<a data-i18n="nav.events" href="events.html">События</a>
+<a data-i18n="nav.events" href="events.html">Афиша</a>
 <a data-i18n="nav.gallery" href="gallery.html">Галерея</a>
-<a data-i18n="nav.contacts" href="contacts.html">Контакты</a>
-<a class="btn btn-primary nav-ticket" href="contacts.html#visit-info"><span data-i18n="nav.tickets">Билеты</span></a>
+<a data-i18n="nav.contacts" href="contacts.html">Визит</a>
+</nav>
 <div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-aria="a11y.lang">
 <button type="button" class="active" data-lang="ru" aria-pressed="true" lang="ru">РУ</button>
 <button type="button" data-lang="tj" aria-pressed="false" lang="tg">ТҶ</button>
 <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
 </div>
-</nav>
-<button type="button" class="hamburger" id="hamburger" aria-label="Меню" data-i18n-aria="a11y.menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
-</div>
+<a class="btn nav-ticket" href="contacts.html#visit-info" data-i18n="nav.tickets">Билеты</a>
+<button type="button" class="hamburger" id="hamburger" aria-expanded="false" aria-controls="navLinks"><span class="when-closed" data-i18n="a11y.menu">Меню</span><span class="when-open" data-i18n="a11y.close">Закрыть</span></button>
+<noscript><a class="hamburger" href="#footer">Меню</a></noscript>
+<div class="sun" id="sun"><i></i><span class="sun-label" aria-hidden="true"></span><span class="open-status" id="openStatus" role="status"></span></div>
 </header>
 <main id="main-content" tabindex="-1">
-<section class="page-hero">
-<img src="../images/fortress/citadel-gates-800.webp" srcset="../images/fortress/citadel-gates-480.webp 480w, ../images/fortress/citadel-gates-800.webp 800w, ../images/fortress/citadel-gates.webp 1264w" sizes="100vw" alt="" width="1264" height="848" fetchpriority="high" decoding="async" class="page-hero-media">
-<div class="container">
-<nav class="breadcrumbs" aria-label="Навигационная цепочка" data-i18n-aria="a11y.crumbs"><a data-i18n="nav.home" href="../index.html">Главная</a> <span aria-hidden="true">/</span> <span data-i18n="nav.history" aria-current="page">История</span></nav>
-<h1 data-i18n="page.hist_title">История Худжанда и музея</h1>
-<p data-i18n="page.hist_sub">От Александрии Эсхаты до наших дней — 2 500 лет непрерывной истории</p>
+<div class="trench" id="trench">
+<canvas class="earth" aria-hidden="true"></canvas>
+<div class="rod" aria-hidden="true"></div>
+<section class="page-head">
+<div class="sky">
+<nav class="breadcrumbs" aria-label="Навигационная цепочка" data-i18n-aria="a11y.crumbs"><a data-i18n="nav.home" href="../index.html">Главная</a> <span aria-hidden="true">/</span> <span aria-current="page" data-i18n="nav.history">История</span></nav>
+<p class="lead" data-i18n="page.hist_sub">Стены, осады, раскопки и музей, который о них рассказывает.</p>
+<svg class="scope" viewBox="0 0 220 300" aria-hidden="true"><g class="legs"><path d="M110 118 44 296M110 118 176 296M110 118 116 292"/><path d="M80 214 142 214" class="thin"/></g><path d="M88 108h44v14H88z"/><g class="eye"><path d="M96 78h28v32H96z"/><path d="M46 62h112l10-7v38l-10-7H46z"/><path d="M30 66h18v16H30zM84 46h52v10H84z"/><path class="glint" d="M165 60v28"/></g></svg>
+<svg class="flock" viewBox="0 0 300 90" aria-hidden="true"><path d="M20 40q14-15 24 0 10-15 24 0"/><path d="M96 18q11-12 19 0 8-12 19 0"/><path d="M170 52q12-13 21 0 9-13 21 0"/><path d="M236 28q9-10 16 0 7-10 16 0"/></svg>
 </div>
 </section>
-<section class="about">
-<div class="container about-grid">
-<div class="about-content reveal">
-<h2 class="section-title" data-i18n="hist.sec1_title">Александрия Эсхата — город на краю мира</h2>
-<p class="about-text" data-i18n="hist.alex_p1_alt">В 329 году до нашей эры Александр Македонский, преследуя скифские племена до берегов реки Яксарт (Сырдарья), основал здесь крепость и город, названный Александрия Эсхата — «Александрия Крайняя». Это был самый восточный город империи Александра, форпост эллинистической цивилизации на границе со степным миром.</p>
-<p class="about-text" data-i18n="hist.alex_p2_alt">Город стратегически контролировал переправу через Сырдарью и служил центром торговли между оседлым ираноязычным населением Согдианы и кочевыми племенами. Впоследствии город вырос в один из крупнейших торговых узлов Великого Шёлкового пути.</p>
-</div>
-<div class="about-images reveal">
-<img src="../images/fortress/syr-darya-panorama-800.webp" srcset="../images/fortress/syr-darya-panorama-480.webp 480w, ../images/fortress/syr-darya-panorama-800.webp 800w, ../images/fortress/syr-darya-panorama.webp 1264w" sizes="(max-width: 1024px) 92vw, 44vw" alt="Панорама Сырдарьи" data-i18n-alt="gal.item5_title" width="1264" height="848" loading="lazy" decoding="async" class="about-img-main">
-<img src="../images/exhibits/fortress-scale-model-800.webp" srcset="../images/exhibits/fortress-scale-model-480.webp 480w, ../images/exhibits/fortress-scale-model-800.webp 800w, ../images/exhibits/fortress-scale-model.webp 1264w" sizes="(max-width: 1024px) 50vw, 24vw" alt="Цитадель древнего Худжанда" data-i18n-alt="hall.3.t" width="1264" height="848" loading="lazy" decoding="async" class="about-img-secondary">
+<section class="hist-intro" data-earth="turf">
+<h1 class="find word" data-find="l-brick"><span data-i18n="page.hist_title">История</span></h1>
+<div class="about">
+<h2 data-paint="chalk" data-i18n="hist.sec1_title">Город на краю мира</h2>
+<div class="plate">
+<p data-i18n="hist.alex_p1_alt">В 329 году до н. э. войско Александра Македонского вышло к реке Яксарт, нынешней Сырдарье. На краю степи он заложил город и назвал его Александрией Эсхатой, то есть Крайней.</p>
+<p data-i18n="hist.alex_p2_alt">Стену подняли меньше чем за три недели: Арриан пишет о 20 днях, Юстин о 17. Этот город обычно отождествляют с Худжандом, хотя прямого доказательства археологи пока не нашли.</p>
 </div>
 </div>
 </section>
-<section class="timeline-section">
-<div class="container">
-<div class="section-head reveal">
-<h2 class="section-title" data-i18n="hist.sec2_title">Ключевые вехи истории</h2>
+<section class="layers" id="layers">
+<div class="layers-head" data-earth="turf">
+<h2 data-paint="chalk" data-i18n="hist.sec2_title">Слой за слоем</h2>
+<div class="board">
+<p data-i18n="hist.sec2_sub">Девять дат, от верхнего слоя к самому глубокому.</p>
+<p data-i18n="histx.scheme">Разрез и находки нарисованы условно: это не чертёж раскопа.</p>
 </div>
-<div class="chips">
-<button type="button" class="chip timeline-era-btn active" data-epoch="all" data-i18n="hist.filter_all" aria-pressed="true">Все эпохи</button>
-<button type="button" class="chip timeline-era-btn" data-epoch="ancient" data-i18n="hist.filter_ancient" aria-pressed="false">Античность (VI–V вв. до н.э.)</button>
-<button type="button" class="chip timeline-era-btn" data-epoch="alexander" data-i18n="hist.filter_alexander" aria-pressed="false">Александр Македонский (329 г. до н.э.)</button>
-<button type="button" class="chip timeline-era-btn" data-epoch="silkroad" data-i18n="hist.filter_silkroad" aria-pressed="false">Шёлковый путь (VIII–XII вв.)</button>
-<button type="button" class="chip timeline-era-btn" data-epoch="temurmalik" data-i18n="hist.filter_temurmalik" aria-pressed="false">Оборона Тимурмалика (1220 г.)</button>
-<button type="button" class="chip timeline-era-btn" data-epoch="modern" data-i18n="hist.filter_modern" aria-pressed="false">Музейный комплекс (1931–2006 гг.)</button>
 </div>
+<nav class="staff" aria-label="Слои по глубине" data-i18n-aria="histx.staff">
+<div class="reel">
+<a class="s-all" href="#layers" data-epoch="all"><span data-i18n="hist.filter_all">Все слои</span></a>
+<a class="s-modern" href="#layer-2024" data-epoch="modern"><span data-i18n="hist.filter_modern">От 1866 года до наших дней</span><b aria-hidden="true">1866–2024</b></a>
+<a class="s-temurmalik" href="#layer-1220" data-epoch="temurmalik"><span data-i18n="hist.filter_temurmalik">1220 год</span></a>
+<a class="s-silkroad" href="#layer-900" data-epoch="silkroad"><span data-i18n="hist.filter_silkroad">Шёлковый путь</span></a>
+<a class="s-alexander" href="#layer-329" data-epoch="alexander"><span data-i18n="hist.filter_alexander">Александр</span></a>
+<a class="s-ancient" href="#layer-first" data-epoch="ancient"><span data-i18n="hist.filter_ancient">Древность</span></a>
+<i aria-hidden="true"></i>
+</div>
+</nav>
 <ol class="timeline">
-<li class="timeline-item reveal" data-epoch="ancient">
-<p class="timeline-date" data-i18n="hist.time1_era">VI — V вв. до н.э.</p>
-<div class="timeline-card">
-<h3 data-i18n="hist.time1_title">Древнейшие укрепления</h3>
-<p data-i18n="hist.time1_desc_alt">Первые фортификационные сооружения на месте цитадели. Поселение входит в культурную зону согдийской цивилизации.</p>
+<li class="timeline-item l-2024" id="layer-2024" data-epoch="modern" data-earth="bond">
+<b class="year" aria-hidden="true" style="--ratio:3.4" data-find="l-tile">2024</b>
+<div class="find f-domes" data-find="domes"></div>
+<div class="plate">
+<p class="timeline-date" data-i18n="hist.t2024_era">2024 год</p>
+<h3 data-i18n="hist.t2024_title">Крепость открывают целиком</h3>
+<p data-i18n="hist.t2024_desc">11 апреля открывают восстановленные стены и ворота, выставочное здание с семью куполами и квартал, построенный по образцу старых домов Худжанда.</p>
 <details class="timeline-extra-info">
-<summary data-i18n="hist.btn_details">Ключевой артефакт</summary>
-<p data-i18n="hist.a1">Зороастрийские терракотовые оссуарии и расписная керамика с геометрическим орнаментом. Раскопки академика Н. Негматова.</p>
+<summary data-i18n="hist.btn_details">Что об этом напоминает</summary>
+<p data-i18n="hist.a9">Дворы гончаров, плотников, ткачей и ковровщиков в старой махалле.</p>
+</details>
+<a class="lnk" href="../index.html?look=modern.domes#scroll-world" data-i18n="hist.see3d">Посмотреть этот слой на макете</a>
+</div>
+</li>
+<li class="timeline-item l-2006" id="layer-2006" data-epoch="modern" data-earth="cast">
+<b class="year" aria-hidden="true" style="--ratio:3.4" data-find="l-metal">2006</b>
+<div class="find f-paper" data-find="paper"><i role="img" aria-label="Надпись над входом" data-i18n-aria="g.inscr"></i><button type="button" class="hint" data-i18n="histx.wipe">Смахните землю рукой</button></div>
+<div class="plate">
+<p class="timeline-date" data-i18n="hist.time5_era">2006 год</p>
+<h3 data-i18n="hist.time5_title">Новое здание</h3>
+<p data-i18n="hist.time5_desc_alt">23 августа открывают здание исторического музея. Снаружи оно похоже на старинное укрепление, а часть залов спрятана под землёй.</p>
+<details class="timeline-extra-info">
+<summary data-i18n="hist.btn_details">Что об этом напоминает</summary>
+<p data-i18n="hist.a6">Комната худжандского дома XIX века, перенесённая в музей целиком.</p>
+</details>
+<a class="lnk" href="../index.html?look=modern.museum#scroll-world" data-i18n="hist.see3d">Посмотреть этот слой на макете</a>
+</div>
+</li>
+<li class="timeline-item l-1986" id="layer-1986" data-epoch="modern" data-earth="beaten">
+<b class="year" aria-hidden="true" style="--ratio:3.4" data-paint="chalk">1986</b>
+<svg class="strings" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M-2 26 102 22M-2 77 102 80M21-2 19 102M79-2 81 102"/></svg><figure class="print print-dig"><img src="../images/fortress/archaeological-dig-800.webp" srcset="../images/fortress/archaeological-dig-480.webp 480w, ../images/fortress/archaeological-dig-800.webp 800w, ../images/fortress/archaeological-dig.webp 1280w" sizes="(max-width: 820px) 70vw, 28vw" alt="Археологические раскопки" data-i18n-alt="gal.item12_title" width="1280" height="826" loading="lazy" decoding="async"></figure><div class="find f-tools" data-find="tools"></div>
+<div class="plate">
+<p class="timeline-date" data-i18n="hist.t1986_era">1986 год</p>
+<h3 data-i18n="hist.t1986_title">Городу 2500 лет</h3>
+<p data-i18n="hist.t1986_desc">29 ноября, в дни юбилея Худжанда, открывают Музей археологии и фортификации. Сейчас он занимает часть восточной стены, восстановленную в 1999 году.</p>
+<details class="timeline-extra-info">
+<summary data-i18n="hist.btn_details">Что об этом напоминает</summary>
+<p data-i18n="hist.a8">Сакский шлем: каталог Кунсткамеры называет его среди шедевров этого музея.</p>
 </details>
 </div>
 </li>
-<li class="timeline-item reveal" data-epoch="alexander">
-<p class="timeline-date" data-i18n="hist.time2_era">329 г. до н.э.</p>
-<div class="timeline-card">
-<h3 data-i18n="hist.time2_title">Александрия Эсхата</h3>
-<p data-i18n="hist.time2_desc_alt">Александр Великий закладывает город-крепость. Строятся мощные сырцовые стены периметром более 6 километров.</p>
+<li class="timeline-item l-1926" id="layer-1926" data-epoch="modern" data-earth="brick">
+<b class="year" aria-hidden="true" style="--ratio:3.4" data-find="l-wood">1926</b>
+<div class="find f-chest" data-find="chest"></div><div class="find f-beads" data-find="beads"></div><div class="find f-comb" data-find="comb"></div>
+<div class="plate">
+<p class="timeline-date" data-i18n="hist.time4_era">1926 и 1931 годы</p>
+<h3 data-i18n="hist.time4_title">Музей Ходжи Антики</h3>
+<p data-i18n="hist.time4_desc_alt">Музей ведёт историю с 1926 года, а решение о его создании приняли в 1931-м. Основой стало собрание Мирзоходжи Собирова, которого звали Ходжи Антика.</p>
 <details class="timeline-extra-info">
-<summary data-i18n="hist.btn_details">Ключевой артефакт</summary>
-<p data-i18n="hist.a2">Монеты Греко-Бактрийского царства, эллинистические амфоры и фрагменты мозаик.</p>
+<summary data-i18n="hist.btn_details">Что об этом напоминает</summary>
+<p data-i18n="hist.a5">Вещи, которые он собрал от Самарканда до Казани и завещал государству.</p>
 </details>
 </div>
 </li>
-<li class="timeline-item reveal" data-epoch="silkroad">
-<p class="timeline-date" data-i18n="hist.silk_date">VIII–XII вв.</p>
-<div class="timeline-card">
-<h3 data-i18n="hist.silk_title">Расцвет на Шёлковом пути</h3>
-<p data-i18n="hist.silk_desc">Город становится крупным торговым и научным центром при Саманидах. Растут шёлкоткачество и чеканка монет.</p>
+<li class="timeline-item l-1866" id="layer-1866" data-epoch="modern" data-earth="loess">
+<b class="year" aria-hidden="true" style="--ratio:3.4" data-find="l-ganch">1866</b>
+<div class="find f-ganch" data-find="ganch"></div>
+<div class="plate">
+<p class="timeline-date" data-i18n="hist.t1866_era">1866 год</p>
+<h3 data-i18n="hist.t1866_title">Крепость занимает гарнизон</h3>
+<p data-i18n="hist.t1866_desc">Русские войска берут Худжанд. После этого в крепости размещаются военные. Последние части уходят только в 2010-х годах.</p>
 <details class="timeline-extra-info">
-<summary data-i18n="hist.btn_details">Ключевой артефакт</summary>
-<p data-i18n="hist.a3">Серебряные дирхемы Саманидов, караванные грамоты и образцы раннего худжандского шёлка.</p>
+<summary data-i18n="hist.btn_details">Что об этом напоминает</summary>
+<p data-i18n="hist.a7">Холм Арк с остатками дворца правителей Худжанда середины XIX века.</p>
 </details>
 </div>
 </li>
-<li class="timeline-item reveal" data-epoch="temurmalik">
-<p class="timeline-date" data-i18n="hist.time3_era">1219–1220 гг.</p>
-<div class="timeline-card">
+<li class="timeline-item l-1220" id="layer-1220" data-epoch="temurmalik" data-earth="fire">
+<b class="year" aria-hidden="true" style="--ratio:3.4" data-paint="ember">1220</b>
+<div class="beam" data-beam></div><div class="find f-arrows" data-find="arrows"></div><figure class="print print-statue"><img src="../images/official/museum-5-800.webp" alt="Статуя Тимурмалика" data-i18n-alt="g.statue" width="800" height="537" loading="lazy" decoding="async"></figure>
+<div class="plate">
+<p class="timeline-date" data-i18n="hist.time3_era">1220 год</p>
 <h3 data-i18n="hist.time3_title">Оборона Тимурмалика</h3>
-<p data-i18n="hist.time3_desc_alt">Героическая защита Худжанда от войск Чингисхана. Легендарный подвиг защитников на речных судах.</p>
+<p data-i18n="hist.time3_desc_alt">Тимурмалик с тысячей воинов держится в крепости посреди реки. Ночью, при факелах, отряд уходит вниз по Сырдарье на семидесяти лодках.</p>
 <details class="timeline-extra-info">
-<summary data-i18n="hist.btn_details">Ключевой артефакт</summary>
-<p data-i18n="hist.a4">Бронзовая скульптура Тимурмалика (3,5 м), кольчуги, наконечники стрел и ядра осадных машин.</p>
+<summary data-i18n="hist.btn_details">Что об этом напоминает</summary>
+<p data-i18n="hist.a4">Бронзовая статуя высотой 3,5 метра и весом 4 тонны, скульптор Давронджон Рахматов.</p>
+</details>
+<a class="lnk" href="../index.html?look=timur#scroll-world" data-i18n="hist.see3d">Посмотреть этот слой на макете</a>
+</div>
+</li>
+<li class="timeline-item l-900" id="layer-900" data-epoch="silkroad" data-earth="glaze">
+<b class="year" aria-hidden="true" style="--ratio:1.05" data-find="l-glaze">X</b>
+<div class="find f-dish" data-find="dish"></div><div class="find f-coins" data-find="coins"><small class="tag" data-i18n="pic.illustration">Иллюстрация</small></div>
+<div class="plate">
+<p class="timeline-date" data-i18n="hist.silk_date">X век</p>
+<h3 data-i18n="hist.silk_title">Город садов и виноградников</h3>
+<p data-i18n="hist.silk_desc">Географ Ибн Хаукаль описывает в Худжанде цитадель с тюрьмой, соборную мечеть и дворец правителя на площади.</p>
+<details class="timeline-extra-info">
+<summary data-i18n="hist.btn_details">Что об этом напоминает</summary>
+<p data-i18n="hist.a3">Монеты, стекло и глазурованная посуда в витринах музея.</p>
 </details>
 </div>
 </li>
-<li class="timeline-item reveal" data-epoch="modern">
-<p class="timeline-date" data-i18n="hist.time4_era">1931 год</p>
-<div class="timeline-card">
-<h3 data-i18n="hist.time4_title">Основание музея</h3>
-<p data-i18n="hist.time4_desc_alt">Открытие первого краеведческого музея Худжанда, положившего начало научному изучению древностей региона.</p>
+<li class="timeline-item l-329" id="layer-329" data-epoch="alexander" data-earth="clay">
+<b class="year" aria-hidden="true" style="--ratio:2.5" data-find="l-mosaic">329</b>
+<div class="find f-mosaic" data-find="mosaic"><small class="tag" data-i18n="pic.illustration">Иллюстрация</small></div>
+<div class="plate">
+<p class="timeline-date" data-i18n="hist.time2_era">329 год до н. э.</p>
+<h3 data-i18n="hist.time2_title">Александрия Эсхата</h3>
+<p data-i18n="hist.time2_desc_alt">Александр закладывает город на Яксарте. Курций пишет о стене в 60 стадиев, около 11 километров, но раскопки этого не подтвердили.</p>
 <details class="timeline-extra-info">
-<summary data-i18n="hist.btn_details">Ключевой артефакт</summary>
-<p data-i18n="hist.a5">Первые инвентарные книги 1931 года и зарисовки ремесленных кварталов старого города.</p>
+<summary data-i18n="hist.btn_details">Что об этом напоминает</summary>
+<p data-i18n="hist.a2">Мозаики Зала эллинизма: жизнь Александра в цветном мраморе.</p>
 </details>
+<a class="lnk" href="../index.html?look=alexandria#scroll-world" data-i18n="hist.see3d">Посмотреть этот слой на макете</a>
 </div>
 </li>
-<li class="timeline-item reveal" data-epoch="modern">
-<p class="timeline-date" data-i18n="hist.time5_era">2006 год</p>
-<div class="timeline-card">
-<h3 data-i18n="hist.time5_title">Новое здание музея</h3>
-<p data-i18n="hist.time5_desc_alt">Торжественное открытие современного комплекса с семью куполами на территории возрождённой крепости.</p>
+<li class="timeline-item l-first" id="layer-first" data-epoch="ancient" data-earth="mud">
+<b class="year" aria-hidden="true" style="--ratio:3.6" data-find="l-clay">VI–V</b>
+<div class="find f-khum" data-find="khum"><small class="tag" data-i18n="pic.illustration">Иллюстрация</small></div>
+<div class="plate">
+<p class="timeline-date" data-i18n="hist.time1_era">VI–V вв. до н. э.</p>
+<h3 data-i18n="hist.time1_title">Первые стены</h3>
+<p data-i18n="hist.time1_desc_alt">Сначала поселение окружает земляной вал, позже город встаёт за стеной из сырцового кирпича и битой глины. Самые ранние слои археологи датируют VIII–V веками до н. э.</p>
 <details class="timeline-extra-info">
-<summary data-i18n="hist.btn_details">Ключевой артефакт</summary>
-<p data-i18n="hist.a6">Архитектурный проект здания с семью куполами и новая экспозиция фондов.</p>
+<summary data-i18n="hist.btn_details">Что об этом напоминает</summary>
+<p data-i18n="hist.a1">Отрезок стены V–IV веков до н. э., который в 1976 году раскопала археолог Т. В. Беляева, и огромные глиняные сосуды.</p>
 </details>
+<a class="lnk" href="../index.html?look=sogdiana#scroll-world" data-i18n="hist.see3d">Посмотреть этот слой на макете</a>
 </div>
 </li>
 </ol>
-</div>
 </section>
-<section class="highlight">
-<div class="container highlight-grid">
-<div class="highlight-image highlight-portrait reveal">
-<img src="../images/highlights/orientalist-scholars-800.webp" srcset="../images/highlights/orientalist-scholars-480.webp 480w, ../images/highlights/orientalist-scholars-800.webp 800w, ../images/highlights/orientalist-scholars.webp 1484w" sizes="(max-width: 1024px) 92vw, 40vw" alt="Учёные, открывшие историю Худжанда" data-i18n-alt="hist.sec3_title" width="1484" height="2248" loading="lazy" decoding="async">
-</div>
-<div class="highlight-content reveal">
-<h2 class="section-title" data-i18n="hist.sec3_title">Учёные, открывшие историю Худжанда</h2>
-<p data-i18n="hist.scholars_desc_alt">Изучение древностей Худжанда и Согдийской области неразрывно связано с именами выдающихся учёных — востоковедов, археологов и историков.</p>
-<ul class="highlight-list">
-<li><strong data-i18n="hist.scholar1_name">А. Л. Кун</strong> <span data-i18n="hist.s1">первые научные описания памятников Худжанда (1870-е гг.)</span></li>
-<li><strong data-i18n="hist.scholar2_name">В. В. Бартольд</strong> <span data-i18n="hist.s2">фундаментальные труды по истории Средней Азии</span></li>
-<li><strong data-i18n="hist.scholar3_name">М. Е. Массон</strong> <span data-i18n="hist.s3">археологические раскопки крепости и городища</span></li>
-<li><strong data-i18n="hist.scholar4_name">Н. Н. Негматов</strong> <span data-i18n="hist.s4">многолетние раскопки худжандской цитадели</span></li>
-<li><strong data-i18n="hist.scholar5_name">У. П. Пулатов</strong> <span data-i18n="hist.s5">исследования фортификационных сооружений</span></li>
+<section class="scholars" data-earth="pebble">
+<h2 data-paint="chalk" data-i18n="hist.sec3_title">Кто читал эти слои</h2>
+<div class="board"><p data-i18n="hist.scholars_desc_alt">Востоковеды, археологи и историки, которые изучали древности Худжанда и области.</p></div>
+<ul class="line">
+<li><div class="name"><strong data-i18n="hist.scholar1_name">А. Л. Кун</strong> <span data-i18n="hist.s1">описания и фотографии древностей Худжанда (1870-е гг.)</span></div></li>
+<li><div class="name"><strong data-i18n="hist.scholar2_name">В. В. Бартольд</strong> <span data-i18n="hist.s2">фундаментальные труды по истории Средней Азии</span></div></li>
+<li><div class="name"><strong data-i18n="hist.scholar3_name">М. Е. Массон</strong> <span data-i18n="hist.s3">изучение древнего Худжанда</span></div></li>
+<li><div class="name"><strong data-i18n="hist.scholar4_name">Н. Н. Негматов</strong> <span data-i18n="hist.s4">многолетние раскопки худжандской цитадели</span></div></li>
+<li><div class="name"><strong data-i18n="hist.scholar5_name">У. П. Пулатов</strong> <span data-i18n="hist.s5">раскопки в области с 1960-х годов</span></div></li>
+<li><div class="name"><strong data-i18n="hist.scholar6_name">Т. В. Беляева</strong> <span data-i18n="hist.s6">раскоп 33 и древняя стена у северного края крепости (1976)</span></div></li>
 </ul>
+</section>
+<section class="climb">
+<div class="climb-pin">
+<div class="cta">
+<h2 data-i18n="cta.title">Лучше один раз увидеть</h2>
+<div class="plate">
+<p data-i18n="cta.sub">А по залам проведёт аудиогид «Эхо Худжанда» на таджикском, русском и английском языках.</p>
+<p class="go"><a class="btn btn-big" href="expositions.html" data-i18n="nav.expositions">Экспозиции</a>
+<a class="lnk" href="contacts.html#visit-info" data-i18n="cta.btn_tickets">Билеты и цены</a></p>
+</div>
 </div>
 </div>
 </section>
-<section class="cta">
-<div class="container reveal">
-<h2 data-i18n="cta.title">Посетите наши экспозиции</h2>
-<p data-i18n="cta.sub">Аудиоспектакль «Эхо Худжанда» доступен на таджикском, русском и английском языках</p>
-<div class="cta-buttons">
-<a class="btn btn-primary" href="expositions.html"><span data-i18n="nav.expositions">Экспозиции</span><svg class="arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-<a class="btn btn-ghost" data-i18n="cta.btn_tickets" href="contacts.html#visit-info">Билеты и цены</a>
 </div>
-</div>
-</section>
 </main>
-<footer class="footer">
-<div class="container">
+<footer class="footer" id="footer">
+<div class="footer-in">
 <div class="footer-grid">
 <div class="footer-about">
-<a class="logo" href="../index.html">
-<span class="logo-icon"><svg viewBox="0 0 48 48" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M6 44V17a3 3 0 0 1 6 0v3h3v-3a3 3 0 0 1 6 0v5h6v-5a3 3 0 0 1 6 0v3h3v-3a3 3 0 0 1 6 0v27H30v-8a6 6 0 0 0-12 0v8z"/><path d="M24 3c4 3 6 5.600 6 9h-12c0-3.400 2-6 6-9z"/></svg></span>
-<span class="logo-text">
 <strong data-i18n="logo.title">Музей Согдийской области</strong>
-<span data-i18n="logo.sub">Худжанд • Таджикистан</span>
-</span>
-</a>
-<p data-i18n="footer.desc">Старейший музей Таджикистана в стенах Худжандской крепости.</p>
+<p data-i18n="footer.desc">Один из старейших музеев Таджикистана в стенах Худжандской крепости.</p>
 </div>
 <div>
 <h2 data-i18n="footer.museum">Музей</h2>
 <ul class="footer-links">
 <li><a data-i18n="nav.expositions" href="expositions.html">Экспозиции</a></li>
 <li><a data-i18n="nav.history" href="history.html">История</a></li>
-<li><a data-i18n="nav.events" href="events.html">События</a></li>
+<li><a data-i18n="nav.events" href="events.html">Афиша</a></li>
 <li><a data-i18n="nav.gallery" href="gallery.html">Галерея</a></li>
 </ul>
 </div>
 <div>
 <h2 data-i18n="footer.visitors">Посетителям</h2>
 <ul class="footer-links">
-<li><a data-i18n="cta.btn_tickets" href="contacts.html#visit-info">Билеты и цены</a></li>
+<li><a data-i18n="cta.btn_tickets" href="contacts.html#visit-info">Билеты и цены</a></li>
 <li><a data-i18n="contacts.find_us_title" href="contacts.html#find-us">Как нас найти</a></li>
 <li><button type="button" data-open-audioguide data-i18n="common.audioguide_btn">Аудиогид</button></li>
 </ul>
@@ -252,26 +318,27 @@
 <div>
 <h2 data-i18n="footer.contacts">Контакты</h2>
 <ul class="footer-links">
-<li><span data-i18n="top.address">ул. Раджабовых, 55-59, Худжанд</span></li>
-<li><a href="tel:+992342264218">+992 (34) 226-42-18</a></li>
-<li><a href="mailto:info@muzey-sugd.tj">info@muzey-sugd.tj</a></li>
+<li><span data-i18n="top.address">ул. Раджабовых, <span class="nb">55-59</span>, Худжанд</span></li>
+<li><a class="nb" href="tel:+992342264218">+992 (34) 226-42-18</a></li>
+<li><a class="nb" href="mailto:info@muzey-sugd.tj">info@muzey-sugd.tj</a></li>
 </ul>
 </div>
 </div>
 <div class="footer-bottom">
-<p><span data-i18n="footer.disclaimer">Неофициальный культурно-образовательный портал. Исторические материалы и экспонаты представлены в некоммерческих просветительских целях.</span> <span data-i18n="ag.credit">Озвучка аудиогида «Эхо Худжанда» создана в ElevenLabs Studio.</span></p>
-<p><span data-i18n="footer.official_entity">Сайт учреждения ГУ «Историко-культурный комплекс «Крепость Худжанда»»:</span> <a href="http://www.qalai-khujand.tj/" rel="noopener noreferrer" target="_blank">www.qalai-khujand.tj</a>, <a href="tel:+992342265573">+992 (3422) 6-55-73</a></p>
+<p><span data-i18n="footer.disclaimer">Неофициальный образовательный сайт о музее и крепости. Тексты и снимки опубликованы в некоммерческих просветительских целях.</span> <span data-i18n="ag.credit">Озвучка аудиогида «Эхо Худжанда» создана в ElevenLabs Studio.</span></p>
+<p><span data-i18n="footer.official_entity">Сайт ГУ «Историко-культурный комплекс „Крепость Худжанда“»:</span> <a href="http://www.qalai-khujand.tj/" rel="noopener noreferrer" target="_blank">www.qalai-khujand.tj</a>, <a class="nb" href="tel:+992342265573">+992 (3422) 6-55-73</a></p>
 <p data-i18n="footer.copyright">© 2026 Исторический музей Согдийской области (Худжандская крепость)</p>
 </div>
 </div>
 </footer>
 <div class="floating-tools">
-<button type="button" class="back-to-top" id="backToTop" aria-label="Наверх" data-i18n-aria="a11y.top"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-<button type="button" id="audioToggle" aria-label="Фоновая музыка" data-i18n-aria="a11y.music" title="Фоновая музыка" data-i18n-title="a11y.music" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="mute-line" d="M4 4l16 16"/></svg></button>
+<button type="button" class="back-to-top" id="backToTop" aria-label="Наверх" data-i18n-aria="a11y.top"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button>
+<button type="button" id="audioToggle" aria-label="Фоновая музыка" data-i18n-aria="a11y.music" title="Фоновая музыка" data-i18n-title="a11y.music" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="mute-line" d="M4 4l16 16"/></svg></button>
 </div>
 <audio id="bgMusic" src="../audio/ambient.mp3" loop preload="none"></audio>
-<script defer src="../js/main.js?v=4.0"></script>
-<script defer src="../js/animations.js?v=4.0"></script>
-<script type="module" src="../js/app-enhancements.js?v=4.0"></script>
+<script defer src="../js/main.js?v=5.0"></script>
+<script defer src="../js/animations.js?v=5.0"></script>
+<script type="module" src="../js/app-enhancements.js?v=5.0"></script>
+<script type="module" src="../js/pages/history.js?v=5.0"></script>
 </body>
 </html>

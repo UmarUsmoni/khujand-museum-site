@@ -1,10 +1,11 @@
 /**
  * Historical Museum of Sughd Region — shared behaviour for every page.
- * Page-specific code lives next to it: scroll-world.js (home), booking.js (contacts), modules/map.js (home).
+ * Page-specific code lives next to it: scroll-world.js (home), booking.js (contacts), pages/*.js (one module per page).
  */
 'use strict';
 
 const SITE_ROOT = document.currentScript.src.replace(/js\/main\.js.*$/, '');
+const RELEASE = new URL(document.currentScript.src).search; // "?v=…": the dictionaries carry it too, a returning visitor must not get the texts of an older site
 
 const safeStorage = {
   getItem: (key) => { try { return window.localStorage.getItem(key); } catch (e) { return null; } },
@@ -25,6 +26,7 @@ const ICONS = {
 const LANGUAGES = ['ru', 'tj', 'en'];
 const dictionaries = {};
 let siteLanguage = 'ru';
+let askedLanguage = 'ru'; // the last button pressed wins, however slowly a dictionary arrives
 
 function normaliseLanguage(lang) {
   const code = lang === 'tg' ? 'tj' : lang;
@@ -33,7 +35,7 @@ function normaliseLanguage(lang) {
 
 function loadDictionary(lang) {
   if (!dictionaries[lang]) {
-    dictionaries[lang] = fetch(`${SITE_ROOT}data/i18n/${lang}.json`)
+    dictionaries[lang] = fetch(`${SITE_ROOT}data/i18n/${lang}.json${RELEASE}`)
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
@@ -55,7 +57,7 @@ function translateTree(root, dict) {
     const value = dict[el.dataset.i18n];
     if (value === undefined) return;
     // labels sit on their own <span>, so icons and form fields are never overwritten
-    if (el.querySelector('.clay-icon-3d, svg, img, input, select, textarea')) return;
+    if (el.querySelector('svg, img, input, select, textarea')) return;
     if (value.includes('<')) el.innerHTML = value;
     else el.textContent = value;
   });
@@ -70,7 +72,9 @@ function translateTree(root, dict) {
 
 function applyLanguage(lang) {
   const chosen = normaliseLanguage(lang);
+  askedLanguage = chosen;
   return loadDictionary(chosen).then((dict) => {
+    if (askedLanguage !== chosen) return;
     siteLanguage = chosen;
     document.documentElement.lang = chosen === 'tj' ? 'tg' : chosen;
     translateTree(document, dict);
@@ -112,6 +116,7 @@ function initAudio() {
   const paint = (playing) => {
     button.classList.toggle('is-on', playing);
     button.setAttribute('aria-pressed', String(playing));
+    document.dispatchEvent(new CustomEvent('museum:sound', { detail: { on: playing } })); // the maquette adds the air of its epoch
   };
   const savePosition = () => {
     if (!music.paused && music.currentTime > 0) safeStorage.setItem('museumAudioTime', music.currentTime.toFixed(2));
@@ -129,6 +134,8 @@ function initAudio() {
 
   button.addEventListener('click', () => {
     if (music.paused) {
+      const guide = window.museumGuideAudio;
+      if (guide && !guide.paused) guide.pause(); // one sound at a time
       play();
     } else {
       savePosition();
@@ -149,18 +156,41 @@ function initAudio() {
 }
 
 // ===== HEADER, MENU, BACK TO TOP =====
+/** The sun under the header shows how far the page has been read. A page may take it over: MuseumSun.take(), then move(). */
+function moveSun(share, label) {
+  const sun = document.getElementById('sun');
+  if (!sun) return;
+  sun.style.setProperty('--x', Math.min(1, Math.max(0, share)).toFixed(4));
+  sun.classList.toggle('is-late', share > 0.5);
+  const text = sun.querySelector('.sun-label');
+  if (text && text.textContent !== label) text.textContent = label;
+  sun.classList.toggle('has-label', Boolean(label));
+}
+window.MuseumSun = {
+  move: moveSun,
+  take() { const sun = document.getElementById('sun'); if (sun) sun.dataset.owner = 'page'; }
+};
+
 function initHamburger() {
   const hamburger = document.getElementById('hamburger');
   const nav = document.getElementById('navLinks');
   if (!hamburger || !nav) return;
 
+  let behind = []; // what the open menu covers: out of reach for the Tab key and for screen readers
   const setOpen = (open) => {
+    behind.forEach((el) => { el.inert = false; });
+    behind = open ? Array.from(document.querySelectorAll('main, .footer')).filter((el) => !el.inert) : [];
+    behind.forEach((el) => { el.inert = true; });
     nav.classList.toggle('open', open);
     hamburger.classList.toggle('active', open);
     hamburger.setAttribute('aria-expanded', String(open));
     document.documentElement.classList.toggle('menu-open', open);
   };
-  hamburger.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+  hamburger.addEventListener('click', (event) => {
+    const open = !nav.classList.contains('open');
+    setOpen(open);
+    if (open && event.detail === 0) nav.querySelector('a').focus(); // opened from the keyboard: the links stand before the button
+  });
   nav.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && nav.classList.contains('open')) {
@@ -174,12 +204,23 @@ function initHamburger() {
 function initHeaderScroll() {
   const header = document.getElementById('header');
   const backToTop = document.getElementById('backToTop');
+  const sun = document.getElementById('sun');
+  const html = document.documentElement;
   let queued = false;
+  let last = window.scrollY;
+  let turn = last; // where the visitor last changed the direction
   const update = () => {
     queued = false;
     const y = window.scrollY;
+    const far = html.scrollHeight - window.innerHeight;
     if (header) header.classList.toggle('scrolled', y > 40);
     if (backToTop) backToTop.classList.toggle('visible', y > window.innerHeight);
+    if (sun && !sun.dataset.owner) moveSun(far > 0 ? Math.min(1, y / far) : 0, '');
+    // on a phone the tools in the corner step aside while one reads on, and return when one scrolls back or reaches the end
+    if ((y - last) * (last - turn) < 0) turn = last;
+    last = y;
+    if (Math.abs(y - turn) > 60) html.classList.toggle('reading-on', y > turn);
+    if (y > far - 60) html.classList.remove('reading-on');
   };
   const onScroll = () => {
     if (!queued) {
@@ -193,33 +234,44 @@ function initHeaderScroll() {
 }
 
 // ===== OPEN / CLOSED NOW (museum time, UTC+5) =====
+/** Sources disagree about Mondays (see the note on the contacts page), so on that day the site asks to call first. */
+function museumState(now = new Date()) {
+  const local = new Date(now.getTime() + 5 * 3600 * 1000);
+  const minutes = local.getUTCHours() * 60 + local.getUTCMinutes();
+  const monday = local.getUTCDay() === 1;
+  if (minutes < 480 || minutes >= 1020) {
+    const next = minutes < 480 ? local.getUTCDay() : (local.getUTCDay() + 1) % 7;
+    return { state: 'closed', minutes, askFirst: next === 1 };
+  }
+  if (monday) return { state: 'ask', minutes, askFirst: true };
+  return { state: minutes >= 720 && minutes < 780 ? 'break' : 'open', minutes, askFirst: false };
+}
+
 function initOpenStatus() {
-  const badge = document.getElementById('openStatus');
-  if (!badge) return;
+  const badges = document.querySelectorAll('#openStatus, [data-open-status]');
+  if (!badges.length) return;
   const update = () => {
-    const now = new Date();
-    const minutes = (now.getUTCHours() * 60 + now.getUTCMinutes() + 300) % 1440;
-    let state = 'closed';
-    if (minutes >= 720 && minutes < 780) state = 'break';
-    else if (minutes >= 480 && minutes < 1020) state = 'open';
+    const { state, askFirst } = museumState();
     const texts = {
       open: `${t('status.open', 'Сейчас открыто')}, ${t('status.until', 'до 17:00')}`,
       break: t('status.break', 'Перерыв до 13:00'),
-      closed: `${t('status.closed', 'Сейчас закрыто')}, ${t('status.opens', 'откроется в 08:00')}`
+      ask: t('status.monday', 'В понедельник уточните по телефону'),
+      closed: askFirst ? t('status.closed', 'Сейчас закрыто') : `${t('status.closed', 'Сейчас закрыто')}, ${t('status.opens', 'откроется в 08:00')}`
     };
-    badge.dataset.state = state;
-    badge.textContent = texts[state];
+    badges.forEach((badge) => {
+      badge.dataset.state = state;
+      if (badge.textContent !== texts[state]) badge.textContent = texts[state];
+    });
   };
-  update();
+  const everyMinute = () => {
+    update();
+    window.setTimeout(everyMinute, 60000 - Date.now() % 60000);
+  };
+  everyMinute();
   document.addEventListener('museum:locale', update);
   document.addEventListener('visibilitychange', update);
 }
-
-function initYears() {
-  document.querySelectorAll('[data-since]').forEach((el) => {
-    el.textContent = new Date().getFullYear() - Number(el.dataset.since);
-  });
-}
+window.museumState = museumState;
 
 // ===== FILTERS =====
 /** One pressed button in a group; onChange receives its value. */
@@ -282,12 +334,12 @@ function initFacetSearch() {
   if (!list) return;
   const input = document.getElementById('expoSearchInput');
   const chips = document.querySelectorAll('#expoFilterChips .filter-chip');
-  const cards = list.querySelectorAll('.responsive-card');
+  const cards = list.querySelectorAll('[data-category]');
   const empty = document.getElementById('expoEmpty');
   const reset = document.getElementById('expoReset');
   let category = 'all';
 
-  const normalise = (text) => text.toLowerCase().replace(/ё/g, 'е');
+  const normalise = (text) => text.toLowerCase().replace(/ё/g, 'е').replace(/\u00a0/g, ' ');
   const filter = (announceOptions) => {
     const query = normalise(input ? input.value.trim() : '');
     let shown = 0;
@@ -309,36 +361,64 @@ function initFacetSearch() {
   });
 }
 
-function initInteractiveTimeline() {
-  const buttons = document.querySelectorAll('.timeline-era-btn');
-  const items = document.querySelectorAll('.timeline-item[data-epoch]');
-  if (!buttons.length || !items.length) return;
-  initChoice(buttons, 'data-epoch', (epoch) => {
-    let shown = 0;
-    items.forEach((item) => {
-      const match = epoch === 'all' || item.dataset.epoch === epoch;
-      toggleItem(item, match);
-      if (match) shown += 1;
-    });
-    if (window.MuseumA11y) {
-      window.MuseumA11y.announceStatus(`Показано событий: ${shown}`);
-    }
-  });
-}
-
-// ===== EVENTS: past dates move to the archive =====
+// ===== EVENTS: what is over moves to the archive =====
+// data-date is the (first) day, data-until the last day of something longer, e.g. an exhibition.
 function initEvents() {
-  const upcoming = document.getElementById('eventsUpcoming');
   const archive = document.getElementById('eventsArchive');
-  if (!upcoming || !archive) return;
+  const now = document.getElementById('eventsNow');
+  const upcoming = document.getElementById('eventsUpcoming');
+  if (!archive || !(now || upcoming)) return;
   const today = new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10);
-  const past = Array.from(upcoming.querySelectorAll('.event-item')).filter((item) => item.dataset.date < today);
-  past.reverse().forEach((item) => {
+  const last = (item) => item.dataset.until || item.dataset.date;
+  const items = [now, upcoming].filter(Boolean).flatMap((box) => Array.from(box.querySelectorAll('.event-item')));
+  const past = items.filter((item) => last(item) < today).sort((a, b) => (last(a) < last(b) ? 1 : -1));
+  past.forEach((item) => {
     item.classList.add('is-past');
     archive.appendChild(item);
   });
-  document.getElementById('eventsEmpty').hidden = upcoming.querySelector('.event-item') !== null;
-  document.getElementById('eventsArchiveSection').hidden = past.length === 0;
+  const show = (id, visible) => { const el = document.getElementById(id); if (el) el.hidden = !visible; };
+  show('eventsNowSection', Boolean(now && now.querySelector('.event-item')));
+  show('eventsUpcoming', Boolean(upcoming && upcoming.querySelector('.event-item')));
+  show('eventsEmpty', !(upcoming && upcoming.querySelector('.event-item')));
+  show('eventsArchiveSection', archive.querySelector('.event-item') !== null);
+}
+
+/** The holidays of the year: the next one comes first and says how many days are left. data-from and data-to are
+    month-day; '10-sun3' is the third Sunday of October (Mehrgon). */
+function initHolidays() {
+  const list = document.querySelector('.holidays');
+  if (!list) return;
+  const DAY = 86400000;
+  const local = new Date(Date.now() + 5 * 3600 * 1000);
+  const today = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+  const date = (rule, year) => {
+    const [, month, sunday, day] = /^(\d+)-(?:sun(\d)|(\d+))$/.exec(rule);
+    if (day) return Date.UTC(year, month - 1, day);
+    const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+    return Date.UTC(year, month - 1, 1 + ((7 - first) % 7) + (sunday - 1) * 7);
+  };
+  const items = Array.from(list.querySelectorAll('.holiday')).map((item) => {
+    const year = local.getUTCFullYear();
+    const next = [year, year + 1].find((y) => date(item.dataset.to, y) >= today);
+    return { item, days: Math.max(0, Math.round((date(item.dataset.from, next) - today) / DAY)) };
+  }).sort((a, b) => a.days - b.days);
+  const badges = items.map(({ item, days }, i) => {
+    item.dataset.days = days;
+    item.classList.toggle('is-next', i === 0);
+    const badge = document.createElement('p');
+    badge.className = 'holiday-in';
+    item.appendChild(badge);
+    list.appendChild(item);
+    return { badge, days };
+  });
+  const paint = () => badges.forEach(({ badge, days }) => {
+    const forms = t('events.in_days', 'через {n} день|через {n} дня|через {n} дней').split('|'); // one|few|many
+    const rule = ['one', 'few'].indexOf(new Intl.PluralRules(document.documentElement.lang).select(days));
+    badge.textContent = days ? forms[rule < 0 ? forms.length - 1 : Math.min(rule, forms.length - 1)].replace('{n}', days) : t('events.today', 'сегодня');
+  });
+  paint();
+  document.addEventListener('museum:locale', paint);
+  list.dispatchEvent(new CustomEvent('museum:holidays'));
 }
 
 // ===== CONTACT FORM =====
@@ -357,13 +437,17 @@ function initContactForm() {
   const check = (field) => {
     let message = '';
     if (!field.value.trim()) message = t('err.required', 'Заполните это поле.');
-    else if (field.type === 'email' && !field.validity.valid) message = t('err.email', 'Проверьте адрес: нужен вид name@example.com.');
+    else if (field.type === 'email' && !field.validity.valid) message = t('err.email', 'Проверьте адрес. Он должен выглядеть так: name@example.com.');
     showError(field, message);
     return !message;
   };
-  fields.forEach((field) => field.addEventListener('input', () => {
-    if (field.getAttribute('aria-invalid') === 'true') check(field);
-  }));
+  const recheck = (field) => { if (field.getAttribute('aria-invalid') === 'true') check(field); };
+  fields.forEach((field) => field.addEventListener('input', () => recheck(field)));
+  const prepared = () => { status.textContent = t('contacts.form_opened', 'Письмо подготовлено. Если почтовая программа не открылась, напишите на info@muzey-sugd.tj.'); };
+  document.addEventListener('museum:locale', () => {
+    fields.forEach(recheck);
+    if (status.textContent) prepared();
+  });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -376,7 +460,7 @@ function initContactForm() {
     const body = [value('contactMessage'), '', value('contactName'), value('contactPhone'), value('contactEmail')]
       .filter((line, i) => line || i === 1).join('\n');
     window.location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(value('contactSubject'))}&body=${encodeURIComponent(body)}`;
-    status.textContent = t('contacts.form_opened', 'Письмо подготовлено. Если почтовая программа не открылась, напишите на info@muzey-sugd.tj.');
+    prepared();
   });
 }
 
@@ -385,12 +469,15 @@ function initDeepZoom() {
   const triggers = Array.from(document.querySelectorAll('.deepzoom-trigger-btn, .full-gallery-item .gallery-open'));
   if (!triggers.length || typeof HTMLDialogElement === 'undefined') return;
 
-  let dialog = null, image, viewport, level, title, caption, meta;
+  let dialog = null, image, viewport, level, title, caption, meta, note, count;
   let zoom = 1, panX = 0, panY = 0, current = -1;
   const pointers = new Map();
   let pinch = 0, swipeX = 0;
 
+  const keep = (value, size) => { const room = size * (zoom - 1) / 2; return Math.max(-room, Math.min(room, value)); }; // an enlarged picture cannot be pushed out of sight
   const paint = () => {
+    panX = keep(panX, image.clientWidth);
+    panY = keep(panY, image.clientHeight);
     image.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
     level.textContent = `${Math.round(zoom * 100)}%`;
     viewport.classList.toggle('is-zoomed', zoom > 1);
@@ -408,14 +495,16 @@ function initDeepZoom() {
     const card = trigger.closest('.full-gallery-item, .exhibit-card');
     const source = card.querySelector('img');
     const text = (selector) => (card.querySelector(selector) || {}).textContent || '';
-    image.src = trigger.dataset.img ? new URL(trigger.dataset.img, document.baseURI).href : source.currentSrc || source.src;
-    image.alt = source.alt;
+    image.src = trigger.dataset.img ? new URL(trigger.dataset.img, document.baseURI).href : (source && (source.currentSrc || source.src)) || '';
+    image.alt = source ? source.alt : '';
     title.textContent = text('h2, h3, .gallery-caption');
     caption.textContent = trigger.classList.contains('deepzoom-trigger-btn') ? text('.exhibit-lead') : '';
     const rows = [
       [t('dz.era', 'Эпоха'), text('.exhibit-card-era')],
       [t('dz.mat', 'Материал'), trigger.dataset.matKey ? t(trigger.dataset.matKey, trigger.dataset.mat) : ''],
     ].filter((row) => row[1]);
+    note.textContent = trigger.dataset.noteKey ? t(trigger.dataset.noteKey, 'Иллюстрация, а не снимок экспоната') : '';
+    count.textContent = list.length > 1 ? `${current + 1} / ${list.length}` : '';
     meta.replaceChildren(...rows.flatMap(([name, value]) => {
       const dt = document.createElement('dt');
       const dd = document.createElement('dd');
@@ -435,20 +524,23 @@ function initDeepZoom() {
     dialog = document.createElement('dialog');
     dialog.className = 'viewer';
     dialog.id = 'deepzoomModal';
+    dialog.setAttribute('aria-labelledby', 'deepzoomTitle');
     dialog.innerHTML = `
       <div class="viewer-stage" id="deepzoomViewport">
         <img id="deepzoomImage" alt="" draggable="false">
-        <button type="button" class="viewer-nav viewer-prev" aria-label="←">${ICONS.prev}</button>
-        <button type="button" class="viewer-nav viewer-next" aria-label="→">${ICONS.next}</button>
+        <button type="button" class="viewer-nav viewer-prev" aria-label="Предыдущий снимок" data-i18n-aria="dz.prev">${ICONS.prev}</button>
+        <button type="button" class="viewer-nav viewer-next" aria-label="Следующий снимок" data-i18n-aria="dz.next">${ICONS.next}</button>
+        <p class="viewer-count"></p>
         <div class="viewer-tools">
-          <button type="button" data-zoom="out" data-i18n-aria="dz.out">−</button>
-          <button type="button" data-zoom="reset" data-i18n-aria="dz.reset" id="dzZoomLevel">100%</button>
-          <button type="button" data-zoom="in" data-i18n-aria="dz.in">+</button>
+          <button type="button" data-zoom="out" aria-label="Отдалить" data-i18n-aria="dz.out">−</button>
+          <button type="button" data-zoom="reset" aria-label="Сбросить масштаб" data-i18n-aria="dz.reset" id="dzZoomLevel">100%</button>
+          <button type="button" data-zoom="in" aria-label="Приблизить" data-i18n-aria="dz.in">+</button>
         </div>
       </div>
       <div class="viewer-side">
-        <button type="button" class="viewer-close" data-i18n-aria="a11y.close" autofocus>${ICONS.close}</button>
-        <h3 class="viewer-title"></h3>
+        <button type="button" class="viewer-close" aria-label="Закрыть" data-i18n-aria="a11y.close" autofocus>${ICONS.close}</button>
+        <h3 class="viewer-title" id="deepzoomTitle" aria-live="polite"></h3>
+        <p class="viewer-note"></p>
         <dl class="viewer-meta"></dl>
         <p class="viewer-text"></p>
         <p class="viewer-hint" data-i18n="dz.hint">Колесо мыши или кнопки меняют масштаб, увеличенный снимок можно двигать.</p>
@@ -462,6 +554,8 @@ function initDeepZoom() {
     title = dialog.querySelector('.viewer-title');
     caption = dialog.querySelector('.viewer-text');
     meta = dialog.querySelector('.viewer-meta');
+    note = dialog.querySelector('.viewer-note');
+    count = dialog.querySelector('.viewer-count');
 
     dialog.querySelector('.viewer-close').addEventListener('click', () => dialog.close());
     dialog.querySelector('.viewer-prev').addEventListener('click', () => step(-1));
@@ -487,9 +581,8 @@ function initDeepZoom() {
       return Math.hypot(a.x - b.x, a.y - b.y);
     };
     viewport.addEventListener('pointerdown', (event) => {
-      if (event.target.closest('button')) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      viewport.setPointerCapture(event.pointerId);
+      if (!event.target.closest('button')) viewport.setPointerCapture(event.pointerId); // an arrow keeps its click, and a finger may start on it
       swipeX = event.clientX;
       if (pointers.size === 2) pinch = spread() / zoom;
     });
@@ -536,18 +629,21 @@ function initAudioGuideDock() {
       desc: { ru: 'Основание Александрии Эсхаты и мозаики', tj: 'Бунёди Искандарияи Эсхата ва мозаикаҳо', en: 'Alexandria Eschate and the mosaics' } },
     { startFrac: 0.40, title: { ru: 'Подвиг Тимурмалика', tj: 'Қаҳрамонии Темурмалик', en: 'The feat of Timur Malik' },
       desc: { ru: 'Бронзовая статуя и оборона 1220 года', tj: 'Муҷассамаи биринҷӣ ва мудофиаи соли 1220', en: 'The bronze statue and the defence of 1220' } },
-    { startFrac: 0.65, title: { ru: 'Сакский золотой шлем', tj: 'Кулоҳхуди тиллоии сакҳо', en: 'The golden helmet of the Saka' },
-      desc: { ru: 'Звериный стиль и ювелирное искусство', tj: 'Услуби ҳайвонӣ ва ҳунари заргарӣ', en: 'Animal style and goldwork' } },
+    { startFrac: 0.65, title: { ru: 'Сакский шлем', tj: 'Кулоҳхуди сакоӣ', en: 'The Saka helmet' },
+      desc: { ru: 'Кочевники степи, соседи города', tj: 'Бодиянишинони дашт, ҳамсояҳои шаҳр', en: 'Nomads of the steppe, neighbours of the city' } },
     { startFrac: 0.82, title: { ru: 'Этнография и худжандский шёлк', tj: 'Мардумшиносӣ ва абрешими Хуҷанд', en: 'Ethnography and Khujand silk' },
       desc: { ru: 'Сюзане, ковры ручной работы и керамика', tj: 'Сӯзанӣ, қолинҳои дастбоф ва сафолот', en: 'Suzani, handmade carpets and pottery' } }
   ];
   const labels = {
-    ru: { short: 'Аудиогид', title: 'Аудиогид «Эхо Худжанда»', credit: 'Голос создан в ElevenLabs Studio в просветительских целях.', list: 'Список глав', play: 'Слушать', pause: 'Пауза', back: 'Назад на 10 секунд', forward: 'Вперёд на 10 секунд', seek: 'Позиция записи', close: 'Закрыть' },
-    tj: { short: 'Аудиогид', title: 'Аудиогид «Садои Хуҷанд»', credit: 'Овоз дар ElevenLabs Studio бо ҳадафҳои маърифатӣ сохта шудааст.', list: 'Рӯйхати бобҳо', play: 'Гӯш кардан', pause: 'Таваққуф', back: '10 сония ба қафо', forward: '10 сония ба пеш', seek: 'Мавқеи сабт', close: 'Пӯшидан' },
-    en: { short: 'Audio guide', title: 'Audio guide “Echo of Khujand”', credit: 'Voice made with ElevenLabs Studio for educational use.', list: 'Chapters', play: 'Play', pause: 'Pause', back: 'Back 10 seconds', forward: 'Forward 10 seconds', seek: 'Playback position', close: 'Close' }
+    ru: { short: 'Аудиогид', title: 'Аудиогид «Эхо Худжанда»', voice: 'Язык рассказа', credit: 'Голос создан в ElevenLabs Studio в просветительских целях.', list: 'Список глав', play: 'Слушать', pause: 'Пауза', back: 'Назад на 10 секунд', forward: 'Вперёд на 10 секунд', seek: 'Позиция записи', close: 'Закрыть' },
+    tj: { short: 'Аудиогид', title: 'Аудиогид «Садои Хуҷанд»', voice: 'Забони нақл', credit: 'Овоз дар ElevenLabs Studio бо ҳадафҳои маърифатӣ сохта шудааст.', list: 'Рӯйхати бобҳо', play: 'Гӯш кардан', pause: 'Таваққуф', back: '10 сония ба қафо', forward: '10 сония ба пеш', seek: 'Мавқеи сабт', close: 'Пӯшидан' },
+    en: { short: 'Audio guide', title: 'Audio guide “Echo of Khujand”', voice: 'Language of the voice', credit: 'Voice made with ElevenLabs Studio for educational use.', list: 'Chapters', play: 'Play', pause: 'Pause', back: 'Back 10 seconds', forward: 'Forward 10 seconds', seek: 'Playback position', close: 'Close' }
   };
 
-  let voice = normaliseLanguage(safeStorage.getItem('museumAgLang') || safeStorage.getItem('museumLang'));
+  const seconds = { ru: 231, tj: 287, en: 257 }; // length of the recordings, for the clock before the file has come
+  // The voice follows the language of the site. A voice chosen in the window stays as long as the site keeps its language.
+  let site = askedLanguage;
+  let voice = normaliseLanguage((safeStorage.getItem('museumAgSite') === site && safeStorage.getItem('museumAgLang')) || site);
   let pendingFraction = parseFloat(safeStorage.getItem('museumAgProgress')) || 0; // applied once metadata is known
   let scrubbing = false;
   let musicWasPlaying = false;
@@ -571,15 +667,16 @@ function initAudioGuideDock() {
   const dialog = document.createElement('dialog');
   dialog.id = 'audioguideModal';
   dialog.className = 'audioguide-box';
+  dialog.setAttribute('aria-labelledby', 'agModalHeaderTitle');
   dialog.innerHTML = `
     <div class="audioguide-box-header">
       <h3 id="agModalHeaderTitle"></h3>
       <button type="button" class="viewer-close" id="closeAgModal">${ICONS.close}</button>
     </div>
-    <div class="ag-lang-switch">
-      <button type="button" class="ag-lang-btn" data-lang="ru">Русский</button>
-      <button type="button" class="ag-lang-btn" data-lang="tj">Тоҷикӣ</button>
-      <button type="button" class="ag-lang-btn" data-lang="en">English</button>
+    <div class="ag-lang-switch" role="group">
+      <button type="button" class="ag-lang-btn" data-lang="ru" lang="ru">Русский</button>
+      <button type="button" class="ag-lang-btn" data-lang="tj" lang="tg">Тоҷикӣ</button>
+      <button type="button" class="ag-lang-btn" data-lang="en" lang="en">English</button>
     </div>
     <div class="ag-player">
       <button type="button" class="ag-skip-btn" id="agSkipBack">−10</button>
@@ -587,7 +684,7 @@ function initAudioGuideDock() {
       <button type="button" class="ag-skip-btn" id="agSkipForward">+10</button>
       <span class="ag-time" id="agTimeCurrent">0:00</span>
       <input type="range" class="ag-seek-slider" id="agSeekBar" min="0" max="100" step="0.1" value="0">
-      <span class="ag-time" id="agTimeDuration">–:––</span>
+      <span class="ag-time" id="agTimeDuration"></span>
     </div>
     <ol class="audioguide-tracks-list">${chapters.map((_, i) => `
       <li><button type="button" class="audioguide-track-card" data-track="${i}">
@@ -601,30 +698,35 @@ function initAudioGuideDock() {
   const $ = (id) => document.getElementById(id);
   const cards = dialog.querySelectorAll('.audioguide-track-card');
   const time = (sec) => `${Math.floor((sec || 0) / 60)}:${String(Math.floor((sec || 0) % 60)).padStart(2, '0')}`;
+  const length = () => guideAudio.duration || seconds[voice];
   const fraction = () => (guideAudio.duration ? guideAudio.currentTime / guideAudio.duration : pendingFraction);
+  const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
   const paintPlayState = () => {
     const playing = !guideAudio.paused;
     dock.classList.toggle('playing', playing);
     [$('agPlayBtn'), $('agModalPlayBtn')].forEach((button) => {
       button.innerHTML = playing ? ICONS.pause : ICONS.play;
-      button.setAttribute('aria-label', playing ? labels[voice].pause : labels[voice].play);
+      button.setAttribute('aria-label', playing ? labels[siteLanguage].pause : labels[siteLanguage].play);
     });
   };
   const paintTime = () => {
     const now = fraction();
     const index = chapters.reduce((found, chapter, i) => (now >= chapter.startFrac - 0.005 ? i : found), 0);
-    $('agTimeCurrent').textContent = time(guideAudio.currentTime);
-    if (guideAudio.duration) $('agTimeDuration').textContent = time(guideAudio.duration);
-    if (!scrubbing) $('agSeekBar').value = (now * 100).toFixed(1);
-    $('agTrackName').textContent = chapters[index].title[voice];
+    put($('agTimeDuration'), time(length()));
+    if (!scrubbing) {
+      put($('agTimeCurrent'), time(now * length()));
+      $('agSeekBar').value = (now * 100).toFixed(1);
+      $('agSeekBar').setAttribute('aria-valuetext', time(now * length()));
+    }
+    put($('agTrackName'), chapters[index].title[voice]);
     cards.forEach((card, i) => {
       card.classList.toggle('active', i === index);
       if (i === index) card.setAttribute('aria-current', 'true'); else card.removeAttribute('aria-current');
     });
   };
   const paintLabels = () => {
-    const l = labels[voice];
+    const l = labels[siteLanguage]; // the window speaks the language of the site, the chapters that of the voice
     dock.querySelector('.audioguide-title').textContent = l.short;
     $('agOpenBtn').setAttribute('aria-label', `${l.title}. ${l.list}`);
     $('agModalHeaderTitle').textContent = l.title;
@@ -633,6 +735,8 @@ function initAudioGuideDock() {
     $('agSkipForward').setAttribute('aria-label', l.forward);
     $('agSeekBar').setAttribute('aria-label', l.seek);
     $('closeAgModal').setAttribute('aria-label', l.close);
+    dialog.querySelector('.ag-lang-switch').setAttribute('aria-label', l.voice);
+    [$('agTrackName'), dialog.querySelector('.audioguide-tracks-list')].forEach((el) => { el.lang = voice === 'tj' ? 'tg' : voice; });
     dialog.querySelectorAll('.ag-lang-btn').forEach((button) => {
       const active = button.dataset.lang === voice;
       button.classList.toggle('active', active);
@@ -663,15 +767,13 @@ function initAudioGuideDock() {
       paintPlayState();
     });
   };
-  const toggle = () => {
-    if (guideAudio.paused) {
-      play();
-      return;
-    }
-    guideAudio.pause();
-    if (musicWasPlaying && safeStorage.getItem('museumAudio') === 'true') $('bgMusic').play().catch(() => {});
+  const toggle = () => { if (guideAudio.paused) play(); else guideAudio.pause(); };
+  /** The music that stepped aside for the voice comes back, whoever stopped the voice; not in a hidden tab, that may be a phone call. */
+  const musicBack = () => {
+    if (musicWasPlaying && !document.hidden && safeStorage.getItem('museumAudio') === 'true') $('bgMusic').play().catch(() => {});
     musicWasPlaying = false;
   };
+  const skip = (sec) => seek(fraction() + sec / length());
 
   /** Change the voiceover and continue from the same place in the story. */
   function switchVoiceLanguage(newLang) {
@@ -681,6 +783,7 @@ function initAudioGuideDock() {
       pendingFraction = fraction();
       voice = next;
       safeStorage.setItem('museumAgLang', voice);
+      safeStorage.setItem('museumAgSite', site);
       if (guideAudio.src) {
         guideAudio.src = voiceSources[voice];
         if (wasPlaying) play();
@@ -695,7 +798,7 @@ function initAudioGuideDock() {
     paintTime();
   });
   guideAudio.addEventListener('play', paintPlayState);
-  guideAudio.addEventListener('pause', paintPlayState);
+  guideAudio.addEventListener('pause', () => { paintPlayState(); musicBack(); });
   guideAudio.addEventListener('ended', () => seek(0));
 
   $('agPlayBtn').addEventListener('click', toggle);
@@ -703,13 +806,13 @@ function initAudioGuideDock() {
   $('agOpenBtn').addEventListener('click', () => dialog.showModal());
   $('closeAgModal').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-  $('agSkipBack').addEventListener('click', () => { guideAudio.currentTime = Math.max(0, guideAudio.currentTime - 10); });
-  $('agSkipForward').addEventListener('click', () => {
-    if (guideAudio.duration) guideAudio.currentTime = Math.min(guideAudio.duration - 0.5, guideAudio.currentTime + 10);
-  });
+  $('agSkipBack').addEventListener('click', () => skip(-10));
+  $('agSkipForward').addEventListener('click', () => skip(10));
   $('agSeekBar').addEventListener('input', (event) => {
     scrubbing = true;
-    if (guideAudio.duration) $('agTimeCurrent').textContent = time(event.target.value / 100 * guideAudio.duration);
+    const place = time(event.target.value / 100 * length());
+    put($('agTimeCurrent'), place);
+    event.target.setAttribute('aria-valuetext', place);
   });
   $('agSeekBar').addEventListener('change', (event) => {
     scrubbing = false;
@@ -723,11 +826,20 @@ function initAudioGuideDock() {
     button.addEventListener('click', () => switchVoiceLanguage(button.dataset.lang));
   });
 
-  window.onMuseumLanguageChange = switchVoiceLanguage;
+  window.onMuseumLanguageChange = (lang) => {
+    if (lang === site) { paintLabels(); return; } // the dictionary of this page has come
+    site = lang;
+    switchVoiceLanguage(lang);
+  };
   window.openAudioGuide = (chapter) => {
     if (typeof chapter === 'number') seek(chapters[chapter].startFrac);
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
     play();
+  };
+  // The maquette lets the voice lead its camera: play from a share of the recording without the window
+  window.playAudioGuide = (share) => {
+    if (typeof share === 'number') seek(share);
+    return play();
   };
   document.querySelectorAll('[data-open-audioguide]').forEach((control) => {
     control.addEventListener('click', (event) => {
@@ -754,7 +866,8 @@ function initVideoTour() {
   facade.addEventListener('click', () => {
     const iframe = document.createElement('iframe');
     iframe.src = `https://www.youtube-nocookie.com/embed/${facade.dataset.videoId}?autoplay=1&rel=0`;
-    iframe.title = facade.getAttribute('aria-label');
+    iframe.title = t('videotour.title', 'Пройти по крепости за 14 минут');
+    iframe.dataset.i18nTitle = 'videotour.title';
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     iframe.allowFullscreen = true;
     iframe.className = 'video-iframe';
@@ -770,24 +883,25 @@ function initMapFacade() {
     const host = button.closest('.map-facade');
     const iframe = document.createElement('iframe');
     iframe.src = host.dataset.src;
-    iframe.title = host.dataset.title;
+    iframe.title = t('contacts.map_title', host.dataset.title);
+    iframe.dataset.i18nTitle = 'contacts.map_title';
     iframe.allowFullscreen = true;
     host.replaceChildren(iframe);
   });
 }
 
+
 // ===== START =====
 document.addEventListener('DOMContentLoaded', () => {
   initLanguage();
-  initYears();
   initOpenStatus();
   initAudio();
   initHamburger();
   initHeaderScroll();
   initGalleryFilter();
   initFacetSearch();
-  initInteractiveTimeline();
   initEvents();
+  initHolidays();
   initContactForm();
   initDeepZoom();
   initAudioGuideDock();
