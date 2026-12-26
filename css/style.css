@@ -291,12 +291,24 @@ dialog[open] { animation: open .32s var(--ease); }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+@media (prefers-contrast: more) {
+  :root {
+    --ganch: #ffffff;
+    --ganch-side: #5c7877;
+    --ink: #000000;
+    --night: #00181c;
+    --turq-d: #085860;
+    --pom: #800b22;
+    --pom-d: #33030e;
+  }
+}
 
 /* ===== 12. High contrast: the system takes the grounds and shadows away, lines take their place ===== */
 @media (forced-colors: active) {
-  .btn, .plate, .floating-tools > button, .audioguide-dock, .audioguide-box, .viewer-nav, .viewer-tools, .viewer-count, .viewer-close, .ag-player, .audioguide-track-card.active, .sun i, .sun-label, .open-status { border: 1px solid; }
-  .header { border-bottom: 1px solid; }
+  .btn, .plate, .floating-tools > button, .audioguide-dock, .audioguide-box, .viewer-nav, .viewer-tools, .viewer-count, .viewer-close, .ag-player, .audioguide-track-card.active, .sun i, .sun-label, .open-status { border: 1px solid ButtonText; }
+  .header { border-bottom: 1px solid CanvasText; }
   .header::after { display: none; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
 }
 
 /* ===== 13. Paper ===== */
