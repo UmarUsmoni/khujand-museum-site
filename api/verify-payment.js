@@ -8,20 +8,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-
-// Minimum length and placeholder guard for cryptographic HMAC-SHA256 signing secret
-const MIN_SIGNING_SECRET_LENGTH = 32;
-const PLACEHOLDER_SIGNING_SECRET = 'REPLACE_WITH_32_BYTE_RANDOM_HEX_SECRET';
-
-function getSigningSecret() {
-  const raw = process.env.TICKET_SIGNING_SECRET;
-  if (typeof raw !== 'string') return null;
-  const secret = raw.trim();
-  if (secret.length < MIN_SIGNING_SECRET_LENGTH || secret === PLACEHOLDER_SIGNING_SECRET) {
-    return null;
-  }
-  return secret;
-}
+const secret = require('./_secret.js');
 
 // Helper to retrieve order from temp filesystem cache
 function getOrderFromCache(identifier) {
@@ -30,7 +17,7 @@ function getOrderFromCache(identifier) {
     const cachePath = path.join(os.tmpdir(), 'khujand_museum_orders.json');
     if (fs.existsSync(cachePath)) {
       const orders = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
-      return orders[identifier] || null;
+      return Object.hasOwn(orders, identifier) ? orders[identifier] : null; // "constructor" is not an order
     }
   } catch (_) {
     // Ignore cache read errors
@@ -129,19 +116,6 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  // Fail closed if TICKET_SIGNING_SECRET is not properly configured
-  const signingSecret = getSigningSecret();
-  if (!signingSecret) {
-    return sendJson(res, 503, {
-      success: false,
-      valid: false,
-      error: {
-        code: 'SERVER_MISCONFIGURED',
-        message: 'Ticket signing secret is not configured.'
-      }
-    });
-  }
-
   // Extract parameters from query or body
   const queryParams = getQueryParams(req);
   const bodyParams = req.method === 'POST' ? await parseRequestBody(req) : {};
@@ -170,15 +144,21 @@ module.exports = async function handler(req, res) {
                       getOrderFromCache(orderId) ||
                       getOrderFromCache(sessionToken);
 
+  // Without a key there is no signature to compare with: only the code stored with the order can be right
+  const signingSecret = secret('TICKET_SIGNING_SECRET');
+  const sign = (text) => (signingSecret
+    ? crypto.createHmac('sha256', signingSecret).update(text).digest('hex').slice(0, 16).toUpperCase()
+    : null);
+
   // Case 1: Order found in cache
   if (cachedOrder) {
-    const expectedSig = crypto.createHmac('sha256', signingSecret)
-      .update(`${cachedOrder.bookingNumber}|${Number(cachedOrder.amount).toFixed(2)}|${cachedOrder.receipt?.date || ''}`)
-      .digest('hex').slice(0, 16).toUpperCase();
+    const expectedSig1 = cachedOrder.signature;
+    const expectedSig2 = sign(`${cachedOrder.bookingNumber}|${Number(cachedOrder.amount).toFixed(2)}|${cachedOrder.receipt?.date || ''}`);
 
-    // If signature was provided, verify it against full field-bound HMAC
+    // If signature was provided, verify it against stored signature or full field-bound HMAC
     if (signature) {
-      const isValidSig = safeCompare(signature, expectedSig);
+      const isValidSig = safeCompare(signature, expectedSig1) ||
+                         safeCompare(signature, expectedSig2);
 
       if (!isValidSig) {
         return sendJson(res, 400, {
@@ -233,6 +213,18 @@ module.exports = async function handler(req, res) {
     let isValidSig = false;
 
     if (signature) {
+      if (!signingSecret) {
+        return sendJson(res, 503, {
+          success: false,
+          valid: false,
+          bookingNumber: bookingNumber,
+          error: {
+            code: 'SIGNING_NOT_CONFIGURED',
+            message: 'This ticket cannot be checked: TICKET_SIGNING_SECRET is not set on the server.'
+          }
+        });
+      }
+
       if (!visitDate || !Number.isFinite(amount) || amount <= 0) {
         return sendJson(res, 400, {
           success: false,
@@ -245,9 +237,7 @@ module.exports = async function handler(req, res) {
         });
       }
 
-      const expectedSig = crypto.createHmac('sha256', signingSecret)
-        .update(`${bookingNumber}|${amount.toFixed(2)}|${visitDate}`)
-        .digest('hex').slice(0, 16).toUpperCase();
+      const expectedSig = sign(`${bookingNumber}|${amount.toFixed(2)}|${visitDate}`);
       if (safeCompare(signature, expectedSig)) {
         isValidSig = true;
       }
@@ -268,9 +258,7 @@ module.exports = async function handler(req, res) {
     if (isValidSig) {
       const effectiveAmount = Number.isFinite(amount) && amount > 0 ? amount : 10.0;
       const effectiveDate = visitDate || new Date().toISOString().slice(0, 10);
-      const generatedSig = signature || crypto.createHmac('sha256', signingSecret)
-        .update(`${bookingNumber}|${effectiveAmount.toFixed(2)}|${effectiveDate}`)
-        .digest('hex').slice(0, 16).toUpperCase();
+      const generatedSig = signature || sign(`${bookingNumber}|${effectiveAmount.toFixed(2)}|${effectiveDate}`) || '';
 
       return sendJson(res, 200, {
         success: true,
@@ -290,6 +278,18 @@ module.exports = async function handler(req, res) {
           slot: params.slot || '09:00 - 11:00',
           qrSignature: generatedSig,
           qrContent: `${bookingNumber}|${effectiveAmount.toFixed(2)}|${effectiveDate}|${generatedSig}`
+        }
+      });
+    }
+
+    if (signature && !signingSecret) {
+      return sendJson(res, 503, {
+        success: false,
+        valid: false,
+        bookingNumber: bookingNumber,
+        error: {
+          code: 'SIGNING_NOT_CONFIGURED',
+          message: 'This ticket cannot be checked: TICKET_SIGNING_SECRET is not set on the server.'
         }
       });
     }

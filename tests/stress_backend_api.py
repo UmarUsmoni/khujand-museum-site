@@ -15,6 +15,7 @@ import json
 import time
 import hmac
 import hashlib
+import secrets
 import unittest
 import subprocess
 from datetime import date, timedelta
@@ -23,7 +24,6 @@ from datetime import datetime, timedelta
 import calendar
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-TEST_SIGNING_SECRET = "test_ticket_signing_secret_32_bytes_min_0123456789abcdef"
 
 
 def next_open_day(days=10):
@@ -35,6 +35,10 @@ def next_open_day(days=10):
 
 
 BOOKING_DATE = next_open_day()
+
+# Keys of this test run only: the code has no fallback for them
+TEST_KEYS = {name: secrets.token_hex(32) for name in ("TICKET_SIGNING_SECRET", "WEBHOOK_SECRET")}
+TEST_SIGNING_SECRET = TEST_KEYS["TICKET_SIGNING_SECRET"]
 
 
 NODE_RUNNER_SCRIPT = r"""
@@ -151,14 +155,8 @@ def invoke_api(endpoint_filename: str, method: str = "POST", body=None, raw_body
         "rawBodyString": raw_body_string
     }
 
-    env = os.environ.copy()
-    env.setdefault("TICKET_SIGNING_SECRET", TEST_SIGNING_SECRET)
-    if env_vars:
-        for k, v in env_vars.items():
-            if v is None:
-                env.pop(k, None)
-            else:
-                env[k] = v
+    env = {**os.environ, **TEST_KEYS, **(env_vars or {})}
+    env = {name: value for name, value in env.items() if value is not None}
 
     proc = subprocess.run(
         ["node", "-e", NODE_RUNNER_SCRIPT, endpoint_path, json.dumps(payload, ensure_ascii=False)],
@@ -448,7 +446,7 @@ class TestCardValidationAdversarial(unittest.TestCase):
 class TestWebhookAdversarial(unittest.TestCase):
     """Category 4: Webhook signature forging, altered body/sig, replay attack tolerance (>300s)."""
 
-    SECRET = "whsec_khujand_museum_mock_webhook_key_9981"
+    SECRET = TEST_KEYS["WEBHOOK_SECRET"]
 
     def compute_sig(self, payload_dict, secret=SECRET):
         raw = json.dumps(payload_dict, separators=(',', ':'))
@@ -566,13 +564,14 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
         self.assertEqual(body.get("status"), "PAID")
 
     def test_unset_signing_secret_fails_closed(self):
-        """Both checkout.js and verify-payment.js must fail closed with HTTP 500/503 when TICKET_SIGNING_SECRET is unset."""
+        """Live checkout.js and offline verify-payment.js must fail closed with HTTP 503 when TICKET_SIGNING_SECRET is unset or too short."""
         payload = {
             "date": BOOKING_DATE,
             "slot": "09:00 - 11:00",
             "tickets": {"adult": 1, "student": 0, "child": 0},
             "buyer": {"name": "Бахтиёр", "email": "test@example.tj", "phone": "+992921234567"}
         }
+        live_env = {"ALIF_API_KEY": "live-key-of-this-test", "FORCE_SANDBOX": None, "PAYMENT_MODE": None}
         for env_override in [
             {"TICKET_SIGNING_SECRET": None, "NODE_ENV": "production"},
             {"TICKET_SIGNING_SECRET": ""},
@@ -582,10 +581,10 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
                 "checkout.js",
                 method="POST",
                 body=payload,
-                env_vars=env_override
+                env_vars={**live_env, **env_override}
             )
             self.assertEqual(c_code, 0)
-            self.assertIn(c_status, (500, 503))
+            self.assertEqual(c_status, 503)
             self.assertFalse(c_body.get("success"))
 
             v_status, _, v_body, v_code, _ = invoke_api(
@@ -595,7 +594,7 @@ class TestVerifyPaymentAndSandbox(unittest.TestCase):
                 env_vars=env_override
             )
             self.assertEqual(v_code, 0)
-            self.assertIn(v_status, (500, 503))
+            self.assertEqual(v_status, 503)
             self.assertFalse(v_body.get("valid"))
 
     def test_booking_only_signature_rejected_offline(self):
