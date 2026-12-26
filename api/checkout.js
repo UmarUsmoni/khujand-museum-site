@@ -18,8 +18,19 @@ const PRICING = {
   photo: 10.0     // 10 TJS (Photo Permit)
 };
 
-// Fallback secret for cryptographic HMAC-SHA256 signing
-const DEFAULT_SIGNING_SECRET = 'khujand-fortress-museum-secret-salt-2026';
+// Minimum length and placeholder guard for cryptographic HMAC-SHA256 signing secret
+const MIN_SIGNING_SECRET_LENGTH = 32;
+const PLACEHOLDER_SIGNING_SECRET = 'REPLACE_WITH_32_BYTE_RANDOM_HEX_SECRET';
+
+function getSigningSecret() {
+  const raw = process.env.TICKET_SIGNING_SECRET;
+  if (typeof raw !== 'string') return null;
+  const secret = raw.trim();
+  if (secret.length < MIN_SIGNING_SECRET_LENGTH || secret === PLACEHOLDER_SIGNING_SECRET) {
+    return null;
+  }
+  return secret;
+}
 
 // Helper to safely write order to persistent temp cache for verify-payment endpoint
 function saveOrderToCache(order) {
@@ -120,6 +131,18 @@ module.exports = async function handler(req, res) {
       error: {
         code: 'METHOD_NOT_ALLOWED',
         message: 'Only POST method is allowed for checkout.'
+      }
+    });
+  }
+
+  // 1b. Fail closed if TICKET_SIGNING_SECRET is not properly configured
+  const signingSecret = getSigningSecret();
+  if (!signingSecret) {
+    return sendJson(res, 503, {
+      success: false,
+      error: {
+        code: 'SERVER_MISCONFIGURED',
+        message: 'Ticket signing secret is not configured.'
       }
     });
   }
@@ -433,7 +456,6 @@ module.exports = async function handler(req, res) {
   const sessionToken = `s_tok_${crypto.randomBytes(12).toString('hex')}`;
 
   // Cryptographic signature with HMAC-SHA256
-  const signingSecret = process.env.TICKET_SIGNING_SECRET || DEFAULT_SIGNING_SECRET;
   const canonicalTicketString = `${bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}`;
   const hmac = crypto.createHmac('sha256', signingSecret);
   hmac.update(canonicalTicketString);
