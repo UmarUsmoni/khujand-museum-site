@@ -1,14 +1,14 @@
 /* Visit. One number rules the page: the hour in Khujand. It comes from the clock, from the arc of the sun (#sunRange) or, for checks,
    from the address (?hour=16.5). Light, giant hour and state follow it. Without WebGL the wall stays a plain colour of the same light. */
-import { FROM, TO, arcPath, arcPoint, clamp, clock, dateAt, hourNow, lightAt, midnight, sunDay } from '../visit/light.js?v=5.0';
-import { painted } from '../painted.js?v=5.0';
+import { FROM, TO, arcPath, arcPoint, clamp, clock, dateAt, hourNow, lightAt, midnight, sunDay } from '../visit/light.js?v=5.1';
+import { painted } from '../painted.js?v=5.1';
 
 const $ = (id) => document.getElementById(id), root = $('visitWall'), t = (k, f) => window.MuseumI18n?.t(k, f) ?? f;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 const asked = parseFloat(new URLSearchParams(location.search).get('hour'));
 const S = { hour: hourNow(), day: midnight(), hot: -1, turn: 0, ray: 0, on: 0, fold: 0, stir: 0, atlas: null, onatlas: null };
 let flat = null; // the still wall, only without a graphics card
-const plain = () => { root.classList.add('no-wall'); if (flat) return flat.light?.(); flat = {}; import('../visit/flat.js?v=5.0').then((m) => { flat = m.flatWall(root, S); }).catch((e) => console.info('Plain colours only:', e.message)); };
+const plain = () => { root.classList.add('no-wall'); if (flat) return flat.light?.(); flat = {}; import('../visit/flat.js?v=5.1').then((m) => { flat = m.flatWall(root, S); }).catch((e) => console.info('Plain colours only:', e.message)); };
 let held = Number.isFinite(asked) ? clamp(asked, 0, 23.99) : null, goal = held ?? S.hour, wall = null, raf = 0, last = 0;
 const range = $('sunRange'), arc = root.querySelector('.arc'), sun = root.querySelector('.arc-sun'), digits = $('visitClock'), state = $('visitState');
 
@@ -53,13 +53,13 @@ root.querySelectorAll('.door').forEach((el, i) => { const set = (v) => () => { S
 const near = (el, f) => { const o = new IntersectionObserver((q) => { if (q.some((e) => e.isIntersecting)) { o.disconnect(); f(); } }, { rootMargin: '900px 0px' }); o.observe(el); };
 let disc = null;
 near($('compass'), async () => {
-  const { initCompass, paintCompass } = await import('../visit/compass.js?v=5.0'), box = $('compass'), far = $('farNumber'); let plate = null, city = null;
+  const { initCompass, paintCompass } = await import('../visit/compass.js?v=5.1'), box = $('compass'), far = $('farNumber'); let plate = null, city = null;
   const name = () => { $('farCity').textContent = city?.querySelector('span').textContent ?? ''; };
   const show = () => { const c = paintCompass(compass.names()); disc = c; name(); if (wall) wall.disc(c); else { plate?.remove(); plate = c; box.append(c); } };
   const compass = initCompass(box, { still, change: (n) => { S.turn = n.turn; S.ray = n.ray; S.on = n.on; if (plate) plate.style.transform = `rotate(${n.turn}rad)`; wall?.stir(); }, choose: (i, b) => { city = b; name(); far.replaceChildren(...[...b.dataset.km].map((c) => Object.assign(document.createElement('span'), { textContent: c }))); wall?.kids(); } });
   await document.fonts.load('900 40px Commissioner', 'АӣA'); compass.pick(4); show(); document.addEventListener('museum:locale', show);
 });
-near($('ticket-booking'), async () => { const { initTicket } = await import('../visit/ticket.js?v=5.0'), k = initTicket({ still }); if (!k) return; if (S.atlas) k.atlas(S.atlas); else { S.onatlas = (a) => k.atlas(a); if (root.classList.contains('no-wall')) k.own(); } });
+near($('ticket-booking'), async () => { const { initTicket } = await import('../visit/ticket.js?v=5.1'), k = initTicket({ still }); if (!k) return; if (S.atlas) k.atlas(S.atlas); else { S.onatlas = (a) => k.atlas(a); if (root.classList.contains('no-wall')) k.own(); } });
 const flag = (el, name, o) => new IntersectionObserver((q) => document.documentElement.classList.toggle(name, q[q.length - 1].isIntersecting), o).observe(el);
 flag($('ticket-booking'), 'has-total'); flag($('ticketSummary'), 'at-summary', { rootMargin: '0px 0px -30% 0px' }); // the bar with the total steps aside where the summary itself is in sight
 
@@ -84,7 +84,7 @@ window.MuseumSun?.take(); line(); write(); if (!still && held === null) { // the
 paint(); go(); setTimeout(minute, 60000 - Date.now() % 60000 + 50);
 new ResizeObserver(line).observe(arc); document.addEventListener('museum:locale', () => { describe(); wall?.relocate(); });
 async function build() {
-  try { root.classList.remove('no-wall'); const { mountWall } = await import('../visit/stage.js?v=5.0'); await document.fonts.load('900 100px Commissioner', 'АӣA0').catch(() => 0); wall = await mountWall(root, S, { still, phone }); if (disc) wall?.disc(disc); if (new URLSearchParams(location.search).has('debug')) window.visitStage = wall; } catch (e) { wall = null; root.classList.remove('is-live'); plain(); if (!S.atlas && S.onatlas) import('../visit/ticket.js?v=5.0').then((m) => m.shapes()).then(S.onatlas); console.info('The wall stays plain:', e.message); }
+  try { root.classList.remove('no-wall'); const { mountWall } = await import('../visit/stage.js?v=5.1'); await document.fonts.load('900 100px Commissioner', 'АӣA0').catch(() => 0); wall = await mountWall(root, S, { still, phone }); if (disc) wall?.disc(disc); if (new URLSearchParams(location.search).has('debug')) window.visitStage = wall; } catch (e) { wall = null; root.classList.remove('is-live'); plain(); if (!S.atlas && S.onatlas) import('../visit/ticket.js?v=5.1').then((m) => m.shapes()).then(S.onatlas); console.info('The wall stays plain:', e.message); }
 }
 const canvas = root.querySelector('canvas');
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); wall?.stop(); wall = null; plain(); }); canvas.addEventListener('webglcontextrestored', build);

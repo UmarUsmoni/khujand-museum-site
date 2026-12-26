@@ -1,10 +1,10 @@
 /* The trench: ties the wall (earth.js) and the finds to the page. HTML and CSS make the layout; this file only reads where
    every layer, word and find stands and puts the same thing into the earth. Below the real wall lies a second, pressed one
    (all layers, a third of a screen each, with their years): it is what one passes on the way up. */
-import { Earth } from './earth.js?v=5.0';
-import { edgeAt, fullVS, layerFS } from './matter.js?v=5.0';
-import { Coins, KHUM, Lathe, picture, Relief } from './finds.js?v=5.0';
-import { letters, paintLetters, paintLine, stencil, whole, widthOf, capOf } from './type.js?v=5.0';
+import { Earth } from './earth.js?v=5.1';
+import { edgeAt, fullVS, layerFS } from './matter.js?v=5.1';
+import { Coins, KHUM, Lathe, picture, Relief } from './finds.js?v=5.1';
+import { letters, paintLetters, paintLine, stencil, whole, widthOf, capOf } from './type.js?v=5.1';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, soft = (t) => { t = clamp(t); return t * t * (3 - 2 * t); }, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const INK = { chalk: [.955, .955, .92], soot: [.085, .06, .05], ember: [-1, 0, 0] };

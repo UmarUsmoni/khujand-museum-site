@@ -1,6 +1,6 @@
 /* The compass of black and white marble that lies in front of the park, seen from above: eight rays to eight cities, each at its true
    bearing from Khujand. It is painted once; the wall (or the browser, without WebGL) turns the picture. Up is north at turn 0. */
-import { TAU, rng } from '../wall/relief.js?v=5.0';
+import { TAU, rng } from '../wall/relief.js?v=5.1';
 
 const S = 1024, C = S / 2, make = (w = S, h = w) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 function marble(base, vein, seed, n) {

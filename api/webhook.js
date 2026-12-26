@@ -8,12 +8,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-
-// Default fallback secret for webhook signature verification
-const DEFAULT_WEBHOOK_SECRET = 'whsec_khujand_museum_mock_webhook_key_9981';
-
-// Fallback secret for cryptographic HMAC-SHA256 ticket signing
-const DEFAULT_SIGNING_SECRET = 'khujand-fortress-museum-secret-salt-2026';
+const secret = require('./_secret.js');
 
 // Tolerance for replay attacks: 300 seconds (5 minutes)
 const REPLAY_TOLERANCE_MS = 300 * 1000;
@@ -30,7 +25,7 @@ function updateOrderStatusInCache(identifiers, status, webhookAmountInfo = {}) {
     const orders = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
     let existingOrder = null;
     for (const key of lookupKeys) {
-      if (orders[key]) {
+      if (Object.hasOwn(orders, key) && orders[key]) {
         existingOrder = orders[key];
         break;
       }
@@ -63,15 +58,14 @@ function updateOrderStatusInCache(identifiers, status, webhookAmountInfo = {}) {
         };
       }
 
-      const signingSecret = process.env.TICKET_SIGNING_SECRET || DEFAULT_SIGNING_SECRET;
+      const signingSecret = secret('TICKET_SIGNING_SECRET');
       const amountTjs = Number(existingOrder.amountTjs ?? existingOrder.amount);
       const visitDate = (existingOrder.receipt && existingOrder.receipt.date) || '';
       const canonicalTicketString = `${existingOrder.bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}`;
-      const signature = crypto.createHmac('sha256', signingSecret)
-        .update(canonicalTicketString)
-        .digest('hex')
-        .slice(0, 16)
-        .toUpperCase();
+      const signature = (signingSecret
+        ? crypto.createHmac('sha256', signingSecret).update(canonicalTicketString).digest('hex').slice(0, 16)
+        : crypto.randomBytes(8).toString('hex')
+      ).toUpperCase();
       const ticketQr = `${existingOrder.bookingNumber}|${amountTjs.toFixed(2)}|${visitDate}|${signature}`;
 
       const updatedOrder = {
@@ -137,6 +131,16 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 405, {
       received: false,
       error: 'Only POST method is allowed for webhook notifications.'
+    });
+  }
+
+  // Without a key nobody can prove that a message comes from the payment service, so none is accepted
+  const webhookSecret = secret('WEBHOOK_SECRET');
+  if (!webhookSecret) {
+    return sendJson(res, 503, {
+      received: false,
+      code: 'WEBHOOK_NOT_CONFIGURED',
+      error: 'Notifications are switched off: WEBHOOK_SECRET is not set on the server.'
     });
   }
 
@@ -218,7 +222,6 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const webhookSecret = process.env.WEBHOOK_SECRET || DEFAULT_WEBHOOK_SECRET;
   let expectedSig = '';
 
     // If Stripe signature scheme (timestamped)

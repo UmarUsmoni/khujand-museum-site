@@ -141,9 +141,9 @@
 
   if (saveData || !hasWebGL2()) flat();
   else {
-    import('./painted.js?v=5.0')
+    import('./painted.js?v=5.1')
       .then((first) => first.painted)
-      .then(() => import('./pages/home.js?v=5.0'))
+      .then(() => import('./pages/home.js?v=5.1'))
       .then((page) => page.start({ root, stage, onfail: flat }))
       .then((dispose) => { stop = dispose || stop; })
       .catch((error) => { console.warn('The 3D model cannot start, pictures take its place:', error); flat(); });

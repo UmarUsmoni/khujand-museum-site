@@ -1,7 +1,7 @@
 /* Takes a piece of real text on the page and returns its shape as a sheet of distances, exactly where the browser has set it.
    The text itself stays in the document for reading, searching and speaking; the wall only borrows its form. */
-import { carve } from './carve.js?v=5.0';
-import { sheet } from './relief.js?v=5.0';
+import { carve } from './carve.js?v=5.1';
+import { sheet } from './relief.js?v=5.1';
 
 export async function trace(el, { margin = 40, most = 900, res = 1, only = null } = {}) {
   const box = el.getBoundingClientRect(), glyphs = []; if (!box.width) return null; const range = document.createRange(), walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);

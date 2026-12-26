@@ -7,7 +7,7 @@
  *   players request them in ranges, which the Cache API cannot store.
  * After a change of styles, scripts or texts raise the version in the addresses and here.
  */
-const VERSION = 'v5.0';
+const VERSION = 'v5.1';
 const SHELL = `khujand-shell-${VERSION}`;
 const ASSETS = `khujand-assets-${VERSION}`;
 const ASSET_LIMIT = 300;
@@ -21,7 +21,7 @@ const FONT_HOSTS = [FONT_STYLES, 'fonts.gstatic.com'];
 /** One cache key per page: /index.html, / and /?lang=en are the same document. */
 function pageKey(url) {
   const path = url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
-  return path === '/index' ? '/' : path;
+  return path === '/index' ? '/' : path.replace(/(.)\/+$/, '$1');
 }
 
 /** What a page is made of: own files and the fonts, but no pages, sounds or answers of the server functions. */
@@ -89,11 +89,13 @@ async function servePage(event, url) {
     return response;
   });
   event.waitUntil(network.catch(() => {}));
-  const silent = new Promise(resolve => setTimeout(resolve, PATIENCE)).then(() => saved(key)).then(copy => copy || network);
+  // the addresses inside a page are relative: a saved page is only shown under its own address, without a slash at the end
+  const own = copy => (copy && url.pathname !== '/' && url.pathname.endsWith('/') ? Response.redirect(key + url.search, 302) : copy);
+  const silent = new Promise(resolve => setTimeout(resolve, PATIENCE)).then(() => saved(key)).then(copy => own(copy) || network);
   try {
     return await Promise.race([network, silent]);
   } catch (offline) {
-    return (await saved(key)) || (await saved('/')) || Response.error();
+    return own(await saved(key)) || (await saved('/') ? Response.redirect('/' + url.search, 302) : Response.error());
   }
 }
 

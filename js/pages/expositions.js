@@ -4,8 +4,8 @@
    - where one picture pushes the other out of sight (the title goes up; on phones always) every row of stones has a door of its own. It
      opens just before the row is seen and its stones fly in their own time, so the page may stop anywhere.
    Every theme has a second picture behind the first: the stones under the hand turn over, the button turns them all. */
-import { mountWall, WAYS } from '../stone/wall.js?v=5.0';
-import { painted } from '../painted.js?v=5.0';
+import { mountWall, WAYS } from '../stone/wall.js?v=5.1';
+import { painted } from '../painted.js?v=5.1';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
@@ -199,4 +199,4 @@ async function start() {
 window.MuseumSun?.take(); canvas.addEventListener('webglcontextlost', (q) => { q.preventDefault(); wall?.stop(); wall = null; doc.classList.remove('has-wall'); doc.classList.add('no-wall'); }); canvas.addEventListener('webglcontextrestored', () => { S.p = Math.max(0, S.p); start(); });
 names = chain(); measure(); hand(); painted.then(start);
 // what lies below the wall comes when one gets near it
-const lower = new IntersectionObserver((q) => { if (!q.some((e) => e.isIntersecting)) return; lower.disconnect(); import('../stone/floor.js?v=5.0').then((m) => m.floor()).catch((e) => console.error(e)); }, { rootMargin: '160% 0px' }); lower.observe($('.floor'));
+const lower = new IntersectionObserver((q) => { if (!q.some((e) => e.isIntersecting)) return; lower.disconnect(); import('../stone/floor.js?v=5.1').then((m) => m.floor()).catch((e) => console.error(e)); }, { rootMargin: '160% 0px' }); lower.observe($('.floor'));

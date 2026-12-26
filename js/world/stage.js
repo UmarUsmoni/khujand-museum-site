@@ -1,6 +1,6 @@
 /* Puts the maquette on the graphics card. What it consists of comes from build.js: out of a thread of its own (builder.js),
    or, in browsers without such threads, made here, a little at a time. */
-import { World } from './engine.js?v=5.0';
+import { World } from './engine.js?v=5.1';
 
 /* the browser draws a picture between two portions of work; a hidden tab draws none and goes on all the same */
 const breathe = () => new Promise((ok) => {
@@ -24,7 +24,7 @@ function order(phone, turn) {
   const shelf = [];
   let take = null, broken = null;
   const put = (q) => { shelf.push(q); take?.(); };
-  const thread = new Worker(new URL('./builder.js?v=5.0', import.meta.url), { type: 'module' });
+  const thread = new Worker(new URL('./builder.js?v=5.1', import.meta.url), { type: 'module' });
   const ask = () => thread.postMessage({ k: turn() });
   thread.onmessage = ({ data }) => {
     if (data.kind === 'broken') broken = data.why;
@@ -46,7 +46,7 @@ function order(phone, turn) {
 }
 
 async function* made(turn, slice) {
-  const { epoch, land } = await import('./build.js?v=5.0');
+  const { epoch, land } = await import('./build.js?v=5.1');
   const all = function* () { yield* land(1); for (let k; (k = turn()) !== null;) yield* epoch(k, 1); };
   let t = performance.now();
   for (const q of all()) {

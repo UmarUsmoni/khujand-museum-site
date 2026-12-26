@@ -1,7 +1,7 @@
 /* Walls, towers and gates of the four epochs. The gate always stands in the same place, so that a visitor
    can compare one epoch with the next. */
-import { MAT, Mesh, lerp } from './geo.js?v=5.0';
-import { height } from './land.js?v=5.0';
+import { MAT, Mesh, lerp } from './geo.js?v=5.1';
+import { height } from './land.js?v=5.1';
 
 // polygon in the XY plane extruded along z, points counter-clockwise seen from +z
 export function plate(m, pts, d, { z = 0, back = true, sides = true } = {}) {

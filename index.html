@@ -39,7 +39,7 @@
       html.className += ' i18n-wait';
       setTimeout(function () { html.classList.remove('i18n-wait'); }, 1500);
       var early = document.createElement('link');
-      early.rel = 'preload'; early.as = 'fetch'; early.crossOrigin = 'anonymous'; early.href = 'data/i18n/' + lang + '.json?v=5.0';
+      early.rel = 'preload'; early.as = 'fetch'; early.crossOrigin = 'anonymous'; early.href = 'data/i18n/' + lang + '.json?v=5.1';
       document.head.appendChild(early);
     }
   } catch (e) {}
@@ -47,30 +47,30 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=5.0">
-<link rel="stylesheet" href="css/home.css?v=5.0">
+<link rel="stylesheet" href="css/style.css?v=5.1">
+<link rel="stylesheet" href="css/home.css?v=5.1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,VOLM,wght@0,0,400;0,0,600;100,100,900&amp;display=swap" media="print" fetchpriority="high" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,VOLM,wght@0,0,400;0,0,600;100,100,900&amp;display=swap"></noscript>
 <link rel="preload" as="image" type="image/avif" href="images/model/city.avif" media="(min-aspect-ratio: 1001/1000)">
 <link rel="preload" as="image" type="image/avif" href="images/model/city-t.avif" media="(min-width: 761px) and (max-aspect-ratio: 1/1)">
 <link rel="preload" as="image" type="image/avif" href="images/model/city-m.avif" media="(max-width: 760px) and (max-aspect-ratio: 1/1)">
-<link rel="modulepreload" href="js/painted.js?v=5.0">
-<link rel="modulepreload" href="js/pages/home.js?v=5.0">
-<link rel="modulepreload" href="js/world/voyage.js?v=5.0">
-<link rel="modulepreload" href="js/world/engine.js?v=5.0">
-<link rel="modulepreload" href="js/world/stage.js?v=5.0">
-<link rel="modulepreload" href="js/world/shaders.js?v=5.0">
-<link rel="modulepreload" href="js/world/light.js?v=5.0">
-<link rel="modulepreload" href="js/world/geo.js?v=5.0">
-<link rel="modulepreload" href="js/world/tour.js?v=5.0">
-<link rel="modulepreload" href="js/world/places.js?v=5.0">
-<link rel="modulepreload" href="js/world/explorer.js?v=5.0">
-<link rel="modulepreload" href="js/world/pins.js?v=5.0">
-<link rel="modulepreload" href="js/world/air.js?v=5.0">
-<link rel="modulepreload" href="js/wall/backdrop.js?v=5.0">
-<link rel="modulepreload" href="js/wall/letters.js?v=5.0">
-<link rel="modulepreload" href="js/wall/relief.js?v=5.0">
-<link rel="modulepreload" href="js/wall/carve.js?v=5.0">
+<link rel="modulepreload" href="js/painted.js?v=5.1">
+<link rel="modulepreload" href="js/pages/home.js?v=5.1">
+<link rel="modulepreload" href="js/world/voyage.js?v=5.1">
+<link rel="modulepreload" href="js/world/engine.js?v=5.1">
+<link rel="modulepreload" href="js/world/stage.js?v=5.1">
+<link rel="modulepreload" href="js/world/shaders.js?v=5.1">
+<link rel="modulepreload" href="js/world/light.js?v=5.1">
+<link rel="modulepreload" href="js/world/geo.js?v=5.1">
+<link rel="modulepreload" href="js/world/tour.js?v=5.1">
+<link rel="modulepreload" href="js/world/places.js?v=5.1">
+<link rel="modulepreload" href="js/world/explorer.js?v=5.1">
+<link rel="modulepreload" href="js/world/pins.js?v=5.1">
+<link rel="modulepreload" href="js/world/air.js?v=5.1">
+<link rel="modulepreload" href="js/wall/backdrop.js?v=5.1">
+<link rel="modulepreload" href="js/wall/letters.js?v=5.1">
+<link rel="modulepreload" href="js/wall/relief.js?v=5.1">
+<link rel="modulepreload" href="js/wall/carve.js?v=5.1">
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 <script type="application/ld+json">
 {
@@ -214,7 +214,7 @@
 <canvas id="scroll-world-canvas"></canvas>
 <div class="dusk"></div>
 <div class="pins" data-voy-ui><button type="button" data-era="0" data-spot="wall" hidden data-i18n="era.sogdiana.wall.t">Древняя стена</button><button type="button" data-era="0" data-spot="rampart" hidden data-i18n="era.sogdiana.rampart.t">Первое поселение</button><button type="button" data-era="0" data-spot="jars" hidden data-i18n="era.sogdiana.jars.t">Кладовая для зерна</button><button type="button" data-era="0" data-spot="saka" hidden data-i18n="era.sogdiana.saka.t">Саки</button><button type="button" data-era="1" data-spot="gate" hidden data-i18n="era.alexandria.gate.t">Двадцать или семнадцать дней</button><button type="button" data-era="1" data-spot="works" hidden data-i18n="era.alexandria.works.t">Стена в 60 стадиев</button><button type="button" data-era="1" data-spot="settlers" hidden data-i18n="era.alexandria.settlers.t">Первые жители</button><button type="button" data-era="1" data-spot="engines" hidden data-i18n="era.alexandria.engines.t">Машины у реки</button><button type="button" data-era="1" data-spot="crossing" hidden data-i18n="era.alexandria.crossing.t">Плоты и кожаные мехи</button><button type="button" data-era="1" data-spot="question" hidden data-i18n="era.alexandria.question.t">Та ли это Александрия?</button><button type="button" data-era="2" data-spot="island" hidden data-i18n="era.timur.island.t">Крепость на острове</button><button type="button" data-era="2" data-spot="boats" hidden data-i18n="era.timur.boats.t">Двенадцать крытых лодок</button><button type="button" data-era="2" data-spot="causeway" hidden data-i18n="era.timur.causeway.t">Камни в реку</button><button type="button" data-era="2" data-spot="camp" hidden data-i18n="era.timur.camp.t">Хашар</button><button type="button" data-era="2" data-spot="engines" hidden data-i18n="era.timur.engines.t">Камнемёты</button><button type="button" data-era="2" data-spot="town" hidden data-i18n="era.timur.town.t">Город до монголов</button><button type="button" data-era="2" data-spot="fate" hidden data-i18n="era.timur.fate.t">Судьба Тимурмалика</button><button type="button" data-era="3" data-spot="museum" hidden data-i18n="era.modern.museum.t">Исторический музей</button><button type="button" data-era="3" data-spot="gate" hidden data-i18n="era.modern.gate.t">Восточные ворота</button><button type="button" data-era="3" data-spot="domes" hidden data-i18n="era.modern.domes.t">Семь куполов</button><button type="button" data-era="3" data-spot="ark" hidden data-i18n="era.modern.ark.t">Арк</button><button type="button" data-era="3" data-spot="mahalla" hidden data-i18n="era.modern.mahalla.t">Старая махалля</button><button type="button" data-era="3" data-spot="kamol" hidden data-i18n="era.modern.kamol.t">Камол Худжанди</button><button type="button" data-era="3" data-spot="ridge" hidden data-i18n="era.modern.ridge.t">Моголтау</button></div>
-<div class="lens" id="explorer" role="dialog" aria-modal="true" aria-labelledby="explorerTitle" data-voy-ui hidden>
+<div class="lens" id="explorer" role="dialog" aria-labelledby="explorerTitle" data-voy-ui hidden>
 <h2 class="sr-only" id="explorerTitle" data-i18n="x.title">Макет Худжандской крепости</h2>
 <div class="lens-top" data-wall><button type="button" class="btn btn-plain lens-tour" data-tour><span class="tour-start" data-i18n="x.tour">Послушать экскурсию</span><span class="tour-stop" data-i18n="x.tour_stop">Остановить экскурсию</span></button><button type="button" class="btn btn-ink lens-close" data-close data-i18n="a11y.close">Закрыть</button></div>
 <div class="lens-card plate" data-wall><ol><li data-era="0" data-spot="wall" hidden><h3 data-i18n="era.sogdiana.wall.t">Древняя стена</h3><p data-i18n="era.sogdiana.wall.x">В 1970-х годах археолог Т. В. Беляева открыла у северного края крепости отрезок стены из сырцового кирпича и пахсы, битой глины. Она датировала его V–IV веками до н. э.</p><p class="source" data-i18n="era.sogdiana.wall.s">Раскоп 33, 1976 год</p></li>
@@ -639,9 +639,9 @@ if (card) { card.hidden = false; box.classList.add('has-card'); }
 <button type="button" id="audioToggle" aria-label="Фоновая музыка" data-i18n-aria="a11y.music" title="Фоновая музыка" data-i18n-title="a11y.music" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="mute-line" d="M4 4l16 16"/></svg></button>
 </div>
 <audio id="bgMusic" src="audio/ambient.mp3" loop preload="none"></audio>
-<script defer src="js/main.js?v=5.0"></script>
-<script defer src="js/scroll-world.js?v=5.0"></script>
-<script defer src="js/animations.js?v=5.0"></script>
-<script type="module" src="js/app-enhancements.js?v=5.0"></script>
+<script defer src="js/main.js?v=5.1"></script>
+<script defer src="js/scroll-world.js?v=5.1"></script>
+<script defer src="js/animations.js?v=5.1"></script>
+<script type="module" src="js/app-enhancements.js?v=5.1"></script>
 </body>
 </html>
