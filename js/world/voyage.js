@@ -2,11 +2,11 @@
    The page decides where things happen: [data-voy="hero|about|four|era0..era3|gate"] are the marks on the way; inside an
    epoch every [data-beat="name"] is a stop of the camera at VIEWS.beats[epoch][name].
    Everything can be used from the first moment; the model itself appears after build(). */
-import { World } from './engine.js?v=5.0';
-import { raise } from './stage.js?v=5.0';
-import { firesAt, lightAt } from './light.js?v=5.0';
-import { clamp, lerp } from './geo.js?v=5.0';
-import { VIEWS, ease, mixView } from './tour.js?v=5.0';
+import { World } from './engine.js?v=5.1';
+import { raise } from './stage.js?v=5.1';
+import { firesAt, lightAt } from './light.js?v=5.1';
+import { clamp, lerp } from './geo.js?v=5.1';
+import { VIEWS, ease, mixView } from './tour.js?v=5.1';
 
 const RAD = Math.PI / 180;
 

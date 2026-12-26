@@ -1,7 +1,7 @@
 /* The light of the four epochs. sun: direction to the sun; sunC, sky, gnd: light from the sun, the sky and the ground;
    haze + fog [from, density, strength]; top/low/halo: backdrop; deep/shoal: river; fire: colour of the fires;
    glow: burning things; tint: final grade */
-import { clamp, lerp } from './geo.js?v=5.0';
+import { clamp, lerp } from './geo.js?v=5.1';
 
 const norm = (v) => { const l = Math.hypot(...v); return v.map((q) => q / l); };
 export const LIGHT = [

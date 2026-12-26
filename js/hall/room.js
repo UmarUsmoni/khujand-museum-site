@@ -1,8 +1,8 @@
 /* The hall: after the real basement hall of the museum (orange stucco piers with dark joints, coves of hot yellow light, bull capitals,
    a crimson showcase, a painted view in turquoise light, polished black granite). Metres; the screen wall is at -z, the window at +z. */
-import { Geo, M4, TAU, PI, clamp, hex, pause, rng } from './core.js?v=5.0';
-import { MATERIAL } from './stage.js?v=5.0';
-import { OUT } from './glsl.js?v=5.0';
+import { Geo, M4, TAU, PI, clamp, hex, pause, rng } from './core.js?v=5.1';
+import { MATERIAL } from './stage.js?v=5.1';
+import { OUT } from './glsl.js?v=5.1';
 
 const T = M4.trs, I = M4.id();
 export const HALL = { x: 8.6, h: 6.4, z0: 9, z1: -10, win: { w: 4.4, y: .5, h: 4.9 } };

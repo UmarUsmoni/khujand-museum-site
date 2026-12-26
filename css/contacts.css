@@ -390,7 +390,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 }
 /* ===== 14. Without a graphics card (class no-wall) or without scripts: the same wall as a still picture. js/visit/flat.js gives the grey reliefs
    --islimi, --girih, --frieze, --tread and the colours of the hour --out, --room, --floor; here they are laid over one another ===== */
-.no-wall .hole, html:not(.js) .hole { background: var(--ink) url("../images/visit/doors.webp?v=5.0") calc(var(--n) * 16.6667%) 0 / 700% 100%; }
+.no-wall .hole, html:not(.js) .hole { background: var(--ink) url("../images/visit/doors.webp?v=5.1") calc(var(--n) * 16.6667%) 0 / 700% 100%; }
 html:not(.js) .tablet, html:not(.js) .total-bar { display: none; }
 .no-wall [data-zone] { --z: var(--out, var(--lit)); isolation: isolate; background-color: var(--z); background-blend-mode: hard-light; }
 .no-wall [data-zone=room] { --z: var(--room); --wall-ink: var(--room-ink); } .no-wall [data-zone=floor] { --z: var(--floor); --wall-ink: var(--floor-ink); }
@@ -400,7 +400,7 @@ html:not(.js) .tablet, html:not(.js) .total-bar { display: none; }
 .no-wall .s-now h1, .no-wall .tablet, .no-wall .ticket-booking-section > h2 { background: var(--z); box-shadow: 0 0 0 11px var(--z), 0 0 0 13px rgb(0 0 0 / .3), inset 0 0 0 2px rgb(0 0 0 / .26), inset 3px 4px 0 2px rgb(0 0 0 / .12); }
 .no-wall .ticket-booking-section > h2 { width: fit-content; padding: 10px 20px 16px; }
 .no-wall .wins { position: relative; } .no-wall .wins::before { content: ""; position: absolute; z-index: -1; inset: -30px -100vw 24px; background: var(--girih) 50% 0 var(--z); background-blend-mode: hard-light; border-block: 9px solid var(--z); box-shadow: 0 0 0 2px rgb(0 0 0 / .3), inset 0 0 0 2px rgb(0 0 0 / .3); }
-.no-wall :is(.s-hours, .s-doors) { overflow: clip; } .no-wall .win i { background: var(--sky, var(--ganch)); box-shadow: inset 7px 9px 0 rgb(2 24 30 / .42); } .no-wall .win:nth-child(5) i { background: url("../images/visit/doors.webp?v=5.0") 100% 0 / 700% 100%; }
+.no-wall :is(.s-hours, .s-doors) { overflow: clip; } .no-wall .win i { background: var(--sky, var(--ganch)); box-shadow: inset 7px 9px 0 rgb(2 24 30 / .42); } .no-wall .win:nth-child(5) i { background: url("../images/visit/doors.webp?v=5.1") 100% 0 / 700% 100%; }
 .no-wall .door > * { position: relative; } .no-wall .door > *::before { content: ""; position: absolute; z-index: -1; left: calc(50% - (var(--dw) * .5 * var(--u)) - 26px); width: calc(var(--dw) * var(--u) + 52px); top: -28px; bottom: 30px; background: var(--girih) 50% 0 var(--z); background-blend-mode: hard-light; border: 7px solid var(--z); box-shadow: 0 0 0 2px rgb(0 0 0 / .3); }
 .no-wall .door-3 > *::before { left: calc(12% - 26px); } .no-wall .door-5 > *::before { left: calc((100% - var(--side) - var(--dw) * var(--u)) / 2 - 26px); }
 .flat-tour { display: none; } .no-wall .flat-tour { position: absolute; z-index: -1; left: 0; bottom: 40px; display: block; width: 100%; }

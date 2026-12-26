@@ -2,8 +2,8 @@
    every place, and a tour where the voice of the audio guide leads the camera.
    box: the dialog. Inside: [data-era-go="0..3"] buttons, input[data-time], li[data-era][data-spot] (the cards),
    [data-step="-1|1"], [data-count], [data-close], [data-tour]. Buttons anywhere on the page open it: [data-explore="0..3"]. */
-import { mountPins } from './pins.js?v=5.0';
-import { VIEWS } from './tour.js?v=5.0';
+import { mountPins } from './pins.js?v=5.1';
+import { VIEWS } from './tour.js?v=5.1';
 
 // what the voice of the audio guide speaks about, in shares of its length: [from, epoch, place or null for the whole city]
 const TOUR = [
@@ -36,6 +36,7 @@ export function mountExplorer(root, box, layer, voyage, { voice = null, onchange
     for (const c of cards) c.hidden = c.dataset.spot !== S.spot || +c.dataset.era !== S.k;
     for (const b of layer.querySelectorAll('[data-spot]')) b.toggleAttribute('data-on', b.dataset.spot === S.spot && +b.dataset.era === S.k);
     box.classList.toggle('has-card', !!S.spot);
+    if (cards[0]) cards[0].closest('.lens-card').scrollTop = 0; // the next story starts with its first line
     const list = names(S.k), i = list.findIndex((c) => c.dataset.spot === S.spot);
     if (count) count.textContent = i < 0 ? '' : `${i + 1} / ${list.length}`;
     fence();

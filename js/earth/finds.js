@@ -1,6 +1,6 @@
 /* What lies in the wall. A find is a relief: height, slope, colour, gloss. It has its own depth z; while z is below the surface
    the earth covers it, when it rises it comes through the earth, highest point first. */
-import { CRACKS, HEAD, RANDOM } from './matter.js?v=5.0';
+import { CRACKS, HEAD, RANDOM } from './matter.js?v=5.1';
 
 // the wall as it is now: baked matter minus what the brush has taken away. Shared by the wall itself and by every find.
 export const WALL = RANDOM + `

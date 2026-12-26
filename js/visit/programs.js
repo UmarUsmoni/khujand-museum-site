@@ -1,7 +1,7 @@
 /* Some things the wall of the home page does not know: doors and windows that open, a marble disc, a sheet of paper that folds.
    They are drawn over the finished wall, but take their light and the shadows that fall on them from the same buffer. */
-import { Wall } from '../wall/wall.js?v=5.0';
-import { slantVS } from '../wall/glsl.js?v=5.0';
+import { Wall } from '../wall/wall.js?v=5.1';
+import { slantVS } from '../wall/glsl.js?v=5.1';
 
 const HEAD = `#version 300 es
 precision highp float; precision highp sampler2D;
