@@ -248,32 +248,49 @@ class TestTier1Contracts(unittest.TestCase):
         expected_pages = ["/pages/expositions<", "/pages/history<", "/pages/events<", "/pages/gallery<", "/pages/contacts<"]
         for p in expected_pages:
             self.assertIn(p, content, f"sitemap.xml must include {p}")
+        # the page of a wrong address is shown at any depth: every address in it starts at the root and leads to a file
+        lost = read_file_text("404.html")
+        self.assertIn('content="noindex"', lost)
+        self.assertNotIn("404", content, "The page of a wrong address does not belong into the sitemap")
+        for address in re.findall(r'(?:href|src)="([^"]+)"', lost):
+            if re.match(r"(https?:|mailto:|tel:|#)", address):
+                continue
+            self.assertTrue(address.startswith("/"), f"404.html: {address} depends on the folder")
+            self.assertTrue((PROJECT_ROOT / re.sub(r"[?#].*$", "", address)[1:]).exists(), f"404.html: {address} leads nowhere")
 
     # -------------------------------------------------------------------------
-    # Feature 6: 3D Gold & Claymorphism Icons (M3)
+    # Feature 6: one frame and honest pictures (version 5)
     # -------------------------------------------------------------------------
-    def test_t1_f26_css_defines_clay_icon_3d_class(self):
-        """F6: css/style.css defines .clay-icon-3d class."""
+    def test_t1_f26_css_defines_labels_and_buttons(self):
+        """F6: css/style.css defines what all pages share: the museum label, the buttons, the sun of the header."""
         css_text = read_file_text("css/style.css")
-        self.assertIn(".clay-icon-3d", css_text, "css/style.css must define .clay-icon-3d class")
+        for rule in (".plate", ".btn", ".btn-big", ".lnk", ".sun"):
+            self.assertIn(rule, css_text, f"css/style.css must define {rule}")
 
-    def test_t1_f27_css_defines_clay_levitation_keyframes(self):
-        """F6: css/style.css defines micro-levitation keyframe animation for 3D icons."""
+    def test_t1_f27_every_page_has_its_own_material(self):
+        """F6: every page loads the shared frame and one stylesheet of its own, and the file exists."""
+        for page in ["index.html"] + [f"pages/{n}.html" for n in ("expositions", "history", "events", "gallery", "contacts")]:
+            own = "home" if page == "index.html" else page[6:-5]
+            html = read_file_text(page)
+            self.assertIn("css/style.css", html, f"{page} must load the shared frame")
+            self.assertIn(f"css/{own}.css", html, f"{page} must load css/{own}.css")
+            self.assertTrue(file_exists(f"css/{own}.css"), f"css/{own}.css must exist")
+
+    def test_t1_f28_shared_colours_are_tokens(self):
+        """F6: the colours of the frame are named once."""
         css_text = read_file_text("css/style.css")
-        has_keyframes = ("@keyframes clay-levitate" in css_text or "@keyframes icon-float" in css_text)
-        self.assertTrue(has_keyframes, "css/style.css must define keyframes for clay-levitate or icon-float")
+        for token in ("--ganch", "--ink", "--gold", "--pom", "--turq"):
+            self.assertRegex(css_text, token + r":\s*#[0-9a-fA-F]{6}", f"{token} must be defined")
 
-    def test_t1_f28_images_icons_or_gold_styling_present(self):
-        """F6: images/icons/ directory exists or CSS contains gold/terracotta styling tokens."""
-        css_text = read_file_text("css/style.css")
-        has_clay_tokens = ("--gold" in css_text and ("clay" in css_text.lower() or "terracotta" in css_text.lower() or ".clay-icon-3d" in css_text))
-        self.assertTrue(has_clay_tokens or dir_exists("images/icons"), "3D icon tokens or images/icons/ must be present")
-
-    def test_t1_f29_html_has_clay_icon_3d_elements(self):
-        """F6: index.html contains .clay-icon-3d elements for key museum sections."""
-        doc = parse_html_file("index.html")
-        icons = doc.select(".clay-icon-3d")
-        self.assertGreater(len(icons), 0, "index.html must contain .clay-icon-3d elements")
+    def test_t1_f29_illustrations_are_called_illustrations(self):
+        """F6: a picture that is not a photograph of the exhibit says so in the viewer of the collections."""
+        doc = parse_html_file("pages/expositions.html")
+        buttons = [b for b in doc.find_all(tag="button") if b.has_class("deepzoom-trigger-btn")]
+        self.assertEqual(len(buttons), 6, "Every theme opens a picture in the viewer")
+        drawn = ("alexander-mosaics", "silk-road-coins", "saka-golden-helmet", "tajik-atlas-suzani", "sogdian-khum", "timur-malik-statue")
+        for button in buttons:
+            if any(name in (button.get_attr("data-img") or "") for name in drawn):
+                self.assertEqual(button.get_attr("data-note-key"), "pic.note", "An illustration needs its note")
 
     def test_t1_f30_logo_icon_does_not_contain_flat_emoji_only(self):
         """F6: .logo-icon does not contain only flat emoji 🏛️ without 3D styling/markup."""
@@ -361,15 +378,19 @@ class TestTier1Contracts(unittest.TestCase):
             self.assertIn(era, sw_text, f"Epoch '{era}' must be defined in js/scroll-world.js")
 
     # -------------------------------------------------------------------------
-    # Feature 9: Cinematic Video Scroll-World Flythrough (M4)
+    # Feature 9: the living 3D model of four epochs (version 5)
     # -------------------------------------------------------------------------
-    def test_t1_f41_index_html_has_scroll_world_video_element(self):
-        """F9: index.html contains #scroll-world-video tag for the flythrough."""
+    def test_t1_f41_epochs_are_text_with_stops(self):
+        """F9: the four epochs stand in the page as text; each one has a wide view and stops of the camera."""
         doc = parse_html_file("index.html")
-        video = doc.find_one(id="scroll-world-video")
-        self.assertIsNotNone(video, "index.html must contain #scroll-world-video element")
-        video_source = video.get_attr("src", "") or video.get_attr("data-src", "")
-        self.assertIn("videos/flythrough-epochs.mp4", video_source)
+        for k in range(4):
+            sections = [n for n in doc.find_all() if n.get_attr("data-voy") == f"era{k}"]
+            self.assertEqual(len(sections), 1, f"Epoch {k} must have one section")
+            section = sections[0]
+            self.assertTrue(section.find_all(tag="h3"), f"Epoch {k} needs a heading")
+            stops = [n for n in section.find_all() if n.get_attr("data-beat")]
+            self.assertTrue(1 <= len(stops) <= 3, f"Epoch {k} has {len(stops)} stops, 1 to 3 keep the way short")
+        self.assertIsNone(doc.find_one(tag="video"), "The model is alive: no video is scrubbed by scrolling any more")
 
     def test_t1_f42_index_html_has_zero_external_video_iframes(self):
         """F9: index.html contains 0 <iframe> elements pointing to video services."""
@@ -378,18 +399,34 @@ class TestTier1Contracts(unittest.TestCase):
         video_iframes = [i for i in iframes if any(k in (i.get_attr("src") or "") for k in ["youtube", "vimeo", "bilibili"])]
         self.assertEqual(len(video_iframes), 0, "index.html must not embed external video iframes")
 
-    def test_t1_f43_scroll_world_js_wires_video_scrubbing(self):
-        """F9: js/scroll-world.js references #scroll-world-video and video scrubbing engine."""
-        if file_exists("js/scroll-world.js"):
-            sw_text = read_file_text("js/scroll-world.js")
-            self.assertIn("scroll-world-video", sw_text, "js/scroll-world.js must reference #scroll-world-video")
-            self.assertTrue("syncVideo" in sw_text or "videoEl" in sw_text, "js/scroll-world.js must wire video scrubbing")
+    def test_t1_f43_scroll_world_js_starts_the_model_or_the_pictures(self):
+        """F9: js/scroll-world.js asks for WebGL 2, loads the model as a module and has pictures for everybody else."""
+        sw_text = read_file_text("js/scroll-world.js")
+        self.assertIn("webgl2", sw_text, "js/scroll-world.js must ask for WebGL 2 first")
+        self.assertIn("saveData", sw_text, "The data saver of the visitor must be respected")
+        self.assertRegex(sw_text, r"import\('\./pages/home\.js", "The model must be loaded on demand")
+        self.assertIn("flatStory", sw_text, "There must be a way to tell the story without 3D")
 
-    def test_t1_f44_flythrough_video_file_exists_and_valid(self):
-        """F9: videos/flythrough-epochs.mp4 exists on disk and is non-empty."""
-        video_path = PROJECT_ROOT / "videos" / "flythrough-epochs.mp4"
-        self.assertTrue(video_path.exists(), "videos/flythrough-epochs.mp4 must exist")
-        self.assertGreater(video_path.stat().st_size, 1024 * 1024, "flythrough video must be valid size > 1MB")
+    def test_t1_f44_model_files_exist_and_find_each_other(self):
+        """F9: every import between the modules of the site leads to an existing file of the same version that exports the names asked for."""
+        self.assertGreaterEqual(len(list((PROJECT_ROOT / "js" / "world").glob("*.js"))), 15, "The engine of the model must be complete")
+        versions = set()
+        for file in sorted((PROJECT_ROOT / "js").rglob("*.js")):
+            code = file.read_text(encoding="utf-8")
+            where = file.relative_to(PROJECT_ROOT).as_posix()
+            for target, version in re.findall(r"""(?:from\s*|import\s*\(?\s*|new\s+URL\(\s*)['"](\.{1,2}/[\w./-]+\.js)(?:\?v=([\d.]+))?['"]""", code):
+                self.assertTrue((file.parent / target).resolve().exists(), f"{where} imports {target}, which does not exist")
+                versions.add(version)
+            for names, target in re.findall(r"""(?:import|export)\s*\{([^}]*)\}\s*from\s*['"](\.{1,2}/[\w./-]+\.js)""", code):
+                source = (file.parent / target).resolve().read_text(encoding="utf-8")
+                exported = set(re.findall(r"export\s+(?:default\s+)?(?:async\s+)?(?:function\*?|class)\s+(\w+)", source))
+                for block in re.findall(r"export\s*\{([^}]*)\}", source):
+                    exported |= {part.split(" as ")[-1].strip() for part in block.split(",") if part.strip()}
+                for line in re.findall(r"^export\s+(?:const|let|var)\s+(.*)$", source, re.MULTILINE):
+                    exported |= set(re.findall(r"(?:^|,\s*)(\w+)\s*=", line))
+                for name in (part.split(" as ")[0].strip() for part in names.split(",") if part.strip()):
+                    self.assertIn(name, exported, f"{where} asks {target} for {name}, which it does not export")
+        self.assertEqual(len(versions), 1, f"Modules of different versions must not mix: {versions}")
 
     def test_t1_f45_scroll_world_stage_is_pinned_by_css(self):
         """F9: the stage is pinned with position: sticky, and nothing on the way up breaks sticky."""
@@ -509,17 +546,19 @@ class TestTier1Contracts(unittest.TestCase):
         has_ref = "animations.js" in index_text
         self.assertTrue(has_file or has_ref, "js/animations.js must exist or be referenced in index.html")
 
-    def test_t1_f62_css_defines_3d_card_perspective(self):
-        """F13: css/style.css defines perspective for 3D cards."""
-        css_text = read_file_text("css/style.css")
-        has_persp = "perspective" in css_text.lower()
-        self.assertTrue(has_persp, "css/style.css must define perspective styling")
+    def test_t1_f62_every_inner_page_has_its_own_scene(self):
+        """F13: the material of a page is made by its own module, which starts after the first paint."""
+        for name in ("expositions", "history", "events", "gallery", "contacts"):
+            self.assertIn(f"js/pages/{name}.js", read_file_text(f"pages/{name}.html"), f"{name} must load its scene")
+            self.assertTrue(file_exists(f"js/pages/{name}.js"), f"js/pages/{name}.js must exist")
+            self.assertIn("painted.js", read_file_text(f"js/pages/{name}.js"), f"{name} must let the page be painted first")
+        self.assertIn("painted.js", read_file_text("js/scroll-world.js"), "the maquette must let the page be painted first")
 
-    def test_t1_f63_css_defines_specular_card_glare(self):
-        """F13: css/style.css defines specular glare overlay styles."""
-        css_text = read_file_text("css/style.css").lower()
-        has_glare = ("glare" in css_text or "mix-blend-mode: overlay" in css_text or "radial-gradient" in css_text)
-        self.assertTrue(has_glare, "css/style.css must define specular glare styling")
+    def test_t1_f63_scenes_respect_reduced_motion(self):
+        """F13: every scene asks whether the visitor wants less motion."""
+        for name in ("expositions", "history", "events", "gallery", "contacts"):
+            code = read_file_text(f"js/pages/{name}.js") + read_file_text(f"css/{name}.css")
+            self.assertIn("prefers-reduced-motion", code, f"{name} must respect prefers-reduced-motion")
 
     def test_t1_f64_card_tilt_checks_fine_pointer_hover(self):
         """F13: js/animations.js checks (hover: hover) and (pointer: fine)."""
@@ -575,11 +614,11 @@ class TestTier1Contracts(unittest.TestCase):
     # -------------------------------------------------------------------------
     # Feature 15: Micro-Interactions & Parallax (M6)
     # -------------------------------------------------------------------------
-    def test_t1_f71_css_defines_gold_shimmer_keyframes(self):
-        """F15: css/style.css defines @keyframes for shimmer sweep."""
-        css_text = read_file_text("css/style.css").lower()
-        has_shimmer = ("@keyframes shimmer" in css_text or "@keyframes gold-shimmer" in css_text or "@keyframes shine" in css_text)
-        self.assertTrue(has_shimmer, "css/style.css must define shimmer keyframe animation")
+    def test_t1_f71_sun_travels_along_the_header(self):
+        """F15: the sun under the header shows the progress of the page or is led by its scene."""
+        self.assertIn("--x", read_file_text("css/style.css"))
+        self.assertIn("window.MuseumSun", read_file_text("js/main.js"))
+        self.assertIn('id="sun"', read_file_text("index.html"))
 
     def test_t1_f72_magnetic_button_attraction_defined(self):
         """F15: js/animations.js defines magnetic button attraction physics."""

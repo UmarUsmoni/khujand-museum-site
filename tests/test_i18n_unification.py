@@ -213,9 +213,9 @@ class TestI18nUnificationPlaywright(unittest.TestCase):
             expo_en_qsa = page.evaluate("window.__i18nQsaCalls.slice()")
             self.assertLessEqual(len(expo_en_qsa), 5, f"Expected <=5 QSA on expositions EN switch, got {expo_en_qsa}")
             placeholder = page.locator("#expoSearchInput").get_attribute("placeholder")
-            self.assertIn("Search", placeholder or "", f"Expected English placeholder, got {placeholder!r}")
+            self.assertEqual(placeholder, "Hall, period or object", f"Expected English placeholder, got {placeholder!r}")
             self.assertEqual(page.locator("#i18nAttrProbe").get_attribute("title"), "Home")
-            self.assertEqual(page.locator("#i18nAttrProbe").get_attribute("aria-label"), "Contacts")
+            self.assertEqual(page.locator("#i18nAttrProbe").get_attribute("aria-label"), "Visit")
 
             browser.close()
 
