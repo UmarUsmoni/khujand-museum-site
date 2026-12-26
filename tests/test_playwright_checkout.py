@@ -33,6 +33,8 @@ from playwright.sync_api import sync_playwright, expect
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CHROMIUM_EXEC_PATH = r"C:\Users\user\AppData\Local\ms-playwright\chromium-1217\chrome-win64\chrome.exe"
+# the browser of Playwright, or the installed Microsoft Edge if it was never downloaded
+BROWSER = {"executable_path": CHROMIUM_EXEC_PATH} if Path(CHROMIUM_EXEC_PATH).exists() else {"channel": "msedge"}
 
 
 class LocalProjectHTTPServer:
@@ -48,7 +50,7 @@ class LocalProjectHTTPServer:
         handler_cls = lambda *args, **kwargs: http.server.SimpleHTTPRequestHandler(
             *args, directory=self.root_dir, **kwargs
         )
-        self.server = socketserver.TCPServer(("127.0.0.1", 0), handler_cls)
+        self.server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler_cls)
         self.port = self.server.server_address[1]
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
@@ -81,7 +83,7 @@ class TestPlaywrightCheckoutFlow(unittest.TestCase):
         with sync_playwright() as p:
             # Launch Chromium with explicit executable path
             browser = p.chromium.launch(
-                executable_path=CHROMIUM_EXEC_PATH,
+                **BROWSER,
                 headless=True,
                 args=["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"]
             )
