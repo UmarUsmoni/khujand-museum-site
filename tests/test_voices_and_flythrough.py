@@ -1,19 +1,16 @@
 """
-Unit & Contract Tests for ElevenLabs Studio Multi-Language Voiceovers
-and Butter-Smooth 60 FPS 3D Flyover Engine.
+Contract tests for the voices of the audio guide (ElevenLabs Studio) and for the 3D model they lead the visitor through.
 """
 
-import os
+import re
 import unittest
-import subprocess
-import json
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestVoicesAndFlythrough(unittest.TestCase):
-    """Test suite for voiceovers and smooth flyover."""
+    """The voices and the model they speak about."""
 
     def test_voice_files_exist_and_sized(self):
         """Verify that rus.mp3, eng.mp3, and taj.mp3 exist in voices/ with valid sizes."""
@@ -47,18 +44,23 @@ class TestVoicesAndFlythrough(unittest.TestCase):
         readme_text = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("ElevenLabs Studio", readme_text, "README.md must reference ElevenLabs Studio")
 
-    def test_flythrough_video_keyframe_density(self):
-        """Verify videos/flythrough-epochs.mp4 exists and has frequent keyframes for jitter-free scrubbing."""
-        video_path = PROJECT_ROOT / "videos" / "flythrough-epochs.mp4"
-        self.assertTrue(video_path.is_file(), "videos/flythrough-epochs.mp4 must exist")
-        self.assertGreater(video_path.stat().st_size, 5_000_000, "video must be > 5MB")
+    def test_voice_leads_the_camera(self):
+        """The explorer of the model knows which place belongs to which moment of the recording."""
+        explorer = (PROJECT_ROOT / "js" / "world" / "explorer.js").read_text(encoding="utf-8")
+        tour = re.search(r"const TOUR = \[(.*?)\n\];", explorer, re.S).group(1)
+        stops = [(float(a), int(k), name) for a, k, name in re.findall(r"\[([\d.]+), (\d), (?:null|'(\w+)')\]", tour)]
+        self.assertGreaterEqual(len(stops), 10, "The tour must have stops")
+        self.assertEqual([a for a, _, _ in stops], sorted(a for a, _, _ in stops), "The stops must follow the voice")
+        self.assertEqual({k for _, k, _ in stops}, {0, 1, 2, 3}, "The tour must visit every epoch")
+        self.assertIn("playAudioGuide", (PROJECT_ROOT / "js" / "main.js").read_text(encoding="utf-8"))
 
-    def test_scroll_world_js_smooth_scrubbing(self):
-        """Verify js/scroll-world.js does not use fastSeek and implements smooth interpolation."""
-        sw_text = (PROJECT_ROOT / "js" / "scroll-world.js").read_text(encoding="utf-8")
-        self.assertNotIn("fastSeek", sw_text, "scroll-world.js must not use jittery fastSeek")
-        self.assertIn("currentVideoProgress", sw_text, "scroll-world.js must track interpolated video progress")
-        self.assertIn("power2.inOut", sw_text, "scroll-world.js must use smooth easing for epoch tab clicks")
+    def test_model_moves_smoothly(self):
+        """The way through time is eased, and the picture follows the scroll without jumps of a sleeping tab."""
+        voyage = (PROJECT_ROOT / "js" / "world" / "voyage.js").read_text(encoding="utf-8")
+        self.assertRegex(voyage, r"Math\.min\(\.1,", "The time of one frame must be limited")
+        self.assertIn("prefers-reduced-motion", voyage, "Less motion on request")
+        self.assertIn("webglcontextlost", voyage, "A lost graphics context must be survived")
+        self.assertIn("dispose", voyage)
 
     def test_footer_attribution_in_html(self):
         """Verify footer in index.html references ElevenLabs Studio."""
