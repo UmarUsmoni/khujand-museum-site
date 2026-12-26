@@ -10,11 +10,13 @@ Endpoints Tested:
 """
 
 import os
+import re
 import sys
 import json
 import time
 import hmac
 import hashlib
+import datetime
 import unittest
 import subprocess
 from datetime import date, timedelta
@@ -490,6 +492,127 @@ class TestVerifyPaymentAPI(unittest.TestCase):
         """PUT /api/verify-payment.js returns HTTP 405 Method Not Allowed."""
         status, _, body = invoke_api("verify-payment.js", method="PUT")
         self.assertEqual(status, 405)
+
+    @staticmethod
+    def _next_open_visit_date() -> str:
+        """Return a valid upcoming visit date (YYYY-MM-DD) within 90 days that is not a sanitation day."""
+        candidate = datetime.date.today() + datetime.timedelta(days=10)
+        # Avoid last Monday of the month (museum sanitation day)
+        if candidate.weekday() == 0 and (candidate + datetime.timedelta(days=7)).month != candidate.month:
+            candidate += datetime.timedelta(days=1)
+        return candidate.isoformat()
+
+    def _create_test_order(self):
+        """Create a synthetic order via /api/checkout.js and return the response body."""
+        checkout_order = {
+            "date": self._next_open_visit_date(),
+            "slot": "09:00 - 11:00",
+            "tickets": {"adult": 2, "student": 0, "child": 0},
+            "buyer": {"name": "Ситора Рахимова", "email": "sitora@example.tj", "phone": "+992923334455"},
+            "paymentMethod": "korti-milli"
+        }
+        status, _, checkout_body = invoke_api("checkout.js", method="POST", body=checkout_order)
+        self.assertEqual(status, 200)
+        return checkout_body
+
+    def test_verify_payment_unsigned_request_rejected_without_leak(self):
+        """Unsigned GET /api/verify-payment?bookingNumber=<id> must be rejected without leaking PII or QR credentials."""
+        checkout_body = self._create_test_order()
+        booking_number = checkout_body.get("bookingNumber")
+        order_id = checkout_body.get("orderId")
+
+        for query in ({"bookingNumber": booking_number}, {"orderId": order_id}):
+            status, _, verify_body = invoke_api("verify-payment.js", method="GET", query=query)
+            self.assertIn(status, (400, 401))
+            self.assertFalse(verify_body.get("valid"))
+            self.assertEqual(verify_body.get("error", {}).get("code"), "MISSING_SIGNATURE")
+            self.assertNotIn("ticket", verify_body)
+            self.assertNotIn("orderId", verify_body)
+            self.assertNotIn("bookingCode", verify_body)
+            raw = json.dumps(verify_body, ensure_ascii=False)
+            self.assertNotIn("Ситора Рахимова", raw)
+            self.assertNotIn(checkout_body.get("signature"), raw)
+
+    def test_verify_payment_with_session_token(self):
+        """Matching sessionToken authorizes verification; mismatched sessionToken is rejected."""
+        checkout_body = self._create_test_order()
+        booking_number = checkout_body.get("bookingNumber")
+        session_token = checkout_body.get("sessionToken")
+
+        # Valid sessionToken succeeds
+        status, _, verify_body = invoke_api(
+            "verify-payment.js",
+            method="GET",
+            query={"bookingNumber": booking_number, "sessionToken": session_token}
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(verify_body.get("valid"))
+        self.assertEqual(verify_body.get("ticket", {}).get("bookingNumber"), booking_number)
+
+        # Wrong sessionToken is rejected without leaking ticket details
+        bad_status, _, bad_body = invoke_api(
+            "verify-payment.js",
+            method="GET",
+            query={"bookingNumber": booking_number, "sessionToken": "s_tok_invalid_token"}
+        )
+        self.assertEqual(bad_status, 401)
+        self.assertFalse(bad_body.get("valid"))
+        self.assertEqual(bad_body.get("error", {}).get("code"), "INVALID_SIGNATURE")
+        self.assertNotIn("ticket", bad_body)
+        self.assertNotIn("orderId", bad_body)
+        self.assertNotIn("bookingCode", bad_body)
+
+    def test_verify_payment_tampered_signature_omits_order_metadata(self):
+        """Invalid signature (short, equal-length, or multi-byte UTF-8) returns HTTP 400 with no orderId/bookingCode."""
+        checkout_body = self._create_test_order()
+        booking_number = checkout_body.get("bookingNumber")
+
+        for bad_sig in ("SHORT", "0000000000000000", "ЯЯЯЯЯЯЯЯЯЯЯЯЯЯЯЯ"):
+            status, _, verify_body = invoke_api(
+                "verify-payment.js",
+                method="GET",
+                query={"bookingNumber": booking_number, "signature": bad_sig}
+            )
+            self.assertEqual(status, 400)
+            self.assertFalse(verify_body.get("valid"))
+            self.assertEqual(verify_body.get("error", {}).get("code"), "INVALID_SIGNATURE")
+            self.assertNotIn("orderId", verify_body)
+            self.assertNotIn("bookingCode", verify_body)
+            self.assertNotIn("ticket", verify_body)
+
+    def test_verify_payment_prototype_keys_return_404(self):
+        """Prototype property names such as constructor or __proto__ must return HTTP 404 ORDER_NOT_FOUND."""
+        # Ensure cache file exists
+        self._create_test_order()
+
+        for proto_key in ("constructor", "__proto__", "toString", "hasOwnProperty"):
+            status, _, body = invoke_api(
+                "verify-payment.js",
+                method="GET",
+                query={"bookingNumber": proto_key}
+            )
+            self.assertEqual(status, 404)
+            self.assertFalse(body.get("valid"))
+            self.assertEqual(body.get("error", {}).get("code"), "ORDER_NOT_FOUND")
+
+    def test_verify_payment_valid_signed_csprng_booking_succeeds(self):
+        """CSPRNG bookingNumber with valid HMAC signature returns HTTP 200 with ticket details."""
+        checkout_body = self._create_test_order()
+        booking_number = checkout_body.get("bookingNumber")
+        sig = checkout_body.get("signature")
+
+        self.assertRegex(booking_number, r"^KS-2026-[0-9A-F]{12}$")
+
+        status, _, verify_body = invoke_api(
+            "verify-payment.js",
+            method="GET",
+            query={"bookingNumber": booking_number, "signature": sig}
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(verify_body.get("valid"))
+        self.assertEqual(verify_body.get("status"), "PAID")
+        self.assertEqual(verify_body.get("ticket", {}).get("bookingNumber"), booking_number)
+        self.assertEqual(verify_body.get("ticket", {}).get("qrSignature"), sig)
 
 
 class TestWebhookAPI(unittest.TestCase):

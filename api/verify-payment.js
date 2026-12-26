@@ -14,12 +14,14 @@ const DEFAULT_SIGNING_SECRET = 'khujand-fortress-museum-secret-salt-2026';
 
 // Helper to retrieve order from temp filesystem cache
 function getOrderFromCache(identifier) {
-  if (!identifier) return null;
+  if (!identifier || typeof identifier !== 'string') return null;
   try {
     const cachePath = path.join(os.tmpdir(), 'khujand_museum_orders.json');
     if (fs.existsSync(cachePath)) {
       const orders = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
-      return orders[identifier] || null;
+      if (orders && typeof orders === 'object' && Object.prototype.hasOwnProperty.call(orders, identifier)) {
+        return orders[identifier] || null;
+      }
     }
   } catch (_) {
     // Ignore cache read errors
@@ -92,15 +94,35 @@ function sendJson(res, statusCode, payload) {
   res.end(JSON.stringify(payload));
 }
 
-// Timing-safe or case-insensitive string equality check
+// Constant-time UTF-8 string equality check
+function timingSafeEqualStrings(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  if (a.length === 0 || b.length === 0) return false;
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+// Timing-safe case-insensitive signature equality check
 function safeCompare(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
   const upperA = a.toUpperCase();
   const upperB = b.toUpperCase();
-  if (upperA === upperB) return true;
-  // Also check if one is prefix of other (e.g. 16-char truncated hex vs 64-char full hex)
-  if (upperA.length === 16 && upperB.startsWith(upperA)) return true;
-  if (upperB.length === 16 && upperA.startsWith(upperB)) return true;
+  if (upperA.length === 0 || upperB.length === 0) return false;
+
+  if (upperA.length === upperB.length) {
+    return timingSafeEqualStrings(upperA, upperB);
+  }
+
+  // Support comparing a 16-char truncated hex signature with a 64-char full SHA-256 hex digest
+  if (upperA.length === 16 && upperB.length === 64) {
+    return timingSafeEqualStrings(upperA, upperB.slice(0, 16));
+  }
+  if (upperB.length === 16 && upperA.length === 64) {
+    return timingSafeEqualStrings(upperA.slice(0, 16), upperB);
+  }
+
   return false;
 }
 
@@ -158,7 +180,7 @@ module.exports = async function handler(req, res) {
       .update(cachedOrder.bookingNumber)
       .digest('hex').slice(0, 16).toUpperCase();
 
-    // If signature was provided, verify it
+    // Require proof of possession: either a valid cryptographic signature or a matching sessionToken
     if (signature) {
       const isValidSig = safeCompare(signature, expectedSig1) ||
                          safeCompare(signature, expectedSig2) ||
@@ -168,13 +190,30 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 400, {
           success: false,
           valid: false,
-          orderId: cachedOrder.orderId,
-          bookingNumber: cachedOrder.bookingNumber,
-          bookingCode: cachedOrder.bookingCode,
           status: 'INVALID_SIGNATURE',
           error: {
             code: 'INVALID_SIGNATURE',
             message: 'Cryptographic ticket signature does not match.'
+          }
+        });
+      }
+    } else {
+      const isValidSessionToken = Boolean(sessionToken) &&
+        timingSafeEqualStrings(sessionToken, cachedOrder.sessionToken);
+
+      if (!isValidSessionToken) {
+        const errorCode = sessionToken ? 'INVALID_SIGNATURE' : 'MISSING_SIGNATURE';
+        const errorMessage = sessionToken
+          ? 'Provided sessionToken does not match this order.'
+          : 'A valid cryptographic signature or matching sessionToken is required for verification.';
+
+        return sendJson(res, 401, {
+          success: false,
+          valid: false,
+          status: errorCode,
+          error: {
+            code: errorCode,
+            message: errorMessage
           }
         });
       }

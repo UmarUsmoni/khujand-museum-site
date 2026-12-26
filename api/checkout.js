@@ -426,7 +426,7 @@ module.exports = async function handler(req, res) {
   }
 
   // 10. Generate unique references and cryptographic signature
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+  const randomSuffix = crypto.randomBytes(6).toString('hex').toUpperCase();
   const bookingNumber = `KS-2026-${randomSuffix}`;
   const bookingCode = bookingNumber;
   const orderId = `ord_${crypto.randomBytes(6).toString('hex')}`;
@@ -469,7 +469,7 @@ module.exports = async function handler(req, res) {
     currency: currency,
     tin: '030018492',
     fiscalDoc: `FD-2026-${randomSuffix}`,
-    fiscalSign: `FP-${Math.floor(10000000 + Math.random() * 90000000)}`,
+    fiscalSign: `FP-${crypto.randomInt(10000000, 100000000)}`,
     vatNotice: 'Без НДС согласно ст. 169 Налогового кодекса Республики Таджикистан (услуги музеев и учреждений культуры)'
   };
 
